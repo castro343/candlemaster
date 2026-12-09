@@ -5,3 +5,55 @@
 
 /* Order controls now sit directly beneath the community chat. */
 .community-card>.order-card{margin-top:14px}
+
+/* CANDLEMASTER visual system — inspired by modern financial terminals. */
+:root{--bg:#080E1A;--panel:#101A2B;--panel2:#14233A;--line:#23344D;--muted:#91A2BA;--white:#EAF1FC;--green:#16A34A;--red:#DC2626;--blue:#2563EB;--cyan:#06B6D4}
+body{background:radial-gradient(ellipse at 48% -18%,rgba(37,99,235,.19),transparent 48%),var(--bg)}
+.topbar{background:rgba(8,14,26,.96);border-color:#1D2B40}
+.brandmark,.symbol-icon{border-color:var(--cyan);color:var(--cyan)}
+.brand-accent{color:var(--cyan)}
+.panel{background:linear-gradient(145deg,#101A2B,#0D1727);border-color:#23344D}
+.live-dot{background:var(--cyan);box-shadow:0 0 10px rgba(6,182,212,.65)}
+.buy-text{color:var(--green)!important}.sell-text{color:var(--red)!important}
+.buy-btn{background:rgba(22,163,74,.13);color:#4ade80;border-color:rgba(22,163,74,.4)!important}
+.sell-btn{background:rgba(220,38,38,.12);color:#f87171;border-color:rgba(220,38,38,.35)!important}
+.buy-btn.active{background:var(--green);color:#fff;box-shadow:0 5px 18px rgba(22,163,74,.2)}
+.sell-btn.active{background:var(--red);color:#fff;box-shadow:0 5px 18px rgba(220,38,38,.18)}
+.submit-trade{background:linear-gradient(90deg,var(--blue),var(--cyan));color:#fff}
+.market-pill,.demo-tag{background:rgba(6,182,212,.1);color:#67e8f9;border-color:rgba(6,182,212,.3)}
+.frame-btn.active{background:rgba(37,99,235,.22);border-color:rgba(37,99,235,.5)}
+.chart-current{background:var(--cyan);color:#03131b}
+.sentiment-bar span:first-child{background:var(--green)}.sentiment-bar span:last-child{background:var(--red)}
+.account-tools{margin-top:28px}
+.section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 15px}
+.section-heading h2{font-size:22px;margin:7px 0 5px}.section-heading>div>p:last-child{color:var(--muted);font-size:11px;margin:0}
+.section-heading>.demo-tag{margin:0 0 5px}
+.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.feature-card{padding:19px;min-width:0}
+.feature-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;margin-bottom:16px;font-size:17px;font-weight:800}
+.feature-icon.cyan{color:#67e8f9;background:rgba(6,182,212,.13);border:1px solid rgba(6,182,212,.28)}
+.feature-icon.blue{color:#93b4ff;background:rgba(37,99,235,.17);border:1px solid rgba(37,99,235,.35)}
+.feature-icon.red{color:#fca5a5;background:rgba(220,38,38,.13);border:1px solid rgba(220,38,38,.3)}
+.feature-card h3{font-size:16px;margin:7px 0 8px}
+.feature-card>p:not(.eyebrow){font-size:10px;line-height:1.7;color:#9BAAC0;min-height:52px;margin:0 0 14px}
+.field-label{display:block;font-size:10px;color:#B8C7DA;margin:11px 0 6px}
+.feature-input{width:100%;background:#091322;border:1px solid #2A3D58;border-radius:7px;padding:10px;color:#EAF1FC;font:11px Manrope}
+.feature-input:disabled{opacity:.65;cursor:not-allowed}
+.method-chips,.preset-row,.withdraw-methods{display:flex;flex-wrap:wrap;gap:6px}
+.method-chip,.preset-row button{border:1px solid #2B3D57;background:#142238;color:#AFC0D7;border-radius:6px;padding:7px 9px;font-size:9px}
+.method-chip.selected{border-color:rgba(6,182,212,.5);color:#67e8f9;background:rgba(6,182,212,.1)}
+.preset-row{margin-top:8px}.preset-row button{padding:6px 8px}
+.feature-action{width:100%;margin-top:14px;border:1px solid rgba(6,182,212,.45);background:rgba(6,182,212,.12);color:#67e8f9;border-radius:7px;padding:11px;font-size:10px;font-weight:800}
+.feature-action:disabled,.method-chip:disabled,.preset-row button:disabled{opacity:.65;cursor:not-allowed}
+.muted-action{border-color:#34445B;background:#18263A;color:#A5B4C8}
+.feature-foot{display:block;color:#7D8EA7;font-size:9px;line-height:1.6;margin-top:10px}
+.referral-levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0}
+.referral-levels>div{background:#0B1627;border:1px solid #263A55;border-radius:7px;padding:9px 6px;display:grid;gap:5px}
+.referral-levels b{font:9px 'DM Mono';color:#6EE7F9}.referral-levels strong{font-size:9px;color:#A7B5C9}
+.learning-list{display:grid;gap:0}
+.learning-list>div{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid #26364D}
+.learning-list>div>b{font:12px 'DM Mono';color:#67E8F9}
+.learning-list span{display:grid;gap:4px}.learning-list strong{font-size:10px}.learning-list small{font-size:9px;letter-spacing:0;color:#8799B2}
+.support-card .feature-input{margin-bottom:2px}
+@media(max-width:900px){.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.main-nav{display:flex;overflow-x:auto;order:3;width:100%;padding:5px 0 2px;gap:18px}.topbar{position:relative}.main-nav a{white-space:nowrap;font-size:10px}.feature-grid{grid-template-columns:1fr}.feature-card{padding:16px}.feature-card>p:not(.eyebrow){min-height:0}.section-heading{align-items:flex-start;flex-direction:column;gap:7px}.section-heading h2{font-size:20px}.account-tools{margin-top:20px}}
