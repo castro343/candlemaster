@@ -1,0 +1,1 @@
+# CANDLEMASTER Member Website\n\nStatic Vercel frontend for member authentication, simulated candles, virtual wallet and practice trades. Set API_BASE in config.js after deploying the backend. Real savings are not used in simulated trading.\n
