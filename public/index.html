@@ -1,16 +1,164 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0F1522"><title>CANDLEMASTER — Trading Dashboard</title><meta name="description" content="CANDLEMASTER demo trading dashboard."><link rel="stylesheet" href="style.css"></head>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0F1522">
+<title>CANDLEMASTER — Trading Dashboard</title>
+<meta name="description" content="CANDLEMASTER demo trading dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
 <body>
-<header class="topbar"><a class="brand" href="#" data-home><span class="brandmark">C</span><span>CANDLEMASTER</span></a><div class="header-right"><span class="demo-label" id="account-mode-label">DEMO ACCOUNT</span><button class="header-deposit" data-page="deposit">DEPOSIT</button><button id="open-login" class="login-btn">Login</button><button id="open-register" class="register-btn">Register</button><button id="logout" class="login-btn hidden">Log out</button><button class="menu-trigger" id="menu-open" aria-label="Open menu">☰</button></div></header>
-<div class="drawer-backdrop hidden" id="drawer-backdrop"></div><aside class="drawer" id="drawer"><div class="drawer-head"><b>MENU</b><button id="menu-close" aria-label="Close menu">×</button></div><div class="drawer-user"><div class="avatar" id="drawer-avatar">C</div><div><strong id="drawer-name">Guest account</strong><small id="drawer-email">Sign in to access your account</small></div></div><nav class="drawer-nav">
-<button data-page="profile">◉ <span>Profile</span></button><button data-page="deposit">＋ <span>Deposit</span></button><button data-page="withdraw">↗ <span>Withdraw</span></button><button data-page="history">▤ <span>History</span></button><button data-page="referrals">◎ <span>Referrals</span></button><button data-page="support">? <span>Support</span></button><button data-page="bonus">✦ <span>Bonus</span></button><button data-page="how-to-trade">▣ <span>How to trade</span></button></nav><div class="drawer-bottom"><div class="currency-box"><label for="currency">Display currency</label><select id="currency"><option value="KES">KES — Kenyan Shilling</option><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option></select><small>Display conversion only. Account ledger remains in KES.</small></div><div class="theme-row"><span>Dark mode</span><button id="theme-toggle" class="toggle on" aria-pressed="true"><i></i></button></div></div></aside>
+<header class="topbar">
+  <a class="brand" href="#" data-home><span class="brandmark">C</span><span>CANDLEMASTER</span></a>
+  <div class="header-right">
+    <span class="demo-label" id="account-mode-label">DEMO ACCOUNT</span>
+    <button class="profile-access" data-page="profile" aria-label="Open account profile">ACCOUNT</button>
+    <button class="menu-trigger" id="menu-open" aria-label="Open account menu">☰</button>
+  </div>
+</header>
+<nav class="primary-nav" aria-label="Main navigation">
+  <button class="active" data-home>Dashboard</button>
+  <button data-page="history">Trade history</button>
+  <button data-page="deposit">Deposit</button>
+  <button data-page="profile">Account</button>
+</nav>
+
+<div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head"><b>ACCOUNT MENU</b><button id="menu-close" aria-label="Close menu">×</button></div>
+  <div class="drawer-user">
+    <div class="avatar" id="drawer-avatar">C</div>
+    <div><strong id="drawer-name">Guest account</strong><small id="drawer-email">Sign in to access your account</small></div>
+  </div>
+  <div class="drawer-actions">
+    <button id="open-login" class="login-btn">Sign in</button>
+    <button id="open-register" class="register-btn">Create account</button>
+    <button id="logout" class="login-btn hidden">Log out</button>
+  </div>
+  <nav class="drawer-nav" aria-label="Account navigation">
+    <button data-page="profile">◉ <span>Profile</span></button>
+    <button data-page="deposit">＋ <span>Deposit</span></button>
+    <button data-page="withdraw">↗ <span>Withdraw</span></button>
+    <button data-page="history">▤ <span>Transaction history</span></button>
+    <button data-page="referrals">◎ <span>Referrals</span></button>
+    <button data-page="support">? <span>Support</span></button>
+    <button data-page="bonus">✦ <span>Bonuses</span></button>
+    <button data-page="how-to-trade">▣ <span>How to trade</span></button>
+  </nav>
+  <div class="drawer-bottom">
+    <div class="currency-box">
+      <label for="currency">Display currency</label>
+      <select id="currency"><option value="KES">KES — Kenyan Shilling</option><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option></select>
+      <small>Display conversion only. Account ledger remains in KES.</small>
+    </div>
+    <div class="theme-row"><span>Dark mode</span><button id="theme-toggle" class="toggle on" aria-pressed="true"><i></i></button></div>
+  </div>
+</aside>
+
 <main class="main-shell">
-<section id="home-page" class="page-view active"><div class="welcome-row"><div><p class="eyebrow">CANDLEMASTER TERMINAL</p><h1>Trade the market</h1><p class="subheading" id="account-description">Practice with a virtual balance.</p><div class="account-switcher" role="group" aria-label="Account mode"><button type="button" id="demo-mode" class="mode-btn active" aria-pressed="true">DEMO</button><button type="button" id="live-mode" class="mode-btn" aria-pressed="false">LIVE</button></div></div><div class="market-status" id="market-status"><i></i> DEMO ACCOUNT ACTIVE</div></div>
-<section class="market-strip"><div><small>DEMO BALANCE</small><strong id="wallet">KES 1,000.00</strong></div><div><small>MARKET PRICE</small><strong id="market-price">148.25000</strong></div><div><small>MARKET FEED</small><strong id="market-symbol">DEMO FX</strong><span class="feed-state">● DEMO DATA</span></div></section>
-<article class="chart-panel"><div class="chart-head"><div><strong>PRICE CHART</strong><span class="chart-live"><i></i> Continuously updating candles</span></div><div class="market-type-label">DEMO MARKET</div></div><div class="chart-wrap"><canvas id="chart" aria-label="Animated demo candlestick chart"></canvas></div><div class="chart-foot"><span>Demo market data · Not live broker prices.</span><span id="updated">Starting market feed…</span></div></article>
-<section class="trade-panel"><div class="trade-title"><div><small>PLACE A PRACTICE TRADE</small><h2>Choose your direction</h2></div><span class="demo-chip">DEMO ONLY</span></div><div class="trade-buttons"><button id="buy" class="trade-btn buy-btn"><span>BUY</span><b>↗</b><small>Price goes up</small></button><button id="sell" class="trade-btn sell-btn"><span>SELL</span><b>↘</b><small>Price goes down</small></button></div><div class="stake-heading"><strong>TRADE AMOUNT</strong><span>KES 300 – KES 100,000</span></div><div class="stake-row"><div class="amount-input amount-stepper"><button id="amount-minus" type="button" aria-label="Decrease amount">−</button><span id="amount-prefix">KES</span><input id="amount" type="number" min="300" max="100000" step="100" value="300" inputmode="decimal"><button id="amount-plus" type="button" aria-label="Increase amount">+</button></div><div class="stake-limits"><span>MIN <b id="min-label">KES 300</b></span><span>MAX <b id="max-label">KES 100,000</b></span></div></div><div class="quick-amounts"><button data-amount="300">300</button><button data-amount="500">500</button><button data-amount="1000">1,000</button><button data-amount="2500">2,500</button><button data-amount="5000">5,000</button></div><div class="amount-range"><button id="amount-min" type="button">MINIMUM</button><button id="amount-max" type="button">MAXIMUM</button></div><div class="trade-summary"><span>Selected side <b id="direction">BUY</b></span><span>Stake <b id="stake">KES 100.00</b></span></div><button id="trade-submit" class="submit-trade">LOGIN TO TRADE</button><p id="trade-message" class="notice"></p><p class="risk-note">Demo trading only. Results are fictional and have no cash value. Demo funds cannot be withdrawn.</p></section>
-<div class="home-footer"><span>Demo market data is for practice only.</span><button data-page="how-to-trade">Learn how to trade →</button></div></section>
-<section id="subpage" class="page-view"><div class="subpage-head"><button id="back-home" class="back-btn">← Dashboard</button><p class="eyebrow">CANDLEMASTER ACCOUNT</p><h1 id="subpage-title">Profile</h1><p id="subpage-description" class="subheading"></p></div><div id="subpage-content" class="subpage-content"></div></section>
+  <section id="home-page" class="page-view active">
+    <div class="welcome-row">
+      <div>
+        <p class="eyebrow">CANDLEMASTER TERMINAL</p>
+        <h1>Trading dashboard</h1>
+        <p class="subheading" id="account-description">Practice with a virtual balance.</p>
+      </div>
+      <div class="account-status-block">
+        <div class="market-status" id="market-status"><i></i> DEMO ACCOUNT ACTIVE</div>
+        <div class="account-switcher" role="group" aria-label="Account mode">
+          <button type="button" id="demo-mode" class="mode-btn active" aria-pressed="true">DEMO</button>
+          <button type="button" id="live-mode" class="mode-btn" aria-pressed="false">LIVE</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="account-overview" aria-label="Account information">
+      <article class="info-card balance-card"><small>DEMO ACCOUNT BALANCE</small><strong id="wallet">KES 1,000.00</strong><span>Virtual practice funds</span></article>
+      <article class="info-card price-card"><small>SIMULATED MARKET PRICE</small><strong id="market-price">148.25000</strong><span>Demo FX · Indicative only</span></article>
+    </section>
+
+    <div class="market-feed-row">
+      <div class="feed-heading"><span class="feed-dot"></span><strong>MARKET FEED</strong></div>
+      <div class="feed-detail"><span id="market-symbol">DEMO FX</span><span class="feed-state">SIMULATED DATA</span></div>
+      <span class="feed-update" id="updated">Starting market feed…</span>
+    </div>
+
+    <div class="terminal-grid">
+      <article class="chart-panel">
+        <div class="chart-head">
+          <div><strong>PRICE CHART</strong><span class="chart-live"><i></i> Continuously updating</span></div>
+          <div class="market-type-label">DEMO · SIMULATED</div>
+        </div>
+        <div class="chart-wrap"><canvas id="chart" aria-label="Animated simulated demo candlestick chart"></canvas></div>
+        <div class="chart-foot"><span>Simulated prices · Not live broker quotes.</span><span>FX practice feed</span></div>
+      </article>
+
+      <section class="trade-panel">
+        <div class="trade-title"><div><small>DEMO ORDER TICKET</small><h2>Place a trade</h2></div><span class="demo-chip">DEMO ONLY</span></div>
+        <div class="trade-buttons">
+          <button id="buy" class="trade-btn buy-btn"><span>BUY</span><b>↗</b><small>Price goes up</small></button>
+          <button id="sell" class="trade-btn sell-btn"><span>SELL</span><b>↘</b><small>Price goes down</small></button>
+        </div>
+        <div class="stake-heading"><strong>TRADE AMOUNT</strong><span>KES 300 – KES 100,000</span></div>
+        <div class="stake-row">
+          <div class="amount-input amount-stepper">
+            <button id="amount-minus" type="button" aria-label="Decrease amount">−</button>
+            <span id="amount-prefix">KES</span>
+            <input id="amount" type="number" min="300" max="100000" step="100" value="300" inputmode="decimal">
+            <button id="amount-plus" type="button" aria-label="Increase amount">+</button>
+          </div>
+          <div class="stake-limits"><span>MIN <b id="min-label">KES 300</b></span><span>MAX <b id="max-label">KES 100,000</b></span></div>
+        </div>
+        <div class="quick-amounts"><button data-amount="300">300</button><button data-amount="500">500</button><button data-amount="1000">1,000</button><button data-amount="2500">2,500</button><button data-amount="5000">5,000</button></div>
+        <div class="amount-range"><button id="amount-min" type="button">MINIMUM</button><button id="amount-max" type="button">MAXIMUM</button></div>
+        <div class="trade-summary"><span>Selected side <b id="direction">BUY</b></span><span>Stake <b id="stake">KES 300.00</b></span></div>
+        <button id="trade-submit" class="submit-trade">LOGIN TO TRADE</button>
+        <p id="trade-message" class="notice"></p>
+        <p class="risk-note">Demo trading only. Results are fictional and have no cash value. Demo funds cannot be withdrawn.</p>
+      </section>
+    </div>
+
+    <section class="education-panel">
+      <div><p class="eyebrow">LEARN THE PLATFORM</p><h2>Build your trading knowledge</h2><p>Understand order direction, position sizing, and the risks involved before practising.</p></div>
+      <button data-page="how-to-trade">Trading guide <span>→</span></button>
+    </section>
+  </section>
+
+  <section id="subpage" class="page-view">
+    <div class="subpage-head"><button id="back-home" class="back-btn">← Dashboard</button><p class="eyebrow">CANDLEMASTER ACCOUNT</p><h1 id="subpage-title">Profile</h1><p id="subpage-description" class="subheading"></p></div>
+    <div id="subpage-content" class="subpage-content"></div>
+  </section>
 </main>
-<section id="auth" class="auth-overlay hidden" aria-modal="true" role="dialog"><div class="auth-card"><button id="close-auth" class="close-auth">×</button><div class="auth-brand"><span class="brandmark">C</span> CANDLEMASTER</div><p class="eyebrow">MEMBER ACCESS</p><h2 id="auth-title">Welcome back</h2><form id="auth-form"><label for="email">Email address</label><input id="email" type="email" placeholder="you@example.com" required><label for="password">Password</label><div class="password-wrap"><input id="password" type="password" minlength="6" placeholder="At least 6 characters" required><button id="toggle-password" type="button">Show</button></div><input id="display-name" class="hidden" placeholder="Display name"><button id="signin" class="submit-trade" type="submit">Sign in</button><button id="signup" class="create-account" type="button">Create account</button><p id="auth-message" class="notice"></p></form><p class="risk-note">Demo account only. Real-money services are not enabled.</p></div></section>
-<footer><span>© CANDLEMASTER</span><span>Practice platform · Not an investment service</span></footer><script type="module" src="script.js"></script></body></html>
+
+<nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+  <button class="active" data-home><span>⌂</span><small>Trade</small></button>
+  <button data-page="history"><span>▤</span><small>History</small></button>
+  <button data-page="deposit"><span>＋</span><small>Deposit</small></button>
+  <button data-page="profile"><span>◉</span><small>Account</small></button>
+</nav>
+
+<section id="auth" class="auth-overlay hidden" aria-modal="true" role="dialog">
+  <div class="auth-card">
+    <button id="close-auth" class="close-auth">×</button>
+    <div class="auth-brand"><span class="brandmark">C</span> CANDLEMASTER</div>
+    <p class="eyebrow">MEMBER ACCESS</p><h2 id="auth-title">Welcome back</h2>
+    <form id="auth-form">
+      <label for="email">Email address</label><input id="email" type="email" placeholder="you@example.com" required>
+      <label for="password">Password</label>
+      <div class="password-wrap"><input id="password" type="password" minlength="6" placeholder="At least 6 characters" required><button id="toggle-password" type="button">Show</button></div>
+      <input id="display-name" class="hidden" placeholder="Display name">
+      <button id="signin" class="submit-trade" type="submit">Sign in</button>
+      <button id="signup" class="create-account" type="button">Create account</button>
+      <p id="auth-message" class="notice"></p>
+    </form>
+    <p class="risk-note">Demo account only. Real-money services are not enabled.</p>
+  </div>
+</section>
+<footer><span>© CANDLEMASTER</span><span>Demo trading platform · Simulated market data</span></footer>
+<script type="module" src="script.js"></script>
+</body>
+</html>
