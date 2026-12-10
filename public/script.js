@@ -1,51 +1,19 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import { SUPABASE_URL, SUPABASE_KEY, API_BASE } from './config.js';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
-let session=null,side='buy',currency='KES',walletKes=1000,light=false;
+let session=null,side='buy',candles=[],price=148.25,tick=0,currency='KES',walletKes=1000,light=false;
 const rates={KES:1,USD:1/129,EUR:1/139},symbols={KES:'KES',USD:'$',EUR:'€'};
 const money=n=>{const v=Number(n||0)*rates[currency];return currency==='KES'?'KES '+v.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2}):symbols[currency]+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
-const TV_MARKETS=['OANDA:EURUSD','OANDA:GBPUSD','OANDA:USDJPY','OANDA:AUDUSD','OANDA:USDCAD','OANDA:USDCHF','OANDA:NZDUSD'];
-let tvInterval='1',tvMarket='OANDA:EURUSD';
-let tvObserver=null,tvLoadTimer=null;
-function showChartFallback(container,message){
- const panel=document.createElement('div');panel.className='tv-chart-fallback';
- const note=document.createElement('p');note.textContent=message;
- const link=document.createElement('a');link.href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(tvMarket);link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open '+tvMarket.replace(':',' ')+' on TradingView';
- panel.append(note,link);container.append(panel);
-}
-function loadTradingView(){
- const container=$('tv-chart-container');if(!container)return;
- $('market-symbol').textContent=tvMarket;
- $('updated').textContent='Connecting to TradingView…';
- container.replaceChildren();
- const frame=document.createElement('iframe');
- const params=new URLSearchParams({
-  symbol:tvMarket,
-  interval:tvInterval,
-  style:'1',
-  theme:light?'light':'dark',
-  timezone:'Africa/Nairobi',
-  locale:'en',
-  hide_top_toolbar:'0',
-  hide_side_toolbar:'0',
-  allow_symbol_change:'0',
-  save_image:'0',
-  withdateranges:'1',
-  calendar:'0',
-  details:'0',
-  hotlist:'0'
- });
- frame.src='https://www.tradingview.com/widgetembed/?'+params.toString();
- frame.title='Live TradingView candlestick chart for '+tvMarket;
- frame.loading='eager';
- frame.referrerPolicy='strict-origin-when-cross-origin';
- frame.allow='clipboard-write; fullscreen';
- frame.allowFullscreen=true;
- frame.style.cssText='display:block;width:100%;height:100%;min-height:320px;border:0;background:#111c25;';
- frame.onload=()=>{$('updated').textContent='TradingView chart loaded · '+tvMarket};
- frame.onerror=()=>{$('updated').textContent='TradingView chart failed to load.';showChartFallback(container,'The chart frame could not connect. Open it directly instead.')};
- container.append(frame);
-}
+const rand=(a,b)=>a+Math.random()*(b-a);
+function makeCandle(prev){const open=prev,delta=rand(-.55,.55),close=Math.max(80,open+delta),wick=rand(.08,.35);return{open,high:Math.max(open,close)+wick,low:Math.min(open,close)-wick,close}}
+function seed(){let p=price;candles=[];for(let i=0;i<54;i++){const c=makeCandle(p);candles.push(c);p=c.close}price=p;updatePrice()}
+function updatePrice(){const c=candles.at(-1);if(!c)return;price=c.close;$('updated').textContent='Simulation running · '+new Date().toLocaleTimeString();$('market-symbol').textContent='SIMULATED MARKET';}
+function tickMarket(){tick++;const c=candles.at(-1),wave=Math.sin(tick/23)*.035+Math.cos(tick/9)*.02,delta=rand(-.19,.19)+wave;c.close=Math.max(80,c.close+delta);c.high=Math.max(c.high,c.close);c.low=Math.min(c.low,c.close);if(tick%4===0){candles.push(makeCandle(c.close));if(candles.length>54)candles.shift()}updatePrice();drawChart()}
+function drawChart(){const canvas=$('chart');if(!canvas)return;const r=canvas.getBoundingClientRect(),w=Math.max(280,r.width),h=Math.max(220,r.height),dpr=window.devicePixelRatio||1;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);if(!candles.length)return;const all=candles.flatMap(c=>[c.high,c.low]),min=Math.min(...all)-.4,max=Math.max(...all)+.4,pad={l:8,r:58,t:12,b:18},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b,y=v=>pad.t+(max-v)/(max-min||1)*ch,step=cw/candles.length;
+ctx.strokeStyle='#344451';ctx.lineWidth=1;for(let i=0;i<=5;i++){const yy=pad.t+i*ch/5;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();ctx.fillStyle='#9aa8b2';ctx.font='10px Arial';ctx.fillText((max-(max-min)*i/5).toFixed(2),w-pad.r+5,yy+3)}
+candles.forEach((c,i)=>{const x=pad.l+i*step+step/2,up=c.close>=c.open,col=up?'#16a34a':'#dc2626',top=y(Math.max(c.open,c.close)),bottom=y(Math.min(c.open,c.close)),bw=Math.max(4,Math.min(12,step*.82));ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y(c.high));ctx.lineTo(x,y(c.low));ctx.stroke();ctx.fillRect(x-bw/2,top,bw,Math.max(3,bottom-top))});
+const cy=y(price);ctx.setLineDash([4,4]);ctx.strokeStyle='#2563eb';ctx.beginPath();ctx.moveTo(pad.l,cy);ctx.lineTo(w-pad.r,cy);ctx.stroke();ctx.setLineDash([])}
+
 async function api(path,options={}){if(!session)throw new Error('Please sign in first.');const r=await fetch(API_BASE+path,{...options,headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,...options.headers}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||'Trading service is unavailable.');return d}
 function authOpen(mode='login'){$('auth').classList.remove('hidden');$('auth-title').textContent=mode==='register'?'Create your account':'Welcome back';$('display-name').classList.toggle('hidden',mode!=='register');$('signin').textContent=mode==='register'?'Sign in instead':'Sign in';$('email').focus()}
 function authClose(){$('auth').classList.add('hidden')}
@@ -76,7 +44,8 @@ function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 async function openPage(id){showDrawer(false);$('home-page').classList.remove('active');$('subpage').classList.add('active');$('subpage-title').textContent=pages[id][0];$('subpage-description').textContent=pages[id][1];$('subpage-content').innerHTML=pageContent(id);document.querySelectorAll('.drawer-nav button').forEach(b=>b.classList.toggle('selected',b.dataset.page===id));if(id==='history'){if(!session){$('history-list').textContent='Sign in to view your history.';return}try{const d=await api('/api/trades');$('history-list').innerHTML=d.trades.length?d.trades.map(t=>'<div class="history-row"><span>'+safe(t.side.toUpperCase())+' · '+money(t.stake_kes)+'</span><b>'+money(t.virtual_pnl_kes)+'</b></div>').join(''):'No demo trades yet.'}catch(e){$('history-list').textContent=e.message}}}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));$('back-home').onclick=()=>{$('subpage').classList.remove('active');$('home-page').classList.add('active');document.querySelectorAll('.drawer-nav button').forEach(b=>b.classList.remove('selected'))};document.querySelector('[data-home]').onclick=e=>{e.preventDefault();$('back-home').click()};
 $('currency').onchange=()=>{const oldKes=amountKesFromField();currency=$('currency').value;$('wallet').textContent=money(walletKes);$('amount-prefix').textContent=symbols[currency];$('amount').min=(100*rates[currency]).toFixed(2);$('amount').max=(100000*rates[currency]).toFixed(2);$('amount').step=currency==='KES'?'100':'0.01';$('min-label').textContent=money(100);$('max-label').textContent=money(100000);setAmountKes(oldKes)};
-$('theme-toggle').onclick=()=>{light=!light;document.body.classList.toggle('light',light);$('theme-toggle').classList.toggle('on',!light);$('theme-toggle').setAttribute('aria-pressed',String(!light));loadTradingView()};
-document.querySelectorAll('.frame-btn').forEach(b=>b.onclick=()=>{document.querySelectorAll('.frame-btn').forEach(x=>x.classList.toggle('active',x===b));tvInterval=b.dataset.frame;loadTradingView()});
-$('market-select').onchange=()=>{tvMarket=$('market-select').value;loadTradingView()};
-loadTradingView();await supabase.auth.getSession().then(({data})=>showSession(data.session));supabase.auth.onAuthStateChange((_e,s)=>{if(s!==session)showSession(s)});
+$('theme-toggle').onclick=()=>{light=!light;document.body.classList.toggle('light',light);$('theme-toggle').classList.toggle('on',!light);$('theme-toggle').setAttribute('aria-pressed',String(!light));drawChart()};
+window.addEventListener('resize',drawChart);
+seed();drawChart();setInterval(tickMarket,850);
+await supabase.auth.getSession().then(({data})=>showSession(data.session));
+supabase.auth.onAuthStateChange((_e,s)=>{if(s!==session)showSession(s)});
