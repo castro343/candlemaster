@@ -368,3 +368,7 @@ body.light .chart-panel,body.light .trade-panel,body.light .education-panel,body
 .market-status.live-unavailable{background:#30251d;color:#f1bd78;border-color:#6b5032}
 .market-status.live-unavailable i{background:#d99a45}
 @media(max-width:650px){.chart-controls{width:100%;justify-content:space-between}.chart-controls select,.chart-controls button{padding:7px 8px;font-size:9px}.tv-chart-wrap{height:340px;min-height:300px}.chart-empty{font-size:12px}}
+
+/* TradingView embed fills the responsive chart frame */
+#tv-chart-container{position:absolute;inset:0;width:100%;height:100%;min-height:300px}
+#tv-chart-container iframe{width:100%;height:100%;display:block;border:0}
