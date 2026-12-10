@@ -37,7 +37,7 @@ async function loadCandles(){
     if(!r.ok)throw new Error(d.error||'Market history unavailable');
     candles=d.candles||[];
     candleSeries.setData(candles);
-    if(candles.length){price=candles[candles.length-1].close;$('market-price').textContent=price.toFixed(5);$('chart-empty').classList.add('hidden');priceLine=candleSeries.createPriceLine({price,color:'#2560E0',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'MID'});tvChart.timeScale().fitContent()}
+    if(candles.length){price=candles[candles.length-1].close;$('market-price').textContent=price.toFixed(5);$('chart-empty').classList.add('hidden');if(priceLine)candleSeries.removePriceLine(priceLine);priceLine=candleSeries.createPriceLine({price,color:'#2560E0',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'MID'});tvChart.timeScale().fitContent()}
     $('market-symbol').textContent=marketSymbol;
     $('updated').textContent='Historical candles · '+new Date(d.updatedAt).toLocaleTimeString();
     $('price-source').textContent='Twelve Data · Historical mid-price';
@@ -59,8 +59,8 @@ function connectMarketSocket(){
         $('updated').textContent='Last quote '+new Date(q.timestamp*1000).toLocaleTimeString();
         if(candles.length){
           const last=candles[candles.length-1];
-          if(t===last.time){candleSeries.update({...last,high:Math.max(last.high,price),low:Math.min(last.low,price),close:price})}
-          else if(t>last.time){candleSeries.update({time:t,open:last.close,high:Math.max(last.close,price),low:Math.min(last.close,price),close:price})}
+          if(t===last.time){const next={...last,high:Math.max(last.high,price),low:Math.min(last.low,price),close:price};candles[candles.length-1]=next;candleSeries.update(next)}
+          else if(t>last.time){const next={time:t,open:last.close,high:Math.max(last.close,price),low:Math.min(last.close,price),close:price};candles.push(next);candleSeries.update(next)}
         }
         setFeedState('CONNECTED','Twelve Data · Mid-price');
       }
