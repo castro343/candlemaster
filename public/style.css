@@ -11,3 +11,43 @@ body.light{color-scheme:light;--bg:#edf1f4;--surface:#fff;--surface2:#e8edf1;--l
 @media(max-width:650px){.tv-chart-wrap{height:360px;min-height:320px}#tv-chart-container,#tv-chart-container>div,#tv-chart-container iframe{min-height:320px!important}}
 
 .simulation-label{font-size:9px;font-weight:800;letter-spacing:1px;color:#a8d7b6;border:1px solid #42634d;background:#20352a;border-radius:4px;padding:8px 10px}.chart-wrap canvas{display:block;width:100%;height:100%}
+
+
+/* CANDLEMASTER professional trading terminal — restrained, solid palette */
+:root{
+ color-scheme:dark;
+ --bg:#171b21;--surface:#20262e;--surface2:#272f39;--line:#39434e;
+ --text:#edf0f3;--muted:#a4adb7;--blue:#496b8a;--red:#a94c4c;--green:#287a57;--cyan:#6f879c;
+}
+html,body{background:#171b21;color:#edf0f3}
+.topbar{background:#20262e;border-bottom-color:#39434e}
+.brandmark{background:#405b75;border-radius:4px}
+.menu-trigger{background:#272f39;border-color:#46515d}
+.demo-label,.demo-chip{background:#29323c;border-color:#46515d;color:#d4dbe1}
+.register-btn,.submit-trade{background:#405f7c;border-color:#405f7c}
+.market-status,.simulation-label{color:#b6d2c2;background:#263a31;border-color:#486353}
+.market-strip,.chart-panel,.trade-panel,.subpage-content,.auth-card{background:#20262e;border-color:#39434e}
+.market-strip>div{border-color:#39434e}
+.chart-wrap{background:#191f26;border-color:#343e49}
+.chart-live i{background:#668f79}
+.buy-btn{background:#287a57}
+.sell-btn{background:#a94c4c}
+.trade-btn.active{outline-color:#d8e0e7}
+.frame-btn{background:#272f39;border-color:#46515d;color:#c5cdd4}
+.frame-btn.active{background:#3a4b5c;border-color:#61758a;color:#fff}
+.amount-input,.page-form input,.page-form textarea,.page-form select,.currency-box select,.auth-card input{background:#191f26;border-color:#46515d}
+.quick-amounts button,.info-card,.status-note{background:#272f39;border-color:#414d59}
+.drawer{background:#20262e;border-right-color:#39434e}
+.drawer-nav button:hover,.drawer-nav button.selected{background:#2c3742}
+.avatar{background:#405f7c}
+.toggle.on{background:#496b8a}
+.password-wrap button{background:#303b46}
+.chart-controls select{background:#272f39;border-color:#46515d;color:#e5e9ed}
+.chart-price-tag{background:#496b8a}
+body.light{--bg:#f1f3f5;--surface:#fff;--surface2:#e8edf1;--line:#d5dbe1;--text:#202833;--muted:#687482;background:#f1f3f5;color:#202833}
+body.light .topbar,body.light .chart-panel,body.light .trade-panel,body.light .market-strip,body.light .subpage-content,body.light .drawer,body.light .auth-card{background:#fff;color:#202833;border-color:#d5dbe1}
+body.light .chart-wrap{background:#f7f8fa;border-color:#d5dbe1}
+body.light .market-strip>div{border-color:#e1e5e9}
+body.light .register-btn,body.light .submit-trade{color:#fff}
+body.light .chart-controls select,body.light .frame-btn{background:#f0f3f6;color:#34404c;border-color:#cbd3da}
+@media(max-width:650px){.main-shell{padding-top:18px}.chart-wrap{height:300px}.chart-panel{padding:13px 10px}}
