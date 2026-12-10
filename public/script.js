@@ -15,43 +15,36 @@ function showChartFallback(container,message){
 }
 function loadTradingView(){
  const container=$('tv-chart-container');if(!container)return;
- if(tvObserver){tvObserver.disconnect();tvObserver=null}
- if(tvLoadTimer){clearTimeout(tvLoadTimer);tvLoadTimer=null}
- $('market-symbol').textContent=tvMarket;$('updated').textContent='Loading TradingView candlesticks…';
+ $('market-symbol').textContent=tvMarket;
+ $('updated').textContent='Connecting to TradingView…';
  container.replaceChildren();
- const shell=document.createElement('div');shell.className='tradingview-widget-container';
- shell.style.cssText='width:100%;height:100%;';
- const widget=document.createElement('div');widget.className='tradingview-widget-container__widget';
- widget.style.cssText='width:100%;height:calc(100% - 24px);';
- const credit=document.createElement('div');credit.style.cssText='height:24px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font:10px Arial,sans-serif;color:#9aa8b2';
- const creditLink=document.createElement('a');creditLink.href='https://www.tradingview.com/';creditLink.target='_blank';creditLink.rel='noopener noreferrer';creditLink.textContent='Charts by TradingView';creditLink.style.color='inherit';credit.append(creditLink);
- const script=document.createElement('script');script.type='text/javascript';script.async=true;
- script.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
- script.textContent=JSON.stringify({
-  autosize:true,symbol:tvMarket,interval:tvInterval,timezone:'Africa/Nairobi',
-  theme:light?'light':'dark',style:'1',locale:'en',allow_symbol_change:false,
-  calendar:false,details:false,hotlist:false,hide_side_toolbar:false,
-  hide_top_toolbar:false,hide_legend:false,hide_volume:false,
-  withdateranges:true,save_image:false,support_host:'https://www.tradingview.com'
+ const frame=document.createElement('iframe');
+ const params=new URLSearchParams({
+  symbol:tvMarket,
+  interval:tvInterval,
+  style:'1',
+  theme:light?'light':'dark',
+  timezone:'Africa/Nairobi',
+  locale:'en',
+  hide_top_toolbar:'0',
+  hide_side_toolbar:'0',
+  allow_symbol_change:'0',
+  save_image:'0',
+  withdateranges:'1',
+  calendar:'0',
+  details:'0',
+  hotlist:'0'
  });
- shell.append(widget,credit,script);container.append(shell);
- tvObserver=new MutationObserver(()=>{
-  const frame=widget.querySelector('iframe');
-  if(frame){$('updated').textContent='TradingView chart connected · '+tvMarket;tvObserver.disconnect();tvObserver=null}
- });
- tvObserver.observe(widget,{childList:true,subtree:true});
- script.onerror=()=>{
-  if(tvObserver){tvObserver.disconnect();tvObserver=null}
-  $('updated').textContent='TradingView could not load in this browser.';
-  showChartFallback(container,'The embedded chart could not connect. Open it directly instead.');
- };
- tvLoadTimer=setTimeout(()=>{
-  if(!widget.querySelector('iframe')){
-   if(tvObserver){tvObserver.disconnect();tvObserver=null}
-   $('updated').textContent='Chart embed timed out.';
-   showChartFallback(container,'TradingView did not respond in time. Check your connection or open the chart directly.');
-  }
- },15000);
+ frame.src='https://www.tradingview.com/widgetembed/?'+params.toString();
+ frame.title='Live TradingView candlestick chart for '+tvMarket;
+ frame.loading='eager';
+ frame.referrerPolicy='strict-origin-when-cross-origin';
+ frame.allow='clipboard-write; fullscreen';
+ frame.allowFullscreen=true;
+ frame.style.cssText='display:block;width:100%;height:100%;min-height:320px;border:0;background:#111c25;';
+ frame.onload=()=>{$('updated').textContent='TradingView chart loaded · '+tvMarket};
+ frame.onerror=()=>{$('updated').textContent='TradingView chart failed to load.';showChartFallback(container,'The chart frame could not connect. Open it directly instead.')};
+ container.append(frame);
 }
 async function api(path,options={}){if(!session)throw new Error('Please sign in first.');const r=await fetch(API_BASE+path,{...options,headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,...options.headers}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||'Trading service is unavailable.');return d}
 function authOpen(mode='login'){$('auth').classList.remove('hidden');$('auth-title').textContent=mode==='register'?'Create your account':'Welcome back';$('display-name').classList.toggle('hidden',mode!=='register');$('signin').textContent=mode==='register'?'Sign in instead':'Sign in';$('email').focus()}
