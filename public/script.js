@@ -1,78 +1,45 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
-import { createChart, CandlestickSeries, LineSeries } from 'https://esm.sh/lightweight-charts@5.0.8';
 import { SUPABASE_URL, SUPABASE_KEY, API_BASE } from './config.js';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
 let session=null,side='buy',candles=[],price=null,currency='KES',walletKes=1000,light=false,accountMode='demo';
-let tvChart=null,candleSeries=null,priceLine=null,marketSocket=null,marketSymbol='EUR/USD',marketInterval='1m';
+let marketSymbol='EUR/USD',marketInterval='1m';
 const rates={KES:1,USD:1/129,EUR:1/139},symbols={KES:'KES',USD:'$',EUR:'€'};
 const money=n=>{const v=Number(n||0)*rates[currency];return currency==='KES'?'KES '+v.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2}):symbols[currency]+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
-const intervalSeconds={'1m':60,'5m':300,'15m':900,'30m':1800,'1h':3600,'4h':14400,'1d':86400};
-function drawChart(){if(tvChart)tvChart.timeScale().fitContent()}
+const tvSymbols={'EUR/USD':'FX:EURUSD','GBP/USD':'FX:GBPUSD','USD/JPY':'FX:USDJPY','AUD/USD':'FX:AUDUSD','USD/CHF':'FX:USDCHF','USD/CAD':'FX:USDCAD'};
+const tvIntervals={'1m':'1','5m':'5','15m':'15','30m':'30','1h':'60','4h':'240','1d':'D'};
 function setFeedState(status,detail=''){
-  const label=$('feed-state'),chartLabel=$('chart-connection'),statusEl=$('market-status');
-  if(label)label.textContent=status;
-  if(chartLabel)chartLabel.textContent=detail||status;
-  if(statusEl){statusEl.innerHTML='<i></i> '+(status==='CONNECTED'?'REAL MARKET FEED CONNECTED':status);statusEl.classList.toggle('live-unavailable',status!=='CONNECTED')}
+  $('feed-state').textContent=status;
+  $('chart-connection').textContent=detail||status;
+  $('market-status').innerHTML='<i></i> THIRD-PARTY CHART EMBED';
+  $('market-status').classList.add('live-unavailable');
 }
-async function loadMarketStatus(){
-  try{
-    const r=await fetch(API_BASE+'/api/market/status',{cache:'no-store'}),d=await r.json();
-    setFeedState(d.status||'DISCONNECTED',d.status==='CONNECTED'?'Twelve Data · mid-price':(d.lastError||'Waiting for provider setup'));
-    $('price-source').textContent=d.connected?'Twelve Data · Mid-price · '+(d.lastUpdate?new Date(d.lastUpdate).toLocaleTimeString():''):'No verified quote available · Mid-price';
-    $('updated').textContent=d.lastUpdate?'Last provider update '+new Date(d.lastUpdate).toLocaleTimeString():'No provider update received';
-    if(!d.configured)$('chart-empty').innerHTML='Market data is not configured yet.<br><small>The API key is intentionally not required for this setup step.</small>';
-    else if(!d.publicDisplayApproved)$('chart-empty').innerHTML='Market feed approval flag is off.<br><small>Public display remains safely disabled.</small>';
-  }catch(e){setFeedState('DISCONNECTED','API service unavailable');$('updated').textContent='Market API is unreachable'}
+function loadTradingViewChart(){
+  const container=$('tv-chart-container');
+  if(!container)return;
+  const symbol=tvSymbols[marketSymbol]||'FX:EURUSD';
+  const interval=tvIntervals[marketInterval]||'1';
+  const params=new URLSearchParams({
+    symbol,interval,theme:'dark',style:'1',locale:'en',timezone:'Etc/UTC',
+    withdateranges:'1',hide_side_toolbar:'0',allow_symbol_change:'1',
+    saveimage:'0',toolbarbg:'0F1522',studies:'[]',hideideas:'1',
+    details:'0',hotlist:'0',calendar:'0',symboledit:'1'
+  });
+  const frame=document.createElement('iframe');
+  frame.title='TradingView '+marketSymbol+' candlestick chart';
+  frame.loading='lazy';
+  frame.referrerPolicy='origin';
+  frame.allow='clipboard-write; fullscreen';
+  frame.src='https://www.tradingview.com/widgetembed/?'+params.toString();
+  frame.style.cssText='display:block;width:100%;height:100%;border:0;';
+  container.replaceChildren(frame);
+  $('market-symbol').textContent=marketSymbol;
+  $('market-price').textContent='—';
+  $('price-source').textContent='TradingView chart only · No broker quote connected';
+  $('updated').textContent='Embedded chart · Market-data delay depends on instrument and exchange';
+  setFeedState('EMBEDDED','TradingView · External chart · Not connected to CANDLEMASTER trade engine');
 }
-function initChart(){
-  const container=$('tv-chart-container');if(!container||tvChart)return;
-  tvChart=createChart(container,{autoSize:true,layout:{background:{type:'solid',color:'#0B101B'},textColor:'#949AA5'},grid:{vertLines:{color:'#1B2636'},horzLines:{color:'#1B2636'}},rightPriceScale:{borderColor:'#343D4D'},timeScale:{borderColor:'#343D4D',timeVisible:true,secondsVisible:false},crosshair:{mode:0}});
-  candleSeries=tvChart.addSeries(CandlestickSeries,{upColor:'#25C55E',downColor:'#E84647',borderUpColor:'#25C55E',borderDownColor:'#E84647',wickUpColor:'#25C55E',wickDownColor:'#E84647'});
-}
-async function loadCandles(){
-  $('chart-empty').classList.remove('hidden');
-  candles=[];price=null;candleSeries.setData([]);if(priceLine){candleSeries.removePriceLine(priceLine);priceLine=null;}$('market-price').textContent='—';
-  try{
-    const url=API_BASE+'/api/market/candles?symbol='+encodeURIComponent(marketSymbol)+'&interval='+encodeURIComponent(marketInterval)+'&limit=300';
-    const r=await fetch(url,{cache:'no-store'}),d=await r.json();
-    if(!r.ok)throw new Error(d.error||'Market history unavailable');
-    candles=d.candles||[];
-    candleSeries.setData(candles);
-    if(candles.length){price=candles[candles.length-1].close;$('market-price').textContent=price.toFixed(5);$('chart-empty').classList.add('hidden');if(priceLine)candleSeries.removePriceLine(priceLine);priceLine=candleSeries.createPriceLine({price,color:'#2560E0',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'MID'});tvChart.timeScale().fitContent()}
-    $('market-symbol').textContent=marketSymbol;
-    $('updated').textContent='Historical candles · '+new Date(d.updatedAt).toLocaleTimeString();
-    $('price-source').textContent='Twelve Data · Historical mid-price';
-  }catch(e){candles=[];$('market-price').textContent='—';$('chart-empty').classList.remove('hidden');$('updated').textContent=e.message}
-}
-function connectMarketSocket(){
-  if(marketSocket)marketSocket.close();
-  try{
-    const wsUrl=API_BASE.replace(/^https:/,'wss:').replace(/^http:/,'ws:')+'/ws/market?symbol='+encodeURIComponent(marketSymbol);
-    marketSocket=new WebSocket(wsUrl);
-    marketSocket.onopen=()=>setFeedState('CONNECTING','WebSocket connected · waiting for quote');
-    marketSocket.onmessage=event=>{
-      let msg;try{msg=JSON.parse(event.data)}catch{return}
-      if(msg.type==='status'){setFeedState(msg.status||'DISCONNECTED');return}
-      if(msg.type==='quote'&&msg.quote?.symbol===marketSymbol){
-        const q=msg.quote,step=intervalSeconds[marketInterval]||60,t=Math.floor(q.timestamp/step)*step;
-        price=Number(q.price);$('market-price').textContent=price.toFixed(5);$('market-symbol').textContent=marketSymbol;
-        $('price-source').textContent='Twelve Data · Mid-price · '+new Date(q.timestamp*1000).toLocaleTimeString();
-        $('updated').textContent='Last quote '+new Date(q.timestamp*1000).toLocaleTimeString();
-        if(candles.length){
-          const last=candles[candles.length-1];
-          if(t===last.time){const next={...last,high:Math.max(last.high,price),low:Math.min(last.low,price),close:price};candles[candles.length-1]=next;candleSeries.update(next)}
-          else if(t>last.time){const next={time:t,open:last.close,high:Math.max(last.close,price),low:Math.min(last.close,price),close:price};candles.push(next);candleSeries.update(next)}
-        }
-        setFeedState('CONNECTED','Twelve Data · Mid-price');
-      }
-    };
-    marketSocket.onerror=()=>setFeedState('DISCONNECTED','WebSocket connection failed');
-    marketSocket.onclose=()=>setFeedState('DISCONNECTED','Feed disconnected · reconnecting');
-  }catch(e){setFeedState('DISCONNECTED','WebSocket unavailable')}
-}
-async function refreshMarket(){await loadMarketStatus();await loadCandles();connectMarketSocket()}
-$('symbol-select').onchange=()=>{marketSymbol=$('symbol-select').value;refreshMarket()};
-$('timeframe-select').onchange=()=>{marketInterval=$('timeframe-select').value;loadCandles()};
+$('symbol-select').onchange=()=>{marketSymbol=$('symbol-select').value;loadTradingViewChart()};
+$('timeframe-select').onchange=()=>{marketInterval=$('timeframe-select').value;loadTradingViewChart()};
 $('chart-fullscreen').onclick=async()=>{const el=$('tv-chart-container').parentElement;if(!document.fullscreenElement){await el.requestFullscreen?.()}else{await document.exitFullscreen?.()}};
 async function api(path,options={}){if(!session)throw new Error('Please sign in first.');const r=await fetch(API_BASE+path,{...options,headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,...options.headers}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||'Trading service is unavailable.');return d}
 function authOpen(mode='login'){$('auth').classList.remove('hidden');$('auth-title').textContent=mode==='register'?'Create your account':'Welcome back';$('display-name').classList.toggle('hidden',mode!=='register');$('signin').textContent=mode==='register'?'Sign in instead':'Sign in';$('email').focus()}
@@ -110,8 +77,7 @@ function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 async function openPage(id){showDrawer(false);$('home-page').classList.remove('active');$('subpage').classList.add('active');$('subpage-title').textContent=pages[id][0];$('subpage-description').textContent=pages[id][1];$('subpage-content').innerHTML=pageContent(id);document.querySelectorAll('.drawer-nav button').forEach(b=>b.classList.toggle('selected',b.dataset.page===id));document.querySelectorAll('.mobile-bottom-nav button,.primary-nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='history'){if(!session){$('history-list').textContent='Sign in to view your history.';return}try{const d=await api('/api/trades');$('history-list').innerHTML=d.trades.length?d.trades.map(t=>'<div class="history-row"><span>'+safe(t.side.toUpperCase())+' · '+money(t.stake_kes)+'</span><b>'+money(t.virtual_pnl_kes)+'</b></div>').join(''):'No demo trades yet.'}catch(e){$('history-list').textContent=e.message}}}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));$('back-home').onclick=()=>{$('subpage').classList.remove('active');$('home-page').classList.add('active');document.querySelectorAll('.drawer-nav button').forEach(b=>b.classList.remove('selected'));document.querySelectorAll('.mobile-bottom-nav button,.primary-nav button').forEach(b=>b.classList.toggle('active',b.hasAttribute('data-home')))};document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('back-home').click()}));
 $('currency').onchange=()=>{const oldKes=amountKesFromField();currency=$('currency').value;$('wallet').textContent=money(walletKes);$('amount-prefix').textContent=symbols[currency];$('amount').min=(300*rates[currency]).toFixed(2);$('amount').max=(100000*rates[currency]).toFixed(2);$('amount').step=currency==='KES'?'100':'0.01';$('min-label').textContent=money(300);$('max-label').textContent=money(100000);setAmountKes(oldKes)};
-$('theme-toggle').onclick=()=>{light=!light;document.body.classList.toggle('light',light);$('theme-toggle').classList.toggle('on',!light);$('theme-toggle').setAttribute('aria-pressed',String(!light));drawChart()};
-window.addEventListener('resize',()=>tvChart?.applyOptions({}));
-initChart();setAccountMode('demo');refreshMarket();setInterval(loadMarketStatus,15000);
+$('theme-toggle').onclick=()=>{light=!light;document.body.classList.toggle('light',light);$('theme-toggle').classList.toggle('on',!light);$('theme-toggle').setAttribute('aria-pressed',String(!light))};
+setAccountMode('demo');loadTradingViewChart();
 await supabase.auth.getSession().then(({data})=>showSession(data.session));
 supabase.auth.onAuthStateChange((_e,s)=>{if(s!==session)showSession(s)});
