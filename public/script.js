@@ -6,26 +6,52 @@ const rates={KES:1,USD:1/129,EUR:1/139},symbols={KES:'KES',USD:'$',EUR:'€'};
 const money=n=>{const v=Number(n||0)*rates[currency];return currency==='KES'?'KES '+v.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2}):symbols[currency]+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const TV_MARKETS=['OANDA:EURUSD','OANDA:GBPUSD','OANDA:USDJPY','OANDA:AUDUSD','OANDA:USDCAD','OANDA:USDCHF','OANDA:NZDUSD'];
 let tvInterval='1',tvMarket='OANDA:EURUSD';
+let tvObserver=null,tvLoadTimer=null;
+function showChartFallback(container,message){
+ const panel=document.createElement('div');panel.className='tv-chart-fallback';
+ const note=document.createElement('p');note.textContent=message;
+ const link=document.createElement('a');link.href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(tvMarket);link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open '+tvMarket.replace(':',' ')+' on TradingView';
+ panel.append(note,link);container.append(panel);
+}
 function loadTradingView(){
  const container=$('tv-chart-container');if(!container)return;
- $('market-symbol').textContent=tvMarket;
- $('updated').textContent='Connecting to TradingView…';
- const params=new URLSearchParams({
-  symbol:tvMarket,interval:tvInterval,hide_top_toolbar:'0',hide_side_toolbar:'0',
-  allow_symbol_change:'0',save_image:'0',details:'0',hotlist:'0',calendar:'0',
-  theme:light?'light':'dark',style:'1',timezone:'Africa/Nairobi',
-  withdateranges:'1',locale:'en',utm_source:'candlemaster-members.onrender.com',
-  utm_medium:'widget',utm_campaign:'chart'
+ if(tvObserver){tvObserver.disconnect();tvObserver=null}
+ if(tvLoadTimer){clearTimeout(tvLoadTimer);tvLoadTimer=null}
+ $('market-symbol').textContent=tvMarket;$('updated').textContent='Loading TradingView candlesticks…';
+ container.replaceChildren();
+ const shell=document.createElement('div');shell.className='tradingview-widget-container';
+ shell.style.cssText='width:100%;height:100%;';
+ const widget=document.createElement('div');widget.className='tradingview-widget-container__widget';
+ widget.style.cssText='width:100%;height:calc(100% - 24px);';
+ const credit=document.createElement('div');credit.style.cssText='height:24px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font:10px Arial,sans-serif;color:#9aa8b2';
+ const creditLink=document.createElement('a');creditLink.href='https://www.tradingview.com/';creditLink.target='_blank';creditLink.rel='noopener noreferrer';creditLink.textContent='Charts by TradingView';creditLink.style.color='inherit';credit.append(creditLink);
+ const script=document.createElement('script');script.type='text/javascript';script.async=true;
+ script.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+ script.textContent=JSON.stringify({
+  autosize:true,symbol:tvMarket,interval:tvInterval,timezone:'Africa/Nairobi',
+  theme:light?'light':'dark',style:'1',locale:'en',allow_symbol_change:false,
+  calendar:false,details:false,hotlist:false,hide_side_toolbar:false,
+  hide_top_toolbar:false,hide_legend:false,hide_volume:false,
+  withdateranges:true,save_image:false,support_host:'https://www.tradingview.com'
  });
- const frame=document.createElement('iframe');
- frame.title='TradingView live candlestick chart';
- frame.src='https://www.tradingview.com/widgetembed/?'+params.toString();
- frame.loading='eager';frame.referrerPolicy='strict-origin-when-cross-origin';
- frame.allow='clipboard-write; fullscreen';frame.allowFullscreen=true;
- frame.style.cssText='display:block;width:100%;height:100%;min-height:320px;border:0;background:#fff';
- frame.onload=()=>$('updated').textContent='TradingView frame opened · '+tvMarket;
- frame.onerror=()=>$('updated').textContent='TradingView could not be reached from this connection.';
- container.replaceChildren(frame);
+ shell.append(widget,credit,script);container.append(shell);
+ tvObserver=new MutationObserver(()=>{
+  const frame=widget.querySelector('iframe');
+  if(frame){$('updated').textContent='TradingView chart connected · '+tvMarket;tvObserver.disconnect();tvObserver=null}
+ });
+ tvObserver.observe(widget,{childList:true,subtree:true});
+ script.onerror=()=>{
+  if(tvObserver){tvObserver.disconnect();tvObserver=null}
+  $('updated').textContent='TradingView could not load in this browser.';
+  showChartFallback(container,'The embedded chart could not connect. Open it directly instead.');
+ };
+ tvLoadTimer=setTimeout(()=>{
+  if(!widget.querySelector('iframe')){
+   if(tvObserver){tvObserver.disconnect();tvObserver=null}
+   $('updated').textContent='Chart embed timed out.';
+   showChartFallback(container,'TradingView did not respond in time. Check your connection or open the chart directly.');
+  }
+ },15000);
 }
 async function api(path,options={}){if(!session)throw new Error('Please sign in first.');const r=await fetch(API_BASE+path,{...options,headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,...options.headers}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||'Trading service is unavailable.');return d}
 function authOpen(mode='login'){$('auth').classList.remove('hidden');$('auth-title').textContent=mode==='register'?'Create your account':'Welcome back';$('display-name').classList.toggle('hidden',mode!=='register');$('signin').textContent=mode==='register'?'Sign in instead':'Sign in';$('email').focus()}
