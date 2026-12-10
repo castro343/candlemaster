@@ -9,3 +9,5 @@ body.light{color-scheme:light;--bg:#edf1f4;--surface:#fff;--surface2:#e8edf1;--l
 #tv-chart-container{position:absolute;inset:0;width:100%;height:100%;min-height:320px}
 #tv-chart-container>div,#tv-chart-container iframe{width:100%!important;height:100%!important;min-height:320px!important}
 @media(max-width:650px){.tv-chart-wrap{height:360px;min-height:320px}#tv-chart-container,#tv-chart-container>div,#tv-chart-container iframe{min-height:320px!important}}
+
+.simulation-label{font-size:9px;font-weight:800;letter-spacing:1px;color:#a8d7b6;border:1px solid #42634d;background:#20352a;border-radius:4px;padding:8px 10px}.chart-wrap canvas{display:block;width:100%;height:100%}
