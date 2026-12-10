@@ -349,3 +349,10 @@ body.light .chart-panel,body.light .trade-panel,body.light .education-panel,body
   .education-panel{flex-direction:column}
   .education-panel button{width:100%}
 }
+
+
+/* Trade direction colors */
+.trade-btn.buy-btn{background:#25C55E;color:#fff}
+.trade-btn.sell-btn{background:#E84647;color:#fff}
+.trade-btn.buy-btn:hover{background:#20B653}
+.trade-btn.sell-btn:hover{background:#D83D3E}
