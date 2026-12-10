@@ -51,3 +51,106 @@ body.light .market-strip>div{border-color:#e1e5e9}
 body.light .register-btn,body.light .submit-trade{color:#fff}
 body.light .chart-controls select,body.light .frame-btn{background:#f0f3f6;color:#34404c;border-color:#cbd3da}
 @media(max-width:650px){.main-shell{padding-top:18px}.chart-wrap{height:300px}.chart-panel{padding:13px 10px}}
+
+
+/* CANDLEMASTER — Marketsignal-inspired navy trading interface */
+:root{color-scheme:dark;--bg:#0F1522;--surface:#141d2d;--surface2:#223251;--line:#343D4D;--text:#FFFFFF;--muted:#949AA5;--blue:#2560E0;--green:#25C55E;--red:#E84647}
+html,body{background:#0F1522;color:#fff;font-family:Inter,Arial,sans-serif}
+.topbar{height:72px;background:#0F1522;border-bottom:1px solid #343D4D;padding:0 14px;gap:8px}
+.brand{font-size:17px;letter-spacing:.3px;color:#2560E0;white-space:nowrap}
+.brandmark{background:#2560E0;color:#fff;border-radius:8px}
+.header-right{gap:7px}
+.demo-label{display:inline-flex;background:#111827;border:1px solid #343D4D;color:#c7d0dc;border-radius:20px;padding:8px 11px}
+.header-deposit{background:#2560E0;color:#fff;border:1px solid #176B42;border-radius:12px;padding:11px 15px;font-size:11px;font-weight:800}
+.menu-trigger{order:5;background:#111827;border:1px solid #343D4D;border-radius:10px;color:#e2e8ee;width:40px;height:40px}
+.login-btn,.register-btn{border-radius:10px}
+.register-btn{background:#2560E0;border-color:#2560E0}
+.main-shell{width:min(100%,900px);padding:16px 14px 90px}
+.welcome-row{margin-bottom:13px;align-items:center}
+.welcome-row h1{font-size:22px;letter-spacing:-.3px}
+.eyebrow{color:#949AA5}
+.subheading{color:#949AA5}
+.market-status{background:#101d31;color:#8fb4ff;border:1px solid #263d62;border-radius:20px}
+.market-status i{background:#2560E0}
+.market-strip{grid-template-columns:1fr 1fr 1fr;background:#0F1522;border:0;border-bottom:1px solid #343D4D;border-radius:0;margin:0 -14px 12px;padding:0 14px 12px;gap:10px}
+.market-strip>div{border:0!important;padding:9px 4px;gap:6px;min-width:0}
+.market-strip small{color:#949AA5;font-size:9px;letter-spacing:.7px}
+.market-strip strong{color:#fff;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.market-strip>div:first-child strong{color:#2560E0;font-size:18px}
+.feed-state{font-size:9px;color:#2560E0}
+.chart-panel{background:#0B101B;border:1px solid #343D4D;border-radius:15px;padding:13px;margin-bottom:12px}
+.chart-head strong{font-size:15px;letter-spacing:.3px}
+.chart-live{color:#949AA5}
+.chart-live i{background:#2560E0}
+.simulation-label{background:#172131;color:#8fb4ff;border:1px solid #343D4D;border-radius:20px}
+.chart-wrap{height:330px;background:#0B101B;border:0;border-radius:8px}
+.chart-wrap canvas{width:100%;height:100%}
+.chart-foot{color:#949AA5;font-size:9px}
+.trade-panel{background:#0F1522;border:0;border-radius:0;padding:13px 0}
+.trade-title{margin-bottom:12px}
+.trade-title h2{font-size:17px}
+.demo-chip{background:#172131;border:1px solid #343D4D;border-radius:20px;color:#9eb8ef}
+.trade-buttons{gap:9px}
+.trade-btn{height:74px;border-radius:15px;font-size:25px;justify-content:center;gap:8px}
+.trade-btn b{font-size:24px}
+.trade-btn small{font-size:9px}
+.buy-btn{background:#193D87;color:#fff}
+.sell-btn{background:#7C2D34;color:#fff}
+.trade-btn.active{outline:2px solid #2560E0;outline-offset:1px}
+.stake-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:17px 0 10px;color:#949AA5;font-size:11px}
+.stake-heading strong{color:#e2e8ee;letter-spacing:.8px}
+.stake-heading span{font-size:10px}
+.stake-row{display:block;margin:0 0 10px}
+.amount-stepper{width:100%;min-height:62px;background:#0F1522;border:1.5px solid #343D4D;border-radius:15px;padding:7px 10px;gap:12px}
+.amount-stepper>button{flex:0 0 42px;width:42px;height:42px;border:0;border-radius:10px;background:#1C2739;color:#fff;font-size:25px}
+.amount-stepper span{color:#e2e8ee;font-size:15px;font-weight:700}
+.amount-stepper input{font-family:'Roboto Mono','Courier New',monospace;font-size:23px;font-weight:800;text-align:center;color:#fff}
+.stake-limits{display:flex;justify-content:space-between;text-align:left;margin-top:8px;color:#949AA5;font-size:10px}
+.stake-limits b{color:#e2e8ee}
+.quick-amounts{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0}
+.quick-amounts button{background:#172131;border:1px solid #343D4D;border-radius:10px;color:#E2E8EE;padding:10px 4px;font-weight:700}
+.quick-amounts button:focus,.quick-amounts button:active{background:#2560E0;color:#fff;border-color:#2560E0}
+.amount-range{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px}
+.amount-range button{background:#172131;border:1px solid #343D4D;color:#e2e8ee;border-radius:10px;padding:11px;font-size:10px;font-weight:800}
+.trade-summary{background:#172131;border:1px solid #343D4D;border-radius:10px;padding:12px;margin:12px 0;color:#949AA5}
+.trade-summary b{color:#fff}
+.submit-trade{background:#2560E0;border-radius:12px;padding:15px}
+.risk-note{color:#949AA5}
+.notice{color:#e9bd73}
+.drawer{background:#0F1522;border-right:1px solid #343D4D}
+.drawer-nav button{border-radius:10px}
+.drawer-nav button:hover,.drawer-nav button.selected{background:#193D87}
+.avatar{background:#2560E0}
+.info-card,.status-note{background:#172131;border-color:#343D4D}
+.auth-card{background:#141d2d;border:1px solid #343D4D;border-radius:16px}
+.auth-card input,.amount-input,.page-form input,.page-form textarea,.page-form select{background:#0F1522;border-color:#343D4D}
+footer{background:#0F1522;border-color:#343D4D;color:#949AA5}
+body.light .topbar,body.light .market-strip,body.light .trade-panel{background:#fff}
+@media(max-width:650px){
+ .topbar{height:70px;padding:0 9px;gap:6px}
+ .brand{font-size:14px;gap:6px}
+ .brandmark{width:28px;height:28px}
+ .header-right{gap:5px}
+ .demo-label{display:none}
+ .header-deposit{padding:10px 10px;font-size:9px}
+ .login-btn,.register-btn{padding:8px 8px;font-size:9px}
+ .menu-trigger{width:36px;height:36px;font-size:18px}
+ .main-shell{padding:13px 10px 86px}
+ .welcome-row h1{font-size:19px}
+ .welcome-row .subheading{font-size:10px}
+ .market-strip{margin-left:-10px;margin-right:-10px;padding:0 10px 10px;gap:4px}
+ .market-strip>div{padding:7px 2px}
+ .market-strip strong{font-size:12px}
+ .market-strip>div:first-child strong{font-size:15px}
+ .chart-panel{padding:11px 8px;border-radius:13px}
+ .chart-wrap{height:300px}
+ .chart-head{align-items:center;flex-direction:row}
+ .chart-head strong{font-size:13px}
+ .chart-live{font-size:9px}
+ .simulation-label{font-size:8px;padding:6px 8px}
+ .trade-btn{height:67px;font-size:22px}
+ .stake-heading{font-size:10px}
+ .amount-stepper{min-height:58px}
+ .amount-stepper input{font-size:22px}
+ .quick-amounts button{font-size:10px;padding:10px 2px}
+}
