@@ -10,7 +10,7 @@ body.light{color-scheme:light;--bg:#edf1f4;--surface:#fff;--surface2:#e8edf1;--l
 #tv-chart-container>div,#tv-chart-container iframe{width:100%!important;height:100%!important;min-height:320px!important}
 @media(max-width:650px){.tv-chart-wrap{height:360px;min-height:320px}#tv-chart-container,#tv-chart-container>div,#tv-chart-container iframe{min-height:320px!important}}
 
-.simulation-label{font-size:9px;font-weight:800;letter-spacing:1px;color:#a8d7b6;border:1px solid #42634d;background:#20352a;border-radius:4px;padding:8px 10px}.chart-wrap canvas{display:block;width:100%;height:100%}
+.market-type-label{font-size:9px;font-weight:800;letter-spacing:1px;color:#a8d7b6;border:1px solid #42634d;background:#20352a;border-radius:4px;padding:8px 10px}.chart-wrap canvas{display:block;width:100%;height:100%}
 
 
 /* CANDLEMASTER professional trading terminal — restrained, solid palette */
@@ -25,7 +25,7 @@ html,body{background:#171b21;color:#edf0f3}
 .menu-trigger{background:#272f39;border-color:#46515d}
 .demo-label,.demo-chip{background:#29323c;border-color:#46515d;color:#d4dbe1}
 .register-btn,.submit-trade{background:#405f7c;border-color:#405f7c}
-.market-status,.simulation-label{color:#b6d2c2;background:#263a31;border-color:#486353}
+.market-status,.market-type-label{color:#b6d2c2;background:#263a31;border-color:#486353}
 .market-strip,.chart-panel,.trade-panel,.subpage-content,.auth-card{background:#20262e;border-color:#39434e}
 .market-strip>div{border-color:#39434e}
 .chart-wrap{background:#191f26;border-color:#343e49}
@@ -82,7 +82,7 @@ html,body{background:#0F1522;color:#fff;font-family:Inter,Arial,sans-serif}
 .chart-head strong{font-size:15px;letter-spacing:.3px}
 .chart-live{color:#949AA5}
 .chart-live i{background:#2560E0}
-.simulation-label{background:#172131;color:#8fb4ff;border:1px solid #343D4D;border-radius:20px}
+.market-type-label{background:#172131;color:#8fb4ff;border:1px solid #343D4D;border-radius:20px}
 .chart-wrap{height:330px;background:#0B101B;border:0;border-radius:8px}
 .chart-wrap canvas{width:100%;height:100%}
 .chart-foot{color:#949AA5;font-size:9px}
@@ -147,7 +147,7 @@ body.light .topbar,body.light .market-strip,body.light .trade-panel{background:#
  .chart-head{align-items:center;flex-direction:row}
  .chart-head strong{font-size:13px}
  .chart-live{font-size:9px}
- .simulation-label{font-size:8px;padding:6px 8px}
+ .market-type-label{font-size:8px;padding:6px 8px}
  .trade-btn{height:67px;font-size:22px}
  .stake-heading{font-size:10px}
  .amount-stepper{min-height:58px}
@@ -155,4 +155,6 @@ body.light .topbar,body.light .market-strip,body.light .trade-panel{background:#
  .quick-amounts button{font-size:10px;padding:10px 2px}
 }
 
-/* temporary verification marker */
+
+/* Account mode switcher */
+.account-switcher{display:inline-flex;gap:4px;padding:4px;margin-top:10px;background:#172131;border:1px solid #343D4D;border-radius:10px;width:max-content}.mode-btn{min-width:76px;padding:9px 16px;border:0;border-radius:7px;background:transparent;color:#949AA5;font-size:10px;font-weight:800;letter-spacing:.5px}.mode-btn.active{background:#2560E0;color:#fff}.market-status.live-unavailable{background:#30251d;color:#f1bd78;border-color:#6b5032}.market-status.live-unavailable i{background:#d99a45}#trade-submit:disabled{opacity:.55;cursor:not-allowed}@media(max-width:650px){.account-switcher{margin-top:8px}.mode-btn{min-width:68px;padding:8px 13px}}
