@@ -1,19 +1,78 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
+import { createChart, CandlestickSeries, LineSeries } from 'https://esm.sh/lightweight-charts@5.0.8';
 import { SUPABASE_URL, SUPABASE_KEY, API_BASE } from './config.js';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
-let session=null,side='buy',candles=[],price=148.25,tick=0,currency='KES',walletKes=1000,light=false,accountMode='demo';
+let session=null,side='buy',candles=[],price=null,currency='KES',walletKes=1000,light=false,accountMode='demo';
+let tvChart=null,candleSeries=null,priceLine=null,marketSocket=null,marketSymbol='EUR/USD',marketInterval='1m';
 const rates={KES:1,USD:1/129,EUR:1/139},symbols={KES:'KES',USD:'$',EUR:'€'};
 const money=n=>{const v=Number(n||0)*rates[currency];return currency==='KES'?'KES '+v.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2}):symbols[currency]+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
-const rand=(a,b)=>a+Math.random()*(b-a);
-function makeCandle(prev){const open=prev,delta=rand(-.55,.55),close=Math.max(80,open+delta),wick=rand(.08,.35);return{open,high:Math.max(open,close)+wick,low:Math.min(open,close)-wick,close}}
-function seed(){let p=price;candles=[];for(let i=0;i<54;i++){const c=makeCandle(p);candles.push(c);p=c.close}price=p;updatePrice()}
-function updatePrice(){const c=candles.at(-1);if(!c)return;price=c.close;$('updated').textContent='Market updating · '+new Date().toLocaleTimeString();$('market-symbol').textContent='DEMO FX';$('market-price').textContent=price.toFixed(5);}
-function tickMarket(){tick++;const c=candles.at(-1),wave=Math.sin(tick/23)*.035+Math.cos(tick/9)*.02,delta=rand(-.19,.19)+wave;c.close=Math.max(80,c.close+delta);c.high=Math.max(c.high,c.close);c.low=Math.min(c.low,c.close);if(tick%4===0){candles.push(makeCandle(c.close));if(candles.length>54)candles.shift()}updatePrice();drawChart()}
-function drawChart(){const canvas=$('chart');if(!canvas)return;const r=canvas.getBoundingClientRect(),w=Math.max(280,r.width),h=Math.max(220,r.height),dpr=window.devicePixelRatio||1;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);if(!candles.length)return;const all=candles.flatMap(c=>[c.high,c.low]),min=Math.min(...all)-.4,max=Math.max(...all)+.4,pad={l:8,r:58,t:12,b:18},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b,y=v=>pad.t+(max-v)/(max-min||1)*ch,step=cw/candles.length;
-ctx.strokeStyle='#253044';ctx.lineWidth=1;for(let i=0;i<=5;i++){const yy=pad.t+i*ch/5;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();ctx.fillStyle='#949AA5';ctx.font='10px Inter, sans-serif';ctx.fillText((max-(max-min)*i/5).toFixed(2),w-pad.r+5,yy+3)}
-candles.forEach((c,i)=>{const x=pad.l+i*step+step/2,up=c.close>=c.open,col=up?'#25C55E':'#E84647',top=y(Math.max(c.open,c.close)),bottom=y(Math.min(c.open,c.close)),bw=Math.max(4,Math.min(12,step*.82));ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y(c.high));ctx.lineTo(x,y(c.low));ctx.stroke();ctx.fillRect(x-bw/2,top,bw,Math.max(3,bottom-top))});
-const cy=y(price);ctx.setLineDash([4,4]);ctx.strokeStyle='#2560E0';ctx.beginPath();ctx.moveTo(pad.l,cy);ctx.lineTo(w-pad.r,cy);ctx.stroke();ctx.setLineDash([])}
-
+const intervalSeconds={'1m':60,'5m':300,'15m':900,'30m':1800,'1h':3600,'4h':14400,'1d':86400};
+function drawChart(){if(tvChart)tvChart.timeScale().fitContent()}
+function setFeedState(status,detail=''){
+  const label=$('feed-state'),chartLabel=$('chart-connection'),statusEl=$('market-status');
+  if(label)label.textContent=status;
+  if(chartLabel)chartLabel.textContent=detail||status;
+  if(statusEl){statusEl.innerHTML='<i></i> '+(status==='CONNECTED'?'REAL MARKET FEED CONNECTED':status);statusEl.classList.toggle('live-unavailable',status!=='CONNECTED')}
+}
+async function loadMarketStatus(){
+  try{
+    const r=await fetch(API_BASE+'/api/market/status',{cache:'no-store'}),d=await r.json();
+    setFeedState(d.status||'DISCONNECTED',d.status==='CONNECTED'?'Twelve Data · mid-price':(d.lastError||'Waiting for provider setup'));
+    $('price-source').textContent=d.connected?'Twelve Data · Mid-price · '+(d.lastUpdate?new Date(d.lastUpdate).toLocaleTimeString():''):'No verified quote available · Mid-price';
+    $('updated').textContent=d.lastUpdate?'Last provider update '+new Date(d.lastUpdate).toLocaleTimeString():'No provider update received';
+    if(!d.configured)$('chart-empty').innerHTML='Market data is not configured yet.<br><small>The API key is intentionally not required for this setup step.</small>';
+    else if(!d.publicDisplayApproved)$('chart-empty').innerHTML='Market feed approval flag is off.<br><small>Public display remains safely disabled.</small>';
+  }catch(e){setFeedState('DISCONNECTED','API service unavailable');$('updated').textContent='Market API is unreachable'}
+}
+function initChart(){
+  const container=$('tv-chart-container');if(!container||tvChart)return;
+  tvChart=createChart(container,{autoSize:true,layout:{background:{type:'solid',color:'#0B101B'},textColor:'#949AA5'},grid:{vertLines:{color:'#1B2636'},horzLines:{color:'#1B2636'}},rightPriceScale:{borderColor:'#343D4D'},timeScale:{borderColor:'#343D4D',timeVisible:true,secondsVisible:false},crosshair:{mode:0}});
+  candleSeries=tvChart.addSeries(CandlestickSeries,{upColor:'#25C55E',downColor:'#E84647',borderUpColor:'#25C55E',borderDownColor:'#E84647',wickUpColor:'#25C55E',wickDownColor:'#E84647'});
+}
+async function loadCandles(){
+  $('chart-empty').classList.remove('hidden');
+  try{
+    const url=API_BASE+'/api/market/candles?symbol='+encodeURIComponent(marketSymbol)+'&interval='+encodeURIComponent(marketInterval)+'&limit=300';
+    const r=await fetch(url,{cache:'no-store'}),d=await r.json();
+    if(!r.ok)throw new Error(d.error||'Market history unavailable');
+    candles=d.candles||[];
+    candleSeries.setData(candles);
+    if(candles.length){price=candles[candles.length-1].close;$('market-price').textContent=price.toFixed(5);$('chart-empty').classList.add('hidden');priceLine=candleSeries.createPriceLine({price,color:'#2560E0',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'MID'});tvChart.timeScale().fitContent()}
+    $('market-symbol').textContent=marketSymbol;
+    $('updated').textContent='Historical candles · '+new Date(d.updatedAt).toLocaleTimeString();
+    $('price-source').textContent='Twelve Data · Historical mid-price';
+  }catch(e){candles=[];$('market-price').textContent='—';$('chart-empty').classList.remove('hidden');$('updated').textContent=e.message}
+}
+function connectMarketSocket(){
+  if(marketSocket)marketSocket.close();
+  try{
+    const wsUrl=API_BASE.replace(/^https:/,'wss:').replace(/^http:/,'ws:')+'/ws/market?symbol='+encodeURIComponent(marketSymbol);
+    marketSocket=new WebSocket(wsUrl);
+    marketSocket.onopen=()=>setFeedState('CONNECTING','WebSocket connected · waiting for quote');
+    marketSocket.onmessage=event=>{
+      let msg;try{msg=JSON.parse(event.data)}catch{return}
+      if(msg.type==='status'){setFeedState(msg.status||'DISCONNECTED');return}
+      if(msg.type==='quote'&&msg.quote?.symbol===marketSymbol){
+        const q=msg.quote,step=intervalSeconds[marketInterval]||60,t=Math.floor(q.timestamp/step)*step;
+        price=Number(q.price);$('market-price').textContent=price.toFixed(5);$('market-symbol').textContent=marketSymbol;
+        $('price-source').textContent='Twelve Data · Mid-price · '+new Date(q.timestamp*1000).toLocaleTimeString();
+        $('updated').textContent='Last quote '+new Date(q.timestamp*1000).toLocaleTimeString();
+        if(candles.length){
+          const last=candles[candles.length-1];
+          if(t===last.time){candleSeries.update({...last,high:Math.max(last.high,price),low:Math.min(last.low,price),close:price})}
+          else if(t>last.time){candleSeries.update({time:t,open:last.close,high:Math.max(last.close,price),low:Math.min(last.close,price),close:price})}
+        }
+        setFeedState('CONNECTED','Twelve Data · Mid-price');
+      }
+    };
+    marketSocket.onerror=()=>setFeedState('DISCONNECTED','WebSocket connection failed');
+    marketSocket.onclose=()=>setFeedState('DISCONNECTED','Feed disconnected · reconnecting');
+  }catch(e){setFeedState('DISCONNECTED','WebSocket unavailable')}
+}
+async function refreshMarket(){await loadMarketStatus();await loadCandles();connectMarketSocket()}
+$('symbol-select').onchange=()=>{marketSymbol=$('symbol-select').value;refreshMarket()};
+$('timeframe-select').onchange=()=>{marketInterval=$('timeframe-select').value;loadCandles()};
+$('chart-fullscreen').onclick=async()=>{const el=$('tv-chart-container').parentElement;if(!document.fullscreenElement){await el.requestFullscreen?.()}else{await document.exitFullscreen?.()}};
 async function api(path,options={}){if(!session)throw new Error('Please sign in first.');const r=await fetch(API_BASE+path,{...options,headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,...options.headers}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||'Trading service is unavailable.');return d}
 function authOpen(mode='login'){$('auth').classList.remove('hidden');$('auth-title').textContent=mode==='register'?'Create your account':'Welcome back';$('display-name').classList.toggle('hidden',mode!=='register');$('signin').textContent=mode==='register'?'Sign in instead':'Sign in';$('email').focus()}
 function authClose(){$('auth').classList.add('hidden')}
@@ -22,7 +81,7 @@ $('open-login').onclick=()=>authOpen('login');$('open-register').onclick=()=>aut
 $('auth-form').onsubmit=async e=>{e.preventDefault();$('auth-message').textContent='Signing in…';const{data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('auth-message').textContent=error.message;return}await showSession(data.session)};
 $('signup').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;if(!email||password.length<6){$('auth-message').textContent='Enter a valid email and password of at least 6 characters.';return}$('auth-message').textContent='Creating account…';const{data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name:$('display-name').value.trim()}}});$('auth-message').textContent=error?error.message:data.session?'Account created. Welcome!':'Account created. Sign in to continue.';if(data.session)await showSession(data.session)};
 $('toggle-password').onclick=()=>{const p=$('password'),show=p.type==='password';p.type=show?'text':'password';$('toggle-password').textContent=show?'Hide':'Show'};
-function setAccountMode(mode){accountMode=mode;const live=mode==='live';$('demo-mode').classList.toggle('active',!live);$('live-mode').classList.toggle('active',live);$('demo-mode').setAttribute('aria-pressed',String(!live));$('live-mode').setAttribute('aria-pressed',String(live));$('account-mode-label').textContent=live?'LIVE · UNAVAILABLE':'DEMO ACCOUNT';$('account-description').textContent=live?'Live trading is not connected yet. No real-money orders can be placed.':'Practice with a virtual balance.';$('market-status').innerHTML='<i></i> '+(live?'LIVE ACCOUNT NOT CONNECTED':'DEMO ACCOUNT ACTIVE');$('market-status').classList.toggle('live-unavailable',live);$('trade-submit').disabled=live;$('trade-submit').textContent=live?'LIVE TRADING UNAVAILABLE':session?'PLACE DEMO TRADE':'LOGIN TO TRADE';$('trade-message').textContent=live?'Live broker connection, real-time pricing and order execution are not enabled.':'';}
+function setAccountMode(mode){accountMode=mode;const live=mode==='live';$('demo-mode').classList.toggle('active',!live);$('live-mode').classList.toggle('active',live);$('demo-mode').setAttribute('aria-pressed',String(!live));$('live-mode').setAttribute('aria-pressed',String(live));$('account-mode-label').textContent=live?'LIVE · UNAVAILABLE':'DEMO ACCOUNT';$('account-description').textContent=live?'Live trading is not connected yet. No real-money orders can be placed.':'Practice with a virtual balance.';$('market-status').innerHTML='<i></i> '+(live?'LIVE BROKER NOT CONNECTED':'DEMO ACCOUNT · VIRTUAL RESULTS');$('market-status').classList.toggle('live-unavailable',live);$('trade-submit').disabled=live;$('trade-submit').textContent=live?'LIVE TRADING UNAVAILABLE':session?'PLACE DEMO TRADE':'LOGIN TO TRADE';$('trade-message').textContent=live?'Live broker connection, real-time pricing and order execution are not enabled.':'';}
 $('demo-mode').onclick=()=>setAccountMode('demo');$('live-mode').onclick=()=>setAccountMode('live');
 function setSide(v){side=v;$('buy').classList.toggle('active',v==='buy');$('sell').classList.toggle('active',v==='sell');$('direction').textContent=v.toUpperCase()}
 $('buy').onclick=()=>setSide('buy');$('sell').onclick=()=>setSide('sell');
@@ -34,7 +93,7 @@ $('amount-minus').onclick=()=>setAmountKes(amountKesFromField()-100);
 $('amount-plus').onclick=()=>setAmountKes(amountKesFromField()+100);
 $('amount-min').onclick=()=>setAmountKes(300);
 $('amount-max').onclick=()=>setAmountKes(100000);
-$('trade-submit').onclick=async()=>{if(accountMode==='live'){$('trade-message').textContent='Live trading is not connected yet. Switch to Demo to continue.';return}if(!session){authOpen();return}const amount=amountKesFromField();if(!Number.isFinite(amount)||amount<300||amount>100000){$('trade-message').textContent='Choose an amount from KES 300 to KES 100,000.';return}$('trade-submit').disabled=true;$('trade-submit').textContent='PROCESSING…';try{const d=await api('/api/trades',{method:'POST',body:JSON.stringify({side,amount})});$('trade-message').textContent='Demo trade complete · '+(d.virtualResult==='profit'?'Virtual gain ':'Virtual loss ')+money(d.trade.virtual_pnl_kes);const me=await api('/api/me');walletKes=Number(me.virtualWallet.balance_kes);$('wallet').textContent=money(walletKes)}catch(e){$('trade-message').textContent=e.message}finally{$('trade-submit').disabled=false;$('trade-submit').textContent='PLACE DEMO TRADE'}};
+$('trade-submit').onclick=async()=>{if(accountMode==='live'){$('trade-message').textContent='Live trading is not connected yet. Switch to Demo to continue.';return}if(!session){authOpen();return}const amount=amountKesFromField();if(!Number.isFinite(amount)||amount<300||amount>100000){$('trade-message').textContent='Choose an amount from KES 300 to KES 100,000.';return}$('trade-submit').disabled=true;$('trade-submit').textContent='PROCESSING…';try{const d=await api('/api/trades',{method:'POST',body:JSON.stringify({side,amount,symbol:marketSymbol})});$('trade-message').textContent='Demo trade complete · '+(d.virtualResult==='profit'?'Virtual gain ':'Virtual loss ')+money(d.trade.virtual_pnl_kes);const me=await api('/api/me');walletKes=Number(me.virtualWallet.balance_kes);$('wallet').textContent=money(walletKes)}catch(e){$('trade-message').textContent=e.message}finally{$('trade-submit').disabled=false;$('trade-submit').textContent='PLACE DEMO TRADE'}};
 function showDrawer(open){$('drawer').classList.toggle('open',open);$('drawer-backdrop').classList.toggle('hidden',!open)}$('menu-open').onclick=()=>showDrawer(true);$('menu-close').onclick=()=>showDrawer(false);$('drawer-backdrop').onclick=()=>showDrawer(false);
 const pages={
 profile:['Profile','Your member account details.'],deposit:['Deposit','Deposit services are not connected yet.'],withdraw:['Withdraw','Withdrawals are not enabled. Demo funds cannot be withdrawn.'],history:['History','Your demo trading activity.'],referrals:['Referrals','Referral tracking and commissions are not active yet.'],support:['Support','Support ticket submission is not connected yet.'],bonus:['Bonus','No promotions or bonus credits are active yet.'],'how-to-trade':['How to trade','Learn the basics before placing a demo trade.']};
@@ -51,7 +110,7 @@ async function openPage(id){showDrawer(false);$('home-page').classList.remove('a
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));$('back-home').onclick=()=>{$('subpage').classList.remove('active');$('home-page').classList.add('active');document.querySelectorAll('.drawer-nav button').forEach(b=>b.classList.remove('selected'));document.querySelectorAll('.mobile-bottom-nav button,.primary-nav button').forEach(b=>b.classList.toggle('active',b.hasAttribute('data-home')))};document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('back-home').click()}));
 $('currency').onchange=()=>{const oldKes=amountKesFromField();currency=$('currency').value;$('wallet').textContent=money(walletKes);$('amount-prefix').textContent=symbols[currency];$('amount').min=(300*rates[currency]).toFixed(2);$('amount').max=(100000*rates[currency]).toFixed(2);$('amount').step=currency==='KES'?'100':'0.01';$('min-label').textContent=money(300);$('max-label').textContent=money(100000);setAmountKes(oldKes)};
 $('theme-toggle').onclick=()=>{light=!light;document.body.classList.toggle('light',light);$('theme-toggle').classList.toggle('on',!light);$('theme-toggle').setAttribute('aria-pressed',String(!light));drawChart()};
-window.addEventListener('resize',drawChart);
-seed();drawChart();setAccountMode('demo');setInterval(tickMarket,850);
+window.addEventListener('resize',()=>tvChart?.applyOptions({}));
+initChart();setAccountMode('demo');refreshMarket();setInterval(loadMarketStatus,15000);
 await supabase.auth.getSession().then(({data})=>showSession(data.session));
 supabase.auth.onAuthStateChange((_e,s)=>{if(s!==session)showSession(s)});
