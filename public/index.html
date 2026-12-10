@@ -78,23 +78,23 @@
 
     <section class="account-overview" aria-label="Account information">
       <article class="info-card balance-card"><small>DEMO ACCOUNT BALANCE</small><strong id="wallet">KES 1,000.00</strong><span>Virtual practice funds</span></article>
-      <article class="info-card price-card"><small>DEMO MARKET PRICE</small><strong id="market-price">148.25000</strong><span>Demo FX · Indicative only</span></article>
+      <article class="info-card price-card"><small>REAL MARKET REFERENCE PRICE</small><strong id="market-price">—</strong><span id="price-source">Waiting for provider data · Mid-price</span></article>
     </section>
 
     <div class="market-feed-row">
       <div class="feed-heading"><span class="feed-dot"></span><strong>MARKET FEED</strong></div>
-      <div class="feed-detail"><span id="market-symbol">DEMO FX</span><span class="feed-state">DEMO MARKET</span></div>
+      <div class="feed-detail"><span id="market-symbol">EUR/USD</span><span class="feed-state" id="feed-state">NOT CONFIGURED</span></div>
       <span class="feed-update" id="updated">Starting market feed…</span>
     </div>
 
     <div class="terminal-grid">
       <article class="chart-panel">
         <div class="chart-head">
-          <div><strong>PRICE CHART</strong><span class="chart-live"><i></i> Continuously updating</span></div>
-          <div class="market-type-label">DEMO MARKET</div>
+          <div><strong>REAL MARKET DATA</strong><span class="chart-live" id="chart-connection"><i></i> Provider status unavailable</span></div>
+          <div class="chart-controls"><select id="symbol-select" aria-label="Forex pair"><option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option><option>AUD/USD</option><option>USD/CHF</option><option>USD/CAD</option></select><select id="timeframe-select" aria-label="Chart timeframe"><option value="1m">1m</option><option value="5m">5m</option><option value="15m">15m</option><option value="30m">30m</option><option value="1h">1h</option><option value="4h">4h</option><option value="1d">1D</option></select><button id="chart-fullscreen" type="button" class="frame-btn">FULLSCREEN</button></div>
         </div>
-        <div class="chart-wrap"><canvas id="chart" aria-label="Demo candlestick chart"></canvas></div>
-        <div class="chart-foot"><span>Demo market prices · Not live broker quotes.</span><span>FX practice feed</span></div>
+        <div class="chart-wrap tv-chart-wrap"><div id="tv-chart-container" aria-label="Real forex candlestick chart"></div><div id="chart-empty" class="chart-empty">Market data is not configured yet.<br><small>Waiting for an approved Twelve Data connection.</small></div></div>
+        <div class="chart-foot"><span id="chart-disclaimer">Real market reference data · Not broker execution prices.</span><span>Data provider: Twelve Data</span></div>
       </article>
 
       <section class="trade-panel">
