@@ -31,6 +31,7 @@ function initChart(){
 }
 async function loadCandles(){
   $('chart-empty').classList.remove('hidden');
+  candles=[];price=null;candleSeries.setData([]);if(priceLine){candleSeries.removePriceLine(priceLine);priceLine=null;}$('market-price').textContent='—';
   try{
     const url=API_BASE+'/api/market/candles?symbol='+encodeURIComponent(marketSymbol)+'&interval='+encodeURIComponent(marketInterval)+'&limit=300';
     const r=await fetch(url,{cache:'no-store'}),d=await r.json();
