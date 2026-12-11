@@ -53,7 +53,7 @@ function refreshCurrencyLabels(){
 }
 async function loadExchangeRate(){try{const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'}),d=await r.json();if(d.result==='success'&&Number(d.rates?.KES)>0){const usd=amountUsdFromField();kesPerUsd=Number(d.rates.KES);refreshCurrencyLabels();setAmountUsd(usd);$('wallet').textContent=money(walletUsd);renderWallet();if(session)refreshPositions()}}catch{$('currency-rate-note').textContent='Exchange rate unavailable; USD display is still available.'}}
 function syncTradeButton(){const b=$('trade-submit');if(!b)return;if(accountMode==='live'){b.disabled=false;b.textContent='DEPOSIT TO TRADE';return}if(!session){b.disabled=false;b.textContent='LOGIN TO TRADE';return}b.disabled=false;b.textContent='OPEN DEMO POSITION'}
-function setFeedState(s,d){$('feed-state').textContent=s;$('chart-connection').textContent=d||s;$('market-status').innerHTML='<i></i> SMART REWARDS · DEMO ONLY';syncTradeButton()}
+function setFeedState(s,d){$('feed-state').textContent=s;$('chart-connection').textContent=d||s;$('market-status').innerHTML=accountMode==='live'?'<i></i> LIVE CHART · REFERENCE ONLY':'<i></i> SMART REWARDS · DEMO ONLY';syncTradeButton()}
 async function loadCandles(){const r=await fetch(API_BASE+'/api/market/candles?symbol='+encodeURIComponent(marketSymbol)+'&interval='+encodeURIComponent(marketInterval)+'&limit=250',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||'Candle history unavailable.');return d.candles||[]}
 async function loadCandlestickChart(){
  const el=$('tv-chart-container');if(!el)return;
