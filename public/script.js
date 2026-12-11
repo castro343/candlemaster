@@ -1,7 +1,7 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import {SUPABASE_URL,SUPABASE_KEY,API_BASE} from './config.js';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
-let session=null,walletUsd=100000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',price=null,lastQuoteAt=0,displayCurrency=localStorage.getItem('candlemaster_currency')==='KES'?'KES':'USD',kesPerUsd=null,quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,chartLibPromise=null;
+let session=null,walletUsd=100000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',price=null,lastQuoteAt=0,displayCurrency=localStorage.getItem('candlemaster_currency')==='KES'?'KES':'USD',kesPerUsd=null,quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,chartLibPromise=null,lastCandle=null;
 const money=n=>{const v=Number(n||0)*(displayCurrency==='KES'?(kesPerUsd||1):1);return(displayCurrency==='KES'?'KSh ':'$')+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -58,27 +58,45 @@ function loadChartLibrary(){if(window.LightweightCharts)return Promise.resolve(w
 async function loadCandles(){const r=await fetch(API_BASE+'/api/market/candles?symbol='+encodeURIComponent(marketSymbol)+'&interval='+encodeURIComponent(marketInterval)+'&limit=250',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||'Candle history unavailable.');return d.candles||[]}
 async function loadCandlestickChart(){
  const el=$('tv-chart-container');if(!el)return;
- const symbols={'EUR/USD':'FX:EURUSD','GBP/USD':'FX:GBPUSD','USD/JPY':'FX:USDJPY','AUD/USD':'FX:AUDUSD','USD/CHF':'FX:USDCHF','USD/CAD':'FX:USDCAD'};
- const intervals={'1m':'1','5m':'5','15m':'15','30m':'30','1h':'60','4h':'240','1d':'D'};
- const symbol=symbols[marketSymbol]||'FX:EURUSD',interval=intervals[marketInterval]||'1';
- const src='https://s.tradingview.com/widgetembed/?frameElementId=cm_tradingview&symbol='+encodeURIComponent(symbol)+'&interval='+interval+'&hidesidetoolbar=0&symboledit=0&saveimage=0&toolbarbg=0B101B&studies=[]&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&locale=en&allow_symbol_change=0&calendar=0';
- el.innerHTML='<div class="chart-loading" id="chart-loading">Connecting to TradingView live market chart…<small>If your network blocks third-party charts, switch networks or open TradingView directly.</small></div>';
- const frame=document.createElement('iframe');
- frame.title='Live TradingView candlestick chart';
- frame.src=src;
- frame.loading='eager';
- frame.allowTransparency=true;
- frame.frameBorder='0';
- frame.style.cssText='width:100%;height:100%;display:block;border:0';
- frame.addEventListener('load',()=>{const loading=$('chart-loading');if(loading)loading.remove();$('chart-connection').textContent='TradingView chart loaded · '+marketInterval;});
- frame.addEventListener('error',()=>{const loading=$('chart-loading');if(loading)loading.innerHTML='TradingView could not load on this connection.<small>Try another network or open the chart directly on TradingView.</small><a href="https://www.tradingview.com/chart/?symbol='+encodeURIComponent(symbol)+'" target="_blank" rel="noopener" style="color:#9bb8ff">Open TradingView chart</a>'; $('chart-connection').textContent='TradingView unavailable on this connection';});
- el.appendChild(frame);
  $('market-symbol').textContent=marketSymbol;
- $('chart-connection').textContent='Connecting to TradingView · '+marketInterval;
- $('chart-disclaimer').textContent='TradingView chart data is supplied by TradingView. Demo execution prices are supplied separately by Twelve Data.';
- $('updated').textContent='Connecting to live TradingView chart…';
+ $('chart-connection').textContent='Loading live candle history…';
+ $('chart-disclaimer').textContent='Live chart candles and execution quotes are supplied by Twelve Data.';
+ $('updated').textContent='Loading market candles…';
+ try{
+  const lib=await loadChartLibrary();
+  if(chart){chart.remove();chart=null;candleSeries=null}
+  el.innerHTML='';
+  chart=lib.createChart(el,{
+   width:Math.max(300,el.clientWidth),height:Math.max(300,el.clientHeight),
+   layout:{background:{color:'#0B101B'},textColor:'#AAB6C4'},
+   grid:{vertLines:{color:'#1C2735'},horzLines:{color:'#1C2735'}},
+   rightPriceScale:{borderColor:'#344154'},
+   timeScale:{borderColor:'#344154',timeVisible:true,secondsVisible:false},
+   crosshair:{mode:lib.CrosshairMode?lib.CrosshairMode.Normal:0},
+   handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},
+   handleScale:{mouseWheel:true,pinch:true}
+  });
+  candleSeries=chart.addCandlestickSeries({
+   upColor:'#20C878',downColor:'#F05252',borderUpColor:'#20C878',
+   borderDownColor:'#F05252',wickUpColor:'#20C878',wickDownColor:'#F05252'
+  });
+  const result=await loadCandles();
+  if(result.length)candleSeries.setData(result);
+  else if(price&&lastQuoteAt){const t=Math.floor(Date.now()/60000)*60;lastCandle={time:t,open:price,high:price,low:price,close:price};candleSeries.setData([lastCandle]);}
+  chart.timeScale().fitContent();
+  const resize=()=>{if(chart&&el.clientWidth&&el.clientHeight)chart.applyOptions({width:el.clientWidth,height:el.clientHeight})};
+  if(window.ResizeObserver){if(window.cmChartResize)window.cmChartResize.disconnect();window.cmChartResize=new ResizeObserver(resize);window.cmChartResize.observe(el)}
+  else window.addEventListener('resize',resize);
+  $('chart-connection').textContent='LIVE CANDLE CHART · '+marketInterval;
+  $('updated').textContent='Candles loaded · waiting for live quote';
+  lastCandle=result.length?result[result.length-1]:lastCandle;
+ }catch(error){
+  $('chart-connection').textContent='Chart data temporarily unavailable';
+  el.innerHTML='<div class="chart-loading" style="padding:24px;color:#c5cfda;text-align:center">Unable to load chart data.<small style="display:block;margin-top:8px;color:#93a2b3">'+safe(error.message)+'</small><button id="chart-retry" type="button" style="margin-top:14px;padding:9px 14px;background:#2563eb;color:#fff;border:0;border-radius:5px">RETRY CHART</button></div>';
+  const retry=$('chart-retry');if(retry)retry.onclick=()=>loadCandlestickChart();
+ }
 }
-function connectQuoteStream(){if(quoteRetry)clearTimeout(quoteRetry);if(quoteSocket){const old=quoteSocket;quoteSocket=null;old.close()}const url=API_BASE.replace(/^http/,'ws')+'/ws/market?symbol='+encodeURIComponent(marketSymbol);try{quoteSocket=new WebSocket(url);quoteSocket.onopen=()=>setFeedState('CONNECTING','Connected to live quote gateway…');quoteSocket.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='status')setFeedState(m.connected?'LIVE':'WAITING',m.connected?'Live market quotes connected':'Waiting for fresh quote');if(m.type==='quote'&&m.quote?.symbol===marketSymbol){const q=m.quote;price=Number(q.price);lastQuoteAt=Date.now();$('market-price').textContent=price.toFixed(5);$('price-source').textContent='Twelve Data live quote · mid-price';$('updated').textContent='Live quote · '+new Date(q.timestamp*1000).toLocaleTimeString();if(candleSeries&&chart){const sec=({'1m':60,'5m':300,'15m':900,'30m':1800,'1h':3600,'4h':14400,'1d':86400})[marketInterval]||60,t=Math.floor(q.timestamp/sec)*sec;try{const prev=candleSeries.data().slice(-1)[0];if(prev&&prev.time===t)candleSeries.update({...prev,high:Math.max(prev.high,price),low:Math.min(prev.low,price),close:price});else candleSeries.update({time:t,open:prev?.close||price,high:price,low:price,close:price})}catch{}}setFeedState('LIVE','Live quotes · 5-second demo settlement')}};quoteSocket.onerror=()=>setFeedState('RECONNECTING','Quote feed reconnecting…');quoteSocket.onclose=()=>{quoteSocket=null;setFeedState('RECONNECTING','Quote feed disconnected · retrying');quoteRetry=setTimeout(connectQuoteStream,4000)}}catch{setFeedState('UNAVAILABLE','Could not open live quote stream')}}
+function connectQuoteStream(){if(quoteRetry)clearTimeout(quoteRetry);if(quoteSocket){const old=quoteSocket;quoteSocket=null;old.close()}const url=API_BASE.replace(/^http/,'ws')+'/ws/market?symbol='+encodeURIComponent(marketSymbol);try{quoteSocket=new WebSocket(url);quoteSocket.onopen=()=>setFeedState('CONNECTING','Connected to live quote gateway…');quoteSocket.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='status')setFeedState(m.connected?'LIVE':'WAITING',m.connected?'Live market quotes connected':'Waiting for fresh quote');if(m.type==='quote'&&m.quote?.symbol===marketSymbol){const q=m.quote;price=Number(q.price);lastQuoteAt=Date.now();$('market-price').textContent=price.toFixed(5);$('price-source').textContent='Twelve Data live quote · mid-price';$('updated').textContent='Live quote · '+new Date(q.timestamp*1000).toLocaleTimeString();if(candleSeries&&chart){const sec=({'1m':60,'5m':300,'15m':900,'30m':1800,'1h':3600,'4h':14400,'1d':86400})[marketInterval]||60,t=Math.floor(q.timestamp/sec)*sec;try{const prev=lastCandle;if(prev&&prev.time===t)lastCandle={...prev,high:Math.max(prev.high,price),low:Math.min(prev.low,price),close:price};else lastCandle={time:t,open:prev?.close||price,high:price,low:price,close:price};candleSeries.update(lastCandle)}catch{}}setFeedState('LIVE','Live quotes · 5-second demo settlement')}};quoteSocket.onerror=()=>setFeedState('RECONNECTING','Quote feed reconnecting…');quoteSocket.onclose=()=>{quoteSocket=null;setFeedState('RECONNECTING','Quote feed disconnected · retrying');quoteRetry=setTimeout(connectQuoteStream,4000)}}catch{setFeedState('UNAVAILABLE','Could not open live quote stream')}}
 function loadMarket(){price=null;lastQuoteAt=0;syncTradeButton();loadCandlestickChart();connectQuoteStream()}
 $('symbol-select').onchange=()=>{marketSymbol=$('symbol-select').value;loadMarket()};
 $('timeframe-select').onchange=()=>{marketInterval=$('timeframe-select').value;loadCandlestickChart()};
