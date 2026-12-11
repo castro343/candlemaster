@@ -414,3 +414,19 @@ body.light .chart-panel,body.light .trade-panel,body.light .education-panel,body
 .balance-card .currency-rate-note{display:block;margin:7px 0 0!important;color:#949AA5;font-size:8px;line-height:1.4;font-weight:400}
 body.light .balance-currency select{background:#f0f3f6;color:#34404c;border-color:#cbd3da}
 @media(max-width:420px){.balance-card-head{align-items:flex-start;flex-direction:column;gap:7px}.balance-currency{width:100%;justify-content:space-between}.balance-currency select{max-width:none;flex:1}}
+
+/* Live account funding notice */
+.live-deposit-modal{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:rgba(2,6,15,.82);backdrop-filter:blur(8px)}
+.live-deposit-modal.hidden{display:none!important}
+.live-deposit-card{width:min(100%,410px);padding:24px 21px;border:1px solid #34445c;border-radius:16px;background:#111a29;color:#f8fafc;box-shadow:0 24px 80px #000b}
+.live-deposit-kicker{font-size:9px;font-weight:800;letter-spacing:.17em;color:#9bb8ff}
+.live-deposit-card h2{margin:12px 0 8px;font-size:21px}
+.live-deposit-card p{color:#aebbd0;font-size:12px;line-height:1.6}
+.live-zero-balance{display:grid;gap:6px;margin:18px 0;padding:15px;border:1px solid #34445c;border-radius:9px;background:#0b1220}
+.live-zero-balance small{font-size:9px;letter-spacing:.12em;color:#94a3b8}
+.live-zero-balance strong{font-size:28px;color:#fff;font-variant-numeric:tabular-nums}
+.live-deposit-note{font-size:10px!important}
+.live-deposit-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+.live-deposit-actions button{height:43px;border:1px solid #3a4b64;border-radius:6px;background:#172338;color:#fff;font-size:10px;font-weight:800;letter-spacing:.06em}
+.live-deposit-actions button:last-child{border-color:#3269e8;background:#2563eb}
+.live-deposit-page strong{color:#fff;font-size:17px}
