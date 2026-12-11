@@ -41,7 +41,16 @@ function minStakeUsd(){return kesPerUsd?300/kesPerUsd:3}
 function maxStakeUsd(){return kesPerUsd?100000/kesPerUsd:100000}
 function amountUsdFromField(){const n=Number($('amount').value)||0;return displayCurrency==='KES'?(kesPerUsd?n/kesPerUsd:0):n}
 function setAmountUsd(n){const min=minStakeUsd(),max=maxStakeUsd();n=Math.max(min,Math.min(max,Number(n)||min));const shown=displayCurrency==='KES'?n*(kesPerUsd||1):n;$('amount').value=String(Math.round(shown*100)/100);$('stake').textContent=money(n)}
-function refreshCurrencyLabels(){$('amount-prefix').textContent=displayCurrency==='KES'?'KSh':'
+function refreshCurrencyLabels(){
+  $('amount-prefix').textContent=displayCurrency==='KES'?'KSh':'$';
+  $('min-label').textContent=money(minStakeUsd());
+  $('max-label').textContent=money(maxStakeUsd());
+  $('amount').min=String(displayCurrency==='KES'?300:minStakeUsd());
+  $('amount').max=String(displayCurrency==='KES'?100000:maxStakeUsd());
+  $('stake-range-label').textContent='MIN '+money(minStakeUsd())+' · MAX '+money(maxStakeUsd())+' (KES equivalent)';
+  $('currency-rate-note').textContent=kesPerUsd?'Indicative rate: 1 USD = '+kesPerUsd.toFixed(2)+' KES. Demo funds remain stored in USD.':'Loading USD/KES rate; demo funds remain stored in USD.';
+  document.querySelectorAll('[data-amount]').forEach(b=>b.textContent=money(Number(b.dataset.amount)));
+}
 async function loadExchangeRate(){try{const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'}),d=await r.json();if(d.result==='success'&&Number(d.rates?.KES)>0){const usd=amountUsdFromField();kesPerUsd=Number(d.rates.KES);refreshCurrencyLabels();setAmountUsd(usd);$('wallet').textContent=money(walletUsd);if(session)refreshPositions()}}catch{$('currency-rate-note').textContent='Exchange rate unavailable; USD display is still available.'}}
 function syncTradeButton(){const b=$('trade-submit');if(!b)return;if(accountMode==='live'){b.disabled=true;b.textContent='LIVE TRADING UNAVAILABLE';return}if(!session){b.disabled=false;b.textContent='LOGIN TO TRADE';return}const fresh=Number.isFinite(price)&&price>0&&Date.now()-lastQuoteAt<120000;b.disabled=!fresh;b.textContent=fresh?'OPEN DEMO POSITION':'WAITING FOR LIVE PRICE'}
 function setFeedState(s,d){$('feed-state').textContent=s;$('chart-connection').textContent=d||s;$('market-status').innerHTML='<i></i> TWELVE DATA EXECUTION FEED';syncTradeButton()}
@@ -53,11 +62,21 @@ async function loadCandlestickChart(){
  const intervals={'1m':'1','5m':'5','15m':'15','30m':'30','1h':'60','4h':'240','1d':'D'};
  const symbol=symbols[marketSymbol]||'FX:EURUSD',interval=intervals[marketInterval]||'1';
  const src='https://s.tradingview.com/widgetembed/?frameElementId=cm_tradingview&symbol='+encodeURIComponent(symbol)+'&interval='+interval+'&hidesidetoolbar=0&symboledit=0&saveimage=0&toolbarbg=0B101B&studies=[]&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&locale=en&allow_symbol_change=0&calendar=0';
- el.innerHTML='<iframe title="Live TradingView candlestick chart" src="'+src+'" loading="eager" allowtransparency="true" frameborder="0" style="width:100%;height:100%;display:block;border:0"></iframe>';
+ el.innerHTML='<div class="chart-loading" id="chart-loading">Connecting to TradingView live market chart…<small>If your network blocks third-party charts, switch networks or open TradingView directly.</small></div>';
+ const frame=document.createElement('iframe');
+ frame.title='Live TradingView candlestick chart';
+ frame.src=src;
+ frame.loading='eager';
+ frame.allowTransparency=true;
+ frame.frameBorder='0';
+ frame.style.cssText='width:100%;height:100%;display:block;border:0';
+ frame.addEventListener('load',()=>{const loading=$('chart-loading');if(loading)loading.remove();$('chart-connection').textContent='TradingView chart loaded · '+marketInterval;});
+ frame.addEventListener('error',()=>{const loading=$('chart-loading');if(loading)loading.innerHTML='TradingView could not load on this connection.<small>Try another network or open the chart directly on TradingView.</small><a href="https://www.tradingview.com/chart/?symbol='+encodeURIComponent(symbol)+'" target="_blank" rel="noopener" style="color:#9bb8ff">Open TradingView chart</a>'; $('chart-connection').textContent='TradingView unavailable on this connection';});
+ el.appendChild(frame);
  $('market-symbol').textContent=marketSymbol;
- $('chart-connection').textContent='TradingView live chart · '+marketInterval;
- $('chart-disclaimer').textContent='Live TradingView chart. Demo execution prices are supplied separately by Twelve Data.';
- $('updated').textContent='Loading live TradingView chart…';
+ $('chart-connection').textContent='Connecting to TradingView · '+marketInterval;
+ $('chart-disclaimer').textContent='TradingView chart data is supplied by TradingView. Demo execution prices are supplied separately by Twelve Data.';
+ $('updated').textContent='Connecting to live TradingView chart…';
 }
 function connectQuoteStream(){if(quoteRetry)clearTimeout(quoteRetry);if(quoteSocket){const old=quoteSocket;quoteSocket=null;old.close()}const url=API_BASE.replace(/^http/,'ws')+'/ws/market?symbol='+encodeURIComponent(marketSymbol);try{quoteSocket=new WebSocket(url);quoteSocket.onopen=()=>setFeedState('CONNECTING','Connected to live quote gateway…');quoteSocket.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='status')setFeedState(m.connected?'LIVE':'WAITING',m.connected?'Live market quotes connected':'Waiting for fresh quote');if(m.type==='quote'&&m.quote?.symbol===marketSymbol){const q=m.quote;price=Number(q.price);lastQuoteAt=Date.now();$('market-price').textContent=price.toFixed(5);$('price-source').textContent='Twelve Data live quote · mid-price';$('updated').textContent='Live quote · '+new Date(q.timestamp*1000).toLocaleTimeString();if(candleSeries&&chart){const sec=({'1m':60,'5m':300,'15m':900,'30m':1800,'1h':3600,'4h':14400,'1d':86400})[marketInterval]||60,t=Math.floor(q.timestamp/sec)*sec;try{const prev=candleSeries.data().slice(-1)[0];if(prev&&prev.time===t)candleSeries.update({...prev,high:Math.max(prev.high,price),low:Math.min(prev.low,price),close:price});else candleSeries.update({time:t,open:prev?.close||price,high:price,low:price,close:price})}catch{}}setFeedState('LIVE','Live quotes · 5-second demo settlement')}};quoteSocket.onerror=()=>setFeedState('RECONNECTING','Quote feed reconnecting…');quoteSocket.onclose=()=>{quoteSocket=null;setFeedState('RECONNECTING','Quote feed disconnected · retrying');quoteRetry=setTimeout(connectQuoteStream,4000)}}catch{setFeedState('UNAVAILABLE','Could not open live quote stream')}}
 function loadMarket(){price=null;lastQuoteAt=0;syncTradeButton();loadCandlestickChart();connectQuoteStream()}
