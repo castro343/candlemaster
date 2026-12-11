@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=positions1211">
+<link rel="stylesheet" href="style.css?v=usd-live1211">
 </head>
 <body>
 <header class="topbar">
@@ -51,9 +51,9 @@
   </nav>
   <div class="drawer-bottom">
     <div class="currency-box">
-      <label for="currency">Display currency</label>
-      <select id="currency"><option value="KES">KES — Kenyan Shilling</option><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option></select>
-      <small>Display conversion only. Account ledger remains in KES.</small>
+      <label>Account currency</label>
+      <strong>USD — US Dollar</strong>
+      <small>Demo wallet, stakes and practice results are all denominated in USD.</small>
     </div>
     <div class="theme-row"><span>Dark mode</span><button id="theme-toggle" class="toggle on" aria-pressed="true"><i></i></button></div>
   </div>
@@ -77,7 +77,7 @@
     </div>
 
     <section class="account-overview" aria-label="Account information">
-      <article class="info-card balance-card"><small>DEMO ACCOUNT BALANCE</small><strong id="wallet">KES 1,000.00</strong><span>Virtual practice funds</span></article>
+      <article class="info-card balance-card"><small>DEMO ACCOUNT BALANCE</small><strong id="wallet">$100,000.00</strong><span>Virtual practice funds</span></article>
       <article class="info-card price-card"><small>CHART REFERENCE</small><strong id="market-price">—</strong><span id="price-source">TradingView chart · Quote display is separate</span></article>
     </section>
 
@@ -103,17 +103,17 @@
           <button id="buy" class="trade-btn buy-btn"><span>BUY</span><b>↗</b><small>Price goes up</small></button>
           <button id="sell" class="trade-btn sell-btn"><span>SELL</span><b>↘</b><small>Price goes down</small></button>
         </div>
-        <div class="stake-heading"><strong>TRADE AMOUNT</strong><span>KES 300 – KES 100,000</span></div>
+        <div class="stake-heading"><strong>TRADE AMOUNT</strong><span>$1 – $100,000</span></div>
         <div class="stake-row">
           <div class="amount-input amount-stepper">
             <button id="amount-minus" type="button" aria-label="Decrease amount">−</button>
-            <span id="amount-prefix">KES</span>
-            <input id="amount" type="number" min="300" max="100000" step="100" value="300" inputmode="decimal">
+            <span id="amount-prefix">$</span>
+            <input id="amount" type="number" min="1" max="100000" step="1" value="100" inputmode="decimal">
             <button id="amount-plus" type="button" aria-label="Increase amount">+</button>
           </div>
-          <div class="stake-limits"><span>MIN <b id="min-label">KES 300</b></span><span>MAX <b id="max-label">KES 100,000</b></span></div>
+          <div class="stake-limits"><span>MIN <b id="min-label">$1</b></span><span>MAX <b id="max-label">$100,000</b></span></div>
         </div>
-        <div class="quick-amounts"><button data-amount="300">300</button><button data-amount="500">500</button><button data-amount="1000">1,000</button><button data-amount="2500">2,500</button><button data-amount="5000">5,000</button></div>
+        <div class="quick-amounts"><button data-amount="100">$100</button><button data-amount="500">$500</button><button data-amount="1000">$1,000</button><button data-amount="2500">$2,500</button><button data-amount="5000">$5,000</button></div>
         <div class="amount-range"><button id="amount-min" type="button">MINIMUM</button><button id="amount-max" type="button">MAXIMUM</button></div>
         <div class="trade-summary"><span>Selected side <b id="direction">BUY</b></span><span>Stake <b id="stake">KES 300.00</b></span></div>
         <button id="trade-submit" class="submit-trade">LOGIN TO TRADE</button>
@@ -160,6 +160,6 @@
   </div>
 </section>
 <footer><span>© CANDLEMASTER</span><span>Demo trading platform · Practice market data</span></footer>
-<script type="module" src="script.js?v=positions-live1211"></script>
+<script type="module" src="script.js?v=usd-live1211"></script>
 </body>
 </html>
