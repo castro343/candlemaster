@@ -5,7 +5,38 @@ let session=null,walletUsd=100000,side='buy',accountMode='demo',marketSymbol='EU
 const money=n=>{const v=Number(n||0)*(displayCurrency==='KES'?(kesPerUsd||1):1);return(displayCurrency==='KES'?'KSh ':'$')+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function api(path,options={}){let s=(await supabase.auth.getSession()).data.session||session;if(!s)throw Error('Please sign in first.');session=s;const send=t=>fetch(API_BASE+path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{}),Authorization:'Bearer '+t}});let r=await send(s.access_token);if(r.status===401){const x=await supabase.auth.refreshSession();if(x.error||!x.data.session){session=null;await showSession(null);throw Error('Your sign-in session expired. Please sign in again.')}s=x.data.session;session=s;r=await send(s.access_token)}let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||'Trading service could not complete the request.');return d}
+let refreshInFlight=null;
+async function getValidSession(forceRefresh=false){
+  const current=await supabase.auth.getSession();
+  if(current.error) throw current.error;
+  let active=current.data.session||session;
+  if(!active) throw Error('Please sign in first.');
+  const expiring=!active.expires_at||active.expires_at*1000<Date.now()+45000;
+  if(forceRefresh||expiring){
+    if(!refreshInFlight){
+      refreshInFlight=supabase.auth.refreshSession({refresh_token:active.refresh_token})
+        .then(({data,error})=>{if(error)throw error;if(!data.session)throw Error('No refreshed session was returned.');session=data.session;return session})
+        .finally(()=>{refreshInFlight=null});
+    }
+    active=await refreshInFlight;
+  }
+  session=active;
+  return active;
+}
+async function api(path,options={}){
+  let active=await getValidSession();
+  const send=token=>fetch(API_BASE+path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{}),Authorization:'Bearer '+token}});
+  let response=await send(active.access_token);
+  if(response.status===401){
+    active=await getValidSession(true);
+    response=await send(active.access_token);
+  }
+  let data={};try{data=await response.json()}catch{}
+  if(response.status===401)throw Error(data.error||'Your session is no longer valid. Please sign out and sign in again.');
+  if(!response.ok)throw Error(data.error||'Trading service could not complete the request.');
+  return data;
+}
+supabase.auth.onAuthStateChange((event,nextSession)=>{if(nextSession)session=nextSession;else if(event==='SIGNED_OUT')session=null});
 function amountUsdFromField(){const n=Number($('amount').value)||0;return displayCurrency==='KES'?(kesPerUsd?n/kesPerUsd:0):n}
 function setAmountUsd(n){n=Math.max(1,Math.min(100000,Number(n)||1));$('amount').value=String(Math.round((displayCurrency==='KES'?n*(kesPerUsd||1):n)*100)/100);$('stake').textContent=money(n)}
 function refreshCurrencyLabels(){$('amount-prefix').textContent=displayCurrency==='KES'?'KSh':'$';$('min-label').textContent=money(1);$('max-label').textContent=money(100000);$('currency-rate-note').textContent=kesPerUsd?'Indicative rate: 1 USD = '+kesPerUsd.toFixed(2)+' KES. Demo funds remain stored in USD.':'Loading USD/KES rate; demo funds remain stored in USD.';document.querySelectorAll('[data-amount]').forEach(b=>b.textContent=money(Number(b.dataset.amount)))}
@@ -14,7 +45,18 @@ function syncTradeButton(){const b=$('trade-submit');if(!b)return;if(accountMode
 function setFeedState(s,d){$('feed-state').textContent=s;$('chart-connection').textContent=d||s;$('market-status').innerHTML='<i></i> TWELVE DATA EXECUTION FEED';syncTradeButton()}
 function loadChartLibrary(){if(window.LightweightCharts)return Promise.resolve(window.LightweightCharts);if(!chartLibPromise)chartLibPromise=(async()=>{const urls=['https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js','https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js'];for(const url of urls){try{await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=url;s.onload=resolve;s.onerror=reject;document.head.appendChild(s)});if(window.LightweightCharts)return window.LightweightCharts}catch{}}throw Error('Both chart CDNs are unreachable on this connection.')})();return chartLibPromise}
 async function loadCandles(){const r=await fetch(API_BASE+'/api/market/candles?symbol='+encodeURIComponent(marketSymbol)+'&interval='+encodeURIComponent(marketInterval)+'&limit=250',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||'Candle history unavailable.');return d.candles||[]}
-async function loadCandlestickChart(){const el=$('tv-chart-container');if(!el)return;if(chart){chart.remove();chart=null;candleSeries=null}el.innerHTML='<div class="chart-loading">Loading candlesticks…</div>';$('market-symbol').textContent=marketSymbol;try{const [lib,bars]=await Promise.all([loadChartLibrary(),loadCandles()]);el.replaceChildren();chart=lib.createChart(el,{width:el.clientWidth||600,height:el.clientHeight||330,layout:{background:{type:'solid',color:'#0b101b'},textColor:'#cbd5e1'},grid:{vertLines:{color:'#1e293b'},horzLines:{color:'#1e293b'}},rightPriceScale:{borderColor:'#334155'},timeScale:{borderColor:'#334155',timeVisible:true},crosshair:{mode:lib.CrosshairMode.Normal}});candleSeries=chart.addCandlestickSeries({upColor:'#22c55e',downColor:'#ef4444',borderUpColor:'#22c55e',borderDownColor:'#ef4444',wickUpColor:'#22c55e',wickDownColor:'#ef4444'});candleSeries.setData(bars);chart.timeScale().fitContent();if(window.ResizeObserver)new ResizeObserver(()=>{if(chart&&el.clientWidth)chart.applyOptions({width:el.clientWidth,height:el.clientHeight||330})}).observe(el);$('chart-disclaimer').textContent='Candlesticks from Twelve Data; demo trade execution uses the live quote feed.';$('updated').textContent=bars.length+' candles loaded · '+new Date().toLocaleTimeString()}catch(e){el.innerHTML='<div class="chart-empty"><b>CANDLESTICK CHART UNAVAILABLE</b><small>'+safe(e.message)+'</small><button id="retry-chart">RETRY CHART</button></div>';$('retry-chart')?.addEventListener('click',loadCandlestickChart)}}
+async function loadCandlestickChart(){
+ const el=$('tv-chart-container');if(!el)return;
+ const symbols={'EUR/USD':'FX:EURUSD','GBP/USD':'FX:GBPUSD','USD/JPY':'FX:USDJPY','AUD/USD':'FX:AUDUSD','USD/CHF':'FX:USDCHF','USD/CAD':'FX:USDCAD'};
+ const intervals={'1m':'1','5m':'5','15m':'15','30m':'30','1h':'60','4h':'240','1d':'D'};
+ const symbol=symbols[marketSymbol]||'FX:EURUSD',interval=intervals[marketInterval]||'1';
+ const src='https://s.tradingview.com/widgetembed/?frameElementId=cm_tradingview&symbol='+encodeURIComponent(symbol)+'&interval='+interval+'&hidesidetoolbar=0&symboledit=0&saveimage=0&toolbarbg=0B101B&studies=[]&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&locale=en&allow_symbol_change=0&calendar=0';
+ el.innerHTML='<iframe title="Live TradingView candlestick chart" src="'+src+'" loading="eager" allowtransparency="true" frameborder="0" style="width:100%;height:100%;display:block;border:0"></iframe>';
+ $('market-symbol').textContent=marketSymbol;
+ $('chart-connection').textContent='TradingView live chart · '+marketInterval;
+ $('chart-disclaimer').textContent='Live TradingView chart. Demo execution prices are supplied separately by Twelve Data.';
+ $('updated').textContent='Loading live TradingView chart…';
+}
 function connectQuoteStream(){if(quoteRetry)clearTimeout(quoteRetry);if(quoteSocket){const old=quoteSocket;quoteSocket=null;old.close()}const url=API_BASE.replace(/^http/,'ws')+'/ws/market?symbol='+encodeURIComponent(marketSymbol);try{quoteSocket=new WebSocket(url);quoteSocket.onopen=()=>setFeedState('CONNECTING','Connected to live quote gateway…');quoteSocket.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='status')setFeedState(m.connected?'LIVE':'WAITING',m.connected?'Live market quotes connected':'Waiting for fresh quote');if(m.type==='quote'&&m.quote?.symbol===marketSymbol){const q=m.quote;price=Number(q.price);lastQuoteAt=Date.now();$('market-price').textContent=price.toFixed(5);$('price-source').textContent='Twelve Data live quote · mid-price';$('updated').textContent='Live quote · '+new Date(q.timestamp*1000).toLocaleTimeString();if(candleSeries&&chart){const sec=({'1m':60,'5m':300,'15m':900,'30m':1800,'1h':3600,'4h':14400,'1d':86400})[marketInterval]||60,t=Math.floor(q.timestamp/sec)*sec;try{const prev=candleSeries.data().slice(-1)[0];if(prev&&prev.time===t)candleSeries.update({...prev,high:Math.max(prev.high,price),low:Math.min(prev.low,price),close:price});else candleSeries.update({time:t,open:prev?.close||price,high:price,low:price,close:price})}catch{}}setFeedState('LIVE','Live quotes · 5-second demo settlement')}};quoteSocket.onerror=()=>setFeedState('RECONNECTING','Quote feed reconnecting…');quoteSocket.onclose=()=>{quoteSocket=null;setFeedState('RECONNECTING','Quote feed disconnected · retrying');quoteRetry=setTimeout(connectQuoteStream,4000)}}catch{setFeedState('UNAVAILABLE','Could not open live quote stream')}}
 function loadMarket(){price=null;lastQuoteAt=0;syncTradeButton();loadCandlestickChart();connectQuoteStream()}
 $('symbol-select').onchange=()=>{marketSymbol=$('symbol-select').value;loadMarket()};
