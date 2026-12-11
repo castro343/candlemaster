@@ -75,11 +75,11 @@ async function loadCandlestickChart(){
  const el=$('tv-chart-container');if(!el)return;
  $('market-symbol').textContent=marketSymbol;$('chart-connection').textContent='Loading market candles…';
  $('chart-disclaimer').textContent='Live candles and demo execution quotes are supplied by the market data feed.';
- $('updated').textContent='Loading market data…';chartData=[];chart=true;
+ $('updated').textContent='Loading market data…';chartData=[];lastCandle=null;chart=true;
  candleSeries={setData(data){chartData=Array.isArray(data)?data.slice():[];renderCandles()},update(c){if(!c)return;const last=chartData[chartData.length-1];if(last&&last.time===c.time)chartData[chartData.length-1]=c;else chartData.push(c);renderCandles()}};
  renderCandles();
  try{
-  const result=await loadCandles();if(result.length)candleSeries.setData(result);
+  const result=await loadCandles();if(result.length)candleSeries.setData(result);lastCandle=chartData[chartData.length-1]||null;
   $('chart-connection').textContent=result.length?'LIVE CANDLE CHART · '+marketInterval:'Chart ready · waiting for live quote';
   $('updated').textContent=result.length?'Historical candles loaded · waiting for live quote':'Waiting for first live quote';
  }catch(error){
