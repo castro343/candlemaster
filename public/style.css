@@ -943,3 +943,55 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Preserve the existing theme switch while keeping the institutional dark theme as default. */
+body.light{
+ color-scheme:light;
+ --bg:#F1F3F5;--sidebar:#FFFFFF;--surface:#FFFFFF;--surface-raised:#F5F7F9;
+ --input:#F7F8FA;--line:#D9DEE5;--text:#202833;--muted:#687482;--quiet:#87919C;
+ background:var(--bg);color:var(--text);
+}
+body.light .topbar,body.light .drawer,body.light footer{background:#FFFFFF;color:#202833;border-color:var(--line)}
+body.light .brand,body.light .drawer-head,body.light .drawer-user strong{color:#202833}
+body.light .profile-access,body.light .menu-trigger,body.light .login-btn,
+body.light .drawer-nav button,body.light .chart-controls select,body.light .frame-btn{
+ background:#F5F7F9;color:#394553;border-color:var(--line)
+}
+body.light .primary-nav{background:#FFFFFF;border-color:var(--line)}
+body.light .primary-nav button{color:#687482}
+body.light .primary-nav button:hover,body.light .primary-nav button.active{color:#8A672D}
+body.light .info-card,body.light .chart-panel,body.light .trade-panel,
+body.light .subpage-content,body.light .education-panel{background:#FFFFFF;border-color:var(--line)}
+body.light .chart-head,body.light .chart-foot,body.light .market-feed-row,
+body.light .position-card,body.light .positions-empty{background:#F5F7F9;border-color:var(--line)}
+body.light .chart-head strong,body.light .trade-title h2,body.light .education-panel h2,
+body.light .info-card strong,body.light .stake-heading,body.light .stake-limits b,
+body.light .trade-summary b,body.light .history-row,body.light td{color:#202833}
+body.light .amount-input,body.light .page-form input,body.light .page-form textarea,
+body.light .page-form select,body.light .subpage-content input,body.light .subpage-content textarea,
+body.light .subpage-content select,body.light .auth-card input,body.light .password-wrap input{
+ background:#F7F8FA;color:#202833;border-color:var(--line)
+}
+body.light .amount-input button,body.light .quick-amounts button,
+body.light .amount-range button,body.light .status-note,body.light .info-grid .info-card{
+ background:#F3F5F7;color:#394553;border-color:var(--line)
+}
+body.light .trade-summary,body.light .history-row,body.light th,body.light td{border-color:var(--line)}
+body.light .auth-card,body.light .trade-result-card,body.light .live-deposit-card{
+ background:#FFFFFF;color:#202833;border-color:var(--line)
+}
+body.light .auth-card h2,body.light .trade-result-card h2,body.light .live-deposit-card h2,
+body.light .live-zero-balance strong{color:#202833}
+body.light .live-zero-balance{background:#F5F7F9;border-color:var(--line)}
+body.light .mobile-bottom-nav{background:rgba(255,255,255,.97);border-color:var(--line)}
+body.light .mobile-bottom-nav button{color:#687482}
+body.light .mobile-bottom-nav button.active{color:#8A672D}
+body.light .drawer-nav button:hover,body.light .drawer-nav button.active{
+ background:rgba(197,161,91,.12);color:#8A672D;border-color:rgba(138,103,45,.2)
+}
+body.light .toggle{background:#E1E5EA;border-color:#C8D0D8}
+body.light .toggle.on{background:rgba(197,161,91,.25);border-color:rgba(138,103,45,.45)}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
