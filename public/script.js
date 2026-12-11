@@ -19,14 +19,19 @@ function loadTradingViewChart(){
   const symbol=tvSymbols[marketSymbol]||'OANDA:EURUSD';
   const interval=tvIntervals[marketInterval]||'1';
   container.replaceChildren();
+  const wrapper=document.createElement('div');
+  wrapper.className='tradingview-widget-container';
+  wrapper.style.cssText='display:block;width:100%;height:100%;min-height:320px;position:relative;';
   const widget=document.createElement('div');
   widget.className='tradingview-widget-container__widget';
-  widget.style.cssText='width:100%;height:100%;';
-  container.appendChild(widget);
+  widget.style.cssText='display:block;width:100%;height:100%;min-height:320px;';
+  wrapper.appendChild(widget);
+  container.appendChild(wrapper);
   const script=document.createElement('script');
+  script.type='text/javascript';
   script.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
   script.async=true;
-  script.text=JSON.stringify({
+  script.textContent=JSON.stringify({
     autosize:true,
     symbol,
     interval,
@@ -41,7 +46,15 @@ function loadTradingViewChart(){
     calendar:false,
     support_host:'https://www.tradingview.com'
   });
-  container.appendChild(script);
+  script.onerror=()=>{
+    widget.innerHTML='<div class="tv-chart-loading">TradingView could not load. Check the connection and tap a market or timeframe to retry.</div>';
+  };
+  wrapper.appendChild(script);
+  window.setTimeout(()=>{
+    if(!wrapper.querySelector('iframe')&&!widget.querySelector('.tv-chart-loading')){
+      widget.innerHTML='<div class="tv-chart-loading">Chart provider is taking too long to respond. Check your connection and retry.</div>';
+    }
+  },12000);
   $('market-symbol').textContent=marketSymbol;
   $('market-price').textContent='—';
   $('price-source').textContent='TradingView market chart · Quote feed is separate';
