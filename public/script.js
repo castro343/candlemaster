@@ -50,6 +50,7 @@ function connectQuoteStream(){
   }catch{setFeedState('UNAVAILABLE','Could not open live quote stream')}
 }
 function loadTradingViewChart(){
+  price=null;lastQuoteAt=0;syncTradeButton();
   const container=$('tv-chart-container');
   if(!container)return;
   const symbol=tvSymbols[marketSymbol]||'OANDA:EURUSD';
