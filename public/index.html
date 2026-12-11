@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=public-light-brokerage-01">
+<link rel="stylesheet" href="style.css?v=mobile-first-correction-02">
 </head>
-<body>
+<body class="light">
 <header class="topbar">
   <a class="brand" href="#" data-home><span class="brandmark">C</span><span>CANDLEMASTER</span></a>
   <div class="header-right">
@@ -29,7 +29,7 @@
 
 <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
 <aside class="drawer" id="drawer">
-  <div class="drawer-head"><b>ACCOUNT MENU</b><button id="menu-close" aria-label="Close menu">×</button></div>
+  <div class="drawer-head"><b>MENU</b><button id="menu-close" aria-label="Close menu">×</button></div>
   <div class="drawer-user">
     <div class="avatar" id="drawer-avatar">C</div>
     <div><strong id="drawer-name">Guest account</strong><small id="drawer-email">Sign in to access your account</small></div>
@@ -50,53 +50,71 @@
     <button data-page="how-to-trade">▣ <span>How to trade</span></button>
   </nav>
   <div class="drawer-bottom">
-    <div class="theme-row"><span>Dark mode</span><button id="theme-toggle" class="toggle on" aria-pressed="true"><i></i></button></div>
+    <div class="theme-row"><span>Dark mode</span><button id="theme-toggle" class="toggle" aria-pressed="false"><i></i></button></div>
   </div>
 </aside>
 
 <main class="main-shell">
   <section id="home-page" class="page-view active">
     <div class="welcome-row">
-      <div>
-        <p class="eyebrow">CANDLEMASTER TERMINAL</p>
-        <h1>Trading dashboard</h1>
-        <p class="subheading" id="account-description">Practice with a virtual balance · guaranteed simulated rewards.</p>
+      <div class="page-heading">
+        <p class="eyebrow">CANDLEMASTER</p>
+        <h1>Overview</h1>
+        <p class="subheading" id="account-description">Manage your trading account and monitor market activity.</p>
       </div>
       <div class="account-status-block">
-        <div class="market-status" id="market-status"><i></i> DEMO ACCOUNT ACTIVE</div>
         <div class="account-switcher" role="group" aria-label="Account mode">
           <button type="button" id="demo-mode" class="mode-btn active" aria-pressed="true">DEMO</button>
           <button type="button" id="live-mode" class="mode-btn" aria-pressed="false">LIVE</button>
         </div>
+        <span id="market-status" class="sr-only" aria-live="polite">DEMO ACCOUNT ACTIVE</span>
+        <span id="feed-state" class="sr-only" aria-live="polite">Waiting for market data</span>
       </div>
     </div>
 
-    <section class="account-overview" aria-label="Account information">
-      <article class="info-card balance-card"><div class="balance-card-head"><small>DEMO ACCOUNT BALANCE</small><label class="balance-currency"><span>DISPLAY</span><select id="currency-select" aria-label="Display currency"><option value="USD">USD ($)</option><option value="KES">KES (KSh)</option></select></label></div><strong id="wallet">$100,000.00</strong><span>Virtual practice funds</span><small id="currency-rate-note" class="currency-rate-note">Loading indicative USD/KES exchange rate… Demo funds remain stored in USD.</small></article>
-      <article class="info-card price-card"><small>LIVE CHART · REFERENCE ONLY</small><strong id="market-price">—</strong><span id="price-source">TradingView chart · Quote display is separate</span></article>
+    <section class="account-overview" aria-label="Account and market summary">
+      <article class="info-card balance-card">
+        <div class="summary-card-head">
+          <small>ACCOUNT BALANCE</small>
+          <label class="balance-currency"><span>DISPLAY</span><select id="currency-select" aria-label="Display currency"><option value="USD">USD ($)</option><option value="KES">KES (KSh)</option></select></label>
+        </div>
+        <strong id="wallet">$100,000.00</strong>
+        <div class="balance-meta"><span class="virtual-funds">Virtual practice funds</span><span class="balance-unit">DEMO</span></div>
+        <small id="currency-rate-note" class="currency-rate-note">Loading indicative USD/KES exchange rate… Demo funds remain stored in USD.</small>
+      </article>
+      <article class="info-card market-summary-card">
+        <small class="summary-label">MARKET PRICE</small>
+        <strong id="market-price">—</strong>
+        <span id="price-source">Waiting for a live market quote</span>
+        <small class="market-updated" id="updated">Quote updates when market data is available.</small>
+      </article>
     </section>
-
-    <div class="market-feed-row">
-      <div class="feed-heading"><span class="feed-dot"></span><strong>LIVE CHART · NOT USED FOR DEMO RESULTS</strong></div>
-      <div class="feed-detail"><span id="market-symbol">EUR/USD</span><span class="feed-state" id="feed-state">TRADINGVIEW EMBED</span></div>
-      <span class="feed-update" id="updated">Third-party chart · data availability varies</span>
-    </div>
 
     <div class="terminal-grid">
       <article class="chart-panel">
         <div class="chart-head">
-          <div><strong>TRADINGVIEW FOREX CHART</strong><span class="chart-live" id="chart-connection"><i></i> Third-party embedded chart</span></div>
-          <div class="chart-controls"><select id="symbol-select" aria-label="Forex pair"><option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option><option>AUD/USD</option><option>USD/CHF</option><option>USD/CAD</option></select><select id="timeframe-select" aria-label="Chart timeframe"><option value="1m">1m</option><option value="5m">5m</option><option value="15m">15m</option><option value="30m">30m</option><option value="1h">1h</option><option value="4h">4h</option><option value="1d">1D</option></select><button id="chart-fullscreen" type="button" class="frame-btn">FULLSCREEN</button></div>
+          <div class="instrument-heading">
+            <strong id="market-symbol">EUR/USD</strong>
+            <span class="chart-live" id="chart-connection"><i></i> TradingView market chart</span>
+          </div>
+          <div class="chart-controls">
+            <select id="symbol-select" aria-label="Forex pair"><option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option><option>AUD/USD</option><option>USD/CHF</option><option>USD/CAD</option></select>
+            <select id="timeframe-select" aria-label="Chart timeframe"><option value="1m">1m</option><option value="5m">5m</option><option value="15m">15m</option><option value="30m">30m</option><option value="1h">1h</option><option value="4h">4h</option><option value="1d">1D</option></select>
+            <button id="chart-fullscreen" type="button" class="frame-btn">Expand</button>
+          </div>
         </div>
         <div class="chart-wrap tv-chart-wrap"><div id="tv-chart-container" aria-label="TradingView forex candlestick chart"></div></div>
-        <div class="chart-foot"><span id="chart-disclaimer">Third-party chart display · Quotes may be delayed and vary by instrument.</span><span>Chart provider: TradingView</span></div>
+        <div class="chart-foot"><span id="chart-disclaimer">Market data supplied by TradingView.</span><span>TradingView</span></div>
       </article>
 
       <section class="trade-panel">
-        <div class="trade-title"><div><small>SMART REWARDS · DEMO ORDER TICKET</small><h2>Place a trade</h2></div><span class="demo-chip">DEMO ONLY</span></div>
+        <div class="trade-title">
+          <div><small>ORDER TICKET</small><h2>Place a trade</h2></div>
+          <span class="demo-chip">DEMO</span>
+        </div>
         <div class="trade-buttons">
-          <button id="buy" class="trade-btn buy-btn"><span>BUY</span><b>↗</b><small>Price goes up</small></button>
-          <button id="sell" class="trade-btn sell-btn"><span>SELL</span><b>↘</b><small>Price goes down</small></button>
+          <button id="buy" class="trade-btn buy-btn"><span>BUY</span><b aria-hidden="true">↗</b><small>Price goes up</small></button>
+          <button id="sell" class="trade-btn sell-btn"><span>SELL</span><b aria-hidden="true">↘</b><small>Price goes down</small></button>
         </div>
         <div class="stake-heading"><strong>TRADE AMOUNT</strong></div>
         <div class="stake-row">
@@ -108,19 +126,17 @@
           </div>
         </div>
         <div class="quick-amounts"><button data-amount="100">$100</button><button data-amount="500">$500</button><button data-amount="1000">$1,000</button><button data-amount="2500">$2,500</button><button data-amount="5000">$5,000</button></div>
-        <div class="amount-range"><button id="amount-min" type="button">MINIMUM</button><button id="amount-max" type="button">MAXIMUM</button></div>
-        <div class="trade-summary"><span>Selected side <b id="direction">BUY</b></span><span>Stake <b id="stake">$100.00</b></span></div>
-        <p id="trade-message" class="notice"></p>
-
+        <div class="amount-range"><button id="amount-min" type="button">Minimum</button><button id="amount-max" type="button">Maximum</button></div>
+        <div class="trade-summary"><span>Side <b id="direction">BUY</b></span><span>Stake <b id="stake">$100.00</b></span></div>
+        <p id="trade-message" class="notice" aria-live="polite"></p>
       </section>
     </div>
 
     <section class="education-panel">
-      <div><p class="eyebrow">LEARN THE PLATFORM</p><h2>Build your trading knowledge</h2><p>Understand order direction, position sizing, and the risks involved before practising.</p></div>
-      <button data-page="how-to-trade">Trading guide <span>→</span></button>
+      <div><p class="eyebrow">LEARNING</p><h2>Build your trading knowledge</h2><p>Review the basics of order direction and position sizing before practising.</p></div>
+      <button data-page="how-to-trade">Trading guide <span aria-hidden="true">→</span></button>
     </section>
   </section>
-
   <section id="subpage" class="page-view">
     <div class="subpage-head"><button id="back-home" class="back-btn">← Dashboard</button><p class="eyebrow">CANDLEMASTER ACCOUNT</p><h1 id="subpage-title">Profile</h1><p id="subpage-description" class="subheading"></p></div>
     <div id="subpage-content" class="subpage-content"></div>
@@ -128,7 +144,7 @@
 </main>
 
 <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-  <button class="active" data-home><span>⌂</span><small>Trade</small></button>
+  <button data-home><span>⌂</span><small>Trade</small></button>
   <button data-page="history"><span>▤</span><small>History</small></button>
   <button data-page="deposit"><span>＋</span><small>Deposit</small></button>
   <button data-page="profile"><span>◉</span><small>Account</small></button>
@@ -152,6 +168,6 @@
   </div>
 </section>
 <footer><span>© CANDLEMASTER</span><span>Demo trading platform · Practice market data</span></footer>
-<script type="module" src="script.js?v=public-light-chart-01"></script>
+<script type="module" src="script.js?v=mobile-first-correction-02"></script>
 </body>
 </html>
