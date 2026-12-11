@@ -80,16 +80,17 @@ async function loadCandlestickChart(){
    upColor:'#20C878',downColor:'#F05252',borderUpColor:'#20C878',
    borderDownColor:'#F05252',wickUpColor:'#20C878',wickDownColor:'#F05252'
   });
-  const result=await loadCandles();
-  if(result.length)candleSeries.setData(result);
-  else if(price&&lastQuoteAt){const t=Math.floor(Date.now()/60000)*60;lastCandle={time:t,open:price,high:price,low:price,close:price};candleSeries.setData([lastCandle]);}
+  let result=[];
+  try{result=await loadCandles()}catch(historyError){$('chart-disclaimer').textContent='Historical candles are temporarily unavailable; the live quote stream will build the current candle.';}
+  if(result.length){candleSeries.setData(result);lastCandle=result[result.length-1]}
+  else{lastCandle=null;candleSeries.setData([])}
   chart.timeScale().fitContent();
   const resize=()=>{if(chart&&el.clientWidth&&el.clientHeight)chart.applyOptions({width:el.clientWidth,height:el.clientHeight})};
   if(window.ResizeObserver){if(window.cmChartResize)window.cmChartResize.disconnect();window.cmChartResize=new ResizeObserver(resize);window.cmChartResize.observe(el)}
   else window.addEventListener('resize',resize);
   $('chart-connection').textContent='LIVE CANDLE CHART · '+marketInterval;
   $('updated').textContent='Candles loaded · waiting for live quote';
-  lastCandle=result.length?result[result.length-1]:lastCandle;
+  if(!result.length)$('chart-connection').textContent='Chart ready · waiting for live quote';
  }catch(error){
   $('chart-connection').textContent='Chart data temporarily unavailable';
   el.innerHTML='<div class="chart-loading" style="padding:24px;color:#c5cfda;text-align:center">Unable to load chart data.<small style="display:block;margin-top:8px;color:#93a2b3">'+safe(error.message)+'</small><button id="chart-retry" type="button" style="margin-top:14px;padding:9px 14px;background:#2563eb;color:#fff;border:0;border-radius:5px">RETRY CHART</button></div>';
