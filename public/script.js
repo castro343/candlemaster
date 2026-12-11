@@ -182,7 +182,6 @@ setAccountMode('demo');loadTradingViewChart();loadExchangeRate();refreshCurrency
 $('positions-preview')?.addEventListener('click',e=>{const b=e.target.closest('[data-close-id]');if(b)closePosition(b.dataset.closeId,b.dataset.symbol,b)});
 window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.contains('active'))refreshPositions()},5000);
 const {data:{subscription:authSubscription}}=supabase.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'){session=null;queueMicrotask(()=>showSession(null));return}if(s)queueMicrotask(()=>showSession(s))});
-await supabase.auth.getSession().then(({data})=>{if(data.session)showSession(data.session);else showSession(null)});
 )+value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const currencySymbol=()=>displayCurrency==='KES'?'KSh':'
 const tvSymbols={'EUR/USD':'OANDA:EURUSD','GBP/USD':'OANDA:GBPUSD','USD/JPY':'OANDA:USDJPY','AUD/USD':'OANDA:AUDUSD','USD/CHF':'OANDA:USDCHF','USD/CAD':'OANDA:USDCAD'};
