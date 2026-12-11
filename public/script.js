@@ -5,38 +5,49 @@ let session=null,side='buy',candles=[],price=null,currency='KES',walletKes=1000,
 let marketSymbol='EUR/USD',marketInterval='1m';
 const rates={KES:1,USD:1/129,EUR:1/139},symbols={KES:'KES',USD:'$',EUR:'€'};
 const money=n=>{const v=Number(n||0)*rates[currency];return currency==='KES'?'KES '+v.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2}):symbols[currency]+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
-const tvSymbols={'EUR/USD':'FX:EURUSD','GBP/USD':'FX:GBPUSD','USD/JPY':'FX:USDJPY','AUD/USD':'FX:AUDUSD','USD/CHF':'FX:USDCHF','USD/CAD':'FX:USDCAD'};
+const tvSymbols={'EUR/USD':'OANDA:EURUSD','GBP/USD':'OANDA:GBPUSD','USD/JPY':'OANDA:USDJPY','AUD/USD':'OANDA:AUDUSD','USD/CHF':'OANDA:USDCHF','USD/CAD':'OANDA:USDCAD'};
 const tvIntervals={'1m':'1','5m':'5','15m':'15','30m':'30','1h':'60','4h':'240','1d':'D'};
 function setFeedState(status,detail=''){
   $('feed-state').textContent=status;
   $('chart-connection').textContent=detail||status;
-  $('market-status').innerHTML='<i></i> THIRD-PARTY CHART EMBED';
-  $('market-status').classList.add('live-unavailable');
+  $('market-status').innerHTML='<i></i> TRADINGVIEW MARKET CHART';
+  $('market-status').classList.remove('live-unavailable');
 }
 function loadTradingViewChart(){
   const container=$('tv-chart-container');
   if(!container)return;
-  const symbol=tvSymbols[marketSymbol]||'FX:EURUSD';
+  const symbol=tvSymbols[marketSymbol]||'OANDA:EURUSD';
   const interval=tvIntervals[marketInterval]||'1';
-  const params=new URLSearchParams({
-    symbol,interval,theme:'dark',style:'1',locale:'en',timezone:'Etc/UTC',
-    withdateranges:'1',hide_side_toolbar:'0',allow_symbol_change:'1',
-    saveimage:'0',toolbarbg:'0F1522',studies:'[]',hideideas:'1',
-    details:'0',hotlist:'0',calendar:'0',symboledit:'1'
+  container.replaceChildren();
+  const widget=document.createElement('div');
+  widget.className='tradingview-widget-container__widget';
+  widget.style.cssText='width:100%;height:100%;';
+  container.appendChild(widget);
+  const script=document.createElement('script');
+  script.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  script.async=true;
+  script.text=JSON.stringify({
+    autosize:true,
+    symbol,
+    interval,
+    timezone:'Africa/Nairobi',
+    theme:'dark',
+    style:'1',
+    locale:'en',
+    hide_side_toolbar:true,
+    allow_symbol_change:false,
+    withdateranges:true,
+    save_image:false,
+    calendar:false,
+    support_host:'https://www.tradingview.com'
   });
-  const frame=document.createElement('iframe');
-  frame.title='TradingView '+marketSymbol+' candlestick chart';
-  frame.loading='lazy';
-  frame.referrerPolicy='origin';
-  frame.allow='clipboard-write; fullscreen';
-  frame.src='https://www.tradingview.com/widgetembed/?'+params.toString();
-  frame.style.cssText='display:block;width:100%;height:100%;border:0;';
-  container.replaceChildren(frame);
+  container.appendChild(script);
   $('market-symbol').textContent=marketSymbol;
   $('market-price').textContent='—';
-  $('price-source').textContent='TradingView chart only · No broker quote connected';
-  $('updated').textContent='Embedded chart · Market-data delay depends on instrument and exchange';
-  setFeedState('EMBEDDED','TradingView · External chart · Not connected to CANDLEMASTER trade engine');
+  $('price-source').textContent='TradingView market chart · Quote feed is separate';
+  $('updated').textContent='TradingView candles · Market-data availability and delays depend on the instrument';
+  $('chart-disclaimer').textContent='TradingView market data · May be delayed; not connected to demo order execution.';
+  setFeedState('TRADINGVIEW','Live market candlesticks · External data · Demo trades remain simulated');
 }
 $('symbol-select').onchange=()=>{marketSymbol=$('symbol-select').value;loadTradingViewChart()};
 $('timeframe-select').onchange=()=>{marketInterval=$('timeframe-select').value;loadTradingViewChart()};
