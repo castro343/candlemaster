@@ -391,3 +391,13 @@ body.light .chart-panel,body.light .trade-panel,body.light .education-panel,body
 .history-row span small{display:block;margin-top:4px;color:var(--muted,#8b96a8);font-size:10px;letter-spacing:.08em}
 .history-row b{display:flex;align-items:flex-end;gap:8px;flex-direction:column}
 .history-row .close-position{font-size:9px;padding:6px 9px}
+
+
+/* Currency selector and clear BUY/SELL selection contrast */
+.currency-box select{width:100%;height:40px;padding:8px 10px;background:#0F1522;color:#fff;border:1px solid var(--line);border-radius:6px}
+.trade-btn.active{outline:2px solid #6f9cff;outline-offset:2px;filter:none}
+.buy-btn.active{background:#176b43!important;border-color:#32d583!important}
+.buy-btn.active span,.buy-btn.active b,.buy-btn.active small{color:#fff!important}
+.sell-btn.active{background:#a92f38!important;border-color:#ff737b!important}
+.sell-btn.active span,.sell-btn.active b,.sell-btn.active small{color:#fff!important}
+.trade-btn:not(.active){filter:saturate(.78)}
