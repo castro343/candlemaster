@@ -73,10 +73,10 @@ async function loadCandlestickChart(){
  $('chart-disclaimer').textContent='TradingView embedded chart · displayed market data is provided by TradingView.';
  $('updated').textContent='Loading chart…';
  const frame=document.createElement('iframe');
- const params=new URLSearchParams({symbol,interval,theme:'dark',style:'1',timezone:'Etc/UTC',locale:'en',toolbarbg:'0B101B',hide_top_toolbar:'0',hide_side_toolbar:'0',allow_symbol_change:'0',saveimage:'0',withdateranges:'1',studies:'[]'});
+ const params=new URLSearchParams({symbol,interval,theme:'light',style:'1',timezone:'Etc/UTC',locale:'en',toolbarbg:'F6F7F8',hide_top_toolbar:'0',hide_side_toolbar:'0',allow_symbol_change:'0',saveimage:'0',withdateranges:'1',studies:'[]'});
  frame.title='TradingView '+marketSymbol+' candlestick chart';
  frame.loading='eager';frame.allow='fullscreen';frame.referrerPolicy='strict-origin-when-cross-origin';
- frame.style.cssText='display:block;width:100%;height:100%;min-height:320px;border:0;background:#0B101B';
+ frame.style.cssText='display:block;width:100%;height:100%;min-height:320px;border:0;background:#FFFFFF';
  let loaded=false;
  frame.onload=()=>{loaded=true;$('chart-connection').textContent='TRADINGVIEW CHART · '+marketSymbol;$('updated').textContent='TradingView chart loaded · '+new Date().toLocaleTimeString()};
  frame.src='https://s.tradingview.com/widgetembed/?'+params.toString();
