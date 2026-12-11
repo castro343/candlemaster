@@ -60,45 +60,39 @@ async function loadCandlestickChart(){
  const symbols={'EUR/USD':'OANDA:EURUSD','GBP/USD':'OANDA:GBPUSD','USD/JPY':'OANDA:USDJPY','AUD/USD':'OANDA:AUDUSD','USD/CHF':'OANDA:USDCHF','USD/CAD':'OANDA:USDCAD'};
  const intervals={'1m':'1','5m':'5','15m':'15','30m':'30','1h':'60','4h':'240','1d':'1D'};
  const tvSymbol=symbols[marketSymbol]||'OANDA:EURUSD';
- const tvInterval=intervals[marketInterval]||'1';
+ const params=new URLSearchParams({
+  symbol:tvSymbol,
+  interval:intervals[marketInterval]||'1',
+  theme:'dark',
+  style:'1',
+  timezone:'Etc/UTC',
+  locale:'en',
+  toolbarbg:'0B101B',
+  hide_top_toolbar:'0',
+  hide_side_toolbar:'0',
+  allow_symbol_change:'0',
+  saveimage:'0',
+  withdateranges:'1',
+  studies:'[]',
+  enabled_features:'[]',
+  disabled_features:'[]'
+ });
  chart=null;candleSeries=null;lastCandle=null;chartData=[];
  el.innerHTML='';
  $('market-symbol').textContent=marketSymbol;
  $('chart-connection').textContent='Loading TradingView chart…';
- $('chart-disclaimer').textContent='TradingView chart · market availability and quotes depend on the selected provider and instrument.';
+ $('chart-disclaimer').textContent='TradingView embedded chart · displayed market data is provided by TradingView.';
  $('updated').textContent='Connecting to TradingView…';
- const holder=document.createElement('div');
- holder.className='tradingview-widget-container__widget';
- holder.style.cssText='width:100%;height:100%';
- el.appendChild(holder);
- const script=document.createElement('script');
- script.type='text/javascript';
- script.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
- script.async=true;
- script.innerHTML=JSON.stringify({
-  autosize:true,
-  symbol:tvSymbol,
-  interval:tvInterval,
-  timezone:'Etc/UTC',
-  theme:'dark',
-  style:'1',
-  locale:'en',
-  enable_publishing:false,
-  allow_symbol_change:false,
-  calendar:false,
-  hide_top_toolbar:false,
-  hide_legend:false,
-  save_image:false,
-  backgroundColor:'#0B101B',
-  gridColor:'rgba(42, 55, 75, 0.35)',
-  withdateranges:true,
-  details:false,
-  hotlist:false,
-  support_host:'https://www.tradingview.com'
- });
- script.onload=()=>{$('chart-connection').textContent='TRADINGVIEW CHART · '+marketSymbol;$('updated').textContent='Chart powered by TradingView · '+new Date().toLocaleTimeString()};
- script.onerror=()=>{$('chart-connection').textContent='TradingView unavailable';$('chart-disclaimer').textContent='TradingView could not load. Check your connection or retry shortly.';$('updated').textContent='External chart service unavailable'};
- el.appendChild(script);
+ const frame=document.createElement('iframe');
+ frame.title='TradingView '+marketSymbol+' candlestick chart';
+ frame.loading='eager';
+ frame.referrerPolicy='no-referrer-when-downgrade';
+ frame.allow='clipboard-write; fullscreen';
+ frame.style.cssText='display:block;width:100%;height:100%;min-height:320px;border:0;background:#0B101B';
+ frame.src='https://www.tradingview.com/widgetembed/?'+params.toString();
+ frame.onload=()=>{$('chart-connection').textContent='TRADINGVIEW CHART · '+marketSymbol;$('updated').textContent='TradingView chart loaded · '+new Date().toLocaleTimeString()};
+ frame.onerror=()=>{$('chart-connection').textContent='TradingView unavailable';$('chart-disclaimer').textContent='TradingView could not load. The network or browser may be blocking the external chart.';$('updated').textContent='External chart service unavailable'};
+ el.appendChild(frame);
 }
 function connectQuoteStream(){if(quoteRetry)clearTimeout(quoteRetry);if(quoteSocket){const old=quoteSocket;quoteSocket=null;old.close()}const url=API_BASE.replace(/^http/,'ws')+'/ws/market?symbol='+encodeURIComponent(marketSymbol);try{quoteSocket=new WebSocket(url);quoteSocket.onopen=()=>setFeedState('CONNECTING','Connected to live quote gateway…');quoteSocket.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='status')setFeedState(m.connected?'LIVE':'WAITING',m.connected?'Live market quotes connected':'Waiting for fresh quote');if(m.type==='quote'&&m.quote?.symbol===marketSymbol){const q=m.quote;price=Number(q.price);lastQuoteAt=Date.now();$('market-price').textContent=price.toFixed(5);$('price-source').textContent='Twelve Data live quote · mid-price';$('updated').textContent='Live quote · '+new Date(q.timestamp*1000).toLocaleTimeString();if(candleSeries&&chart){const sec=({'1m':60,'5m':300,'15m':900,'30m':1800,'1h':3600,'4h':14400,'1d':86400})[marketInterval]||60,t=Math.floor(q.timestamp/sec)*sec;try{const prev=lastCandle;if(prev&&prev.time===t)lastCandle={...prev,high:Math.max(prev.high,price),low:Math.min(prev.low,price),close:price};else lastCandle={time:t,open:prev?.close||price,high:price,low:price,close:price};candleSeries.update(lastCandle)}catch{}}setFeedState('LIVE','Live quotes · 5-second demo settlement')}};quoteSocket.onerror=()=>setFeedState('RECONNECTING','Quote feed reconnecting…');quoteSocket.onclose=()=>{quoteSocket=null;setFeedState('RECONNECTING','Quote feed disconnected · retrying');quoteRetry=setTimeout(connectQuoteStream,4000)}}catch{setFeedState('UNAVAILABLE','Could not open live quote stream')}}
 function loadMarket(){price=null;lastQuoteAt=0;syncTradeButton();loadCandlestickChart();connectQuoteStream()}
