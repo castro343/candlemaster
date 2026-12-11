@@ -79,14 +79,14 @@
           <label class="balance-currency"><span>DISPLAY</span><select id="currency-select" aria-label="Display currency"><option value="USD">USD ($)</option><option value="KES">KES (KSh)</option></select></label>
         </div>
         <strong id="wallet">$100,000.00</strong>
-        <div class="balance-meta"><span class="virtual-funds">Virtual practice funds</span><span class="balance-unit">DEMO</span></div>
+        <div class="balance-meta"><span class="virtual-funds">Virtual practice funds</span><span class="balance-unit">VIRTUAL</span></div>
         <small id="currency-rate-note" class="currency-rate-note">Loading indicative USD/KES exchange rate… Demo funds remain stored in USD.</small>
       </article>
       <article class="info-card market-summary-card">
         <small class="summary-label">MARKET PRICE</small>
         <strong id="market-price">—</strong>
         <span id="price-source">Waiting for a live market quote</span>
-        <small class="market-updated" id="updated">Quote updates when market data is available.</small>
+        
       </article>
     </section>
 
@@ -104,7 +104,7 @@
           </div>
         </div>
         <div class="chart-wrap tv-chart-wrap"><div id="tv-chart-container" aria-label="TradingView forex candlestick chart"></div></div>
-        <div class="chart-foot"><span id="chart-disclaimer">Market data supplied by TradingView.</span><span>TradingView</span></div>
+        <div class="chart-foot"><span id="chart-disclaimer">Market data supplied by TradingView.</span><span id="updated">Waiting for chart data…</span><span>TradingView</span></div>
       </article>
 
       <section class="trade-panel">
@@ -144,7 +144,7 @@
 </main>
 
 <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-  <button data-home><span>⌂</span><small>Trade</small></button>
+  <button class="active" data-home aria-current="page"><span>⌂</span><small>Trade</small></button>
   <button data-page="history"><span>▤</span><small>History</small></button>
   <button data-page="deposit"><span>＋</span><small>Deposit</small></button>
   <button data-page="profile"><span>◉</span><small>Account</small></button>
