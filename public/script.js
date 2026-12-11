@@ -73,10 +73,10 @@ async function loadCandlestickChart(){
  $('chart-disclaimer').textContent='TradingView embedded chart · displayed market data is provided by TradingView.';
  $('updated').textContent='Loading chart…';
  const frame=document.createElement('iframe');
- const params=new URLSearchParams({symbol,interval,theme:'light',style:'1',timezone:'Etc/UTC',locale:'en',toolbarbg:'F6F7F8',hide_top_toolbar:'0',hide_side_toolbar:'0',allow_symbol_change:'0',saveimage:'0',withdateranges:'1',studies:'[]'});
+ const params=new URLSearchParams({symbol,interval,theme:'light',style:'1',timezone:'Etc/UTC',locale:'en',toolbarbg:'F7F8FA',hide_top_toolbar:'0',hide_side_toolbar:window.matchMedia('(max-width: 600px)').matches?'1':'0',allow_symbol_change:'0',saveimage:'0',withdateranges:'1',studies:'[]'});
  frame.title='TradingView '+marketSymbol+' candlestick chart';
  frame.loading='eager';frame.allow='fullscreen';frame.referrerPolicy='strict-origin-when-cross-origin';
- frame.style.cssText='display:block;width:100%;height:100%;min-height:320px;border:0;background:#FFFFFF';
+ frame.style.cssText='display:block;width:100%;height:100%;min-height:300px;border:0;background:#FFFFFF';
  let loaded=false;
  frame.onload=()=>{loaded=true;$('chart-connection').textContent='TRADINGVIEW CHART · '+marketSymbol;$('updated').textContent='TradingView chart loaded · '+new Date().toLocaleTimeString()};
  frame.src='https://s.tradingview.com/widgetembed/?'+params.toString();
@@ -125,3 +125,15 @@ document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',(
 $('back-home').onclick=()=>{$('subpage').classList.remove('active');$('home-page').classList.add('active')};document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('back-home').click()}));
 $('theme-toggle').onclick=()=>{document.body.classList.toggle('light');$('theme-toggle').classList.toggle('on')};
 setAccountMode('demo');setSide('buy');refreshCurrencyLabels();renderWallet();loadExchangeRate();loadMarket();supabase.auth.getSession().then(({data})=>showSession(data.session)).catch(()=>showSession(null));supabase.auth.onAuthStateChange((_e,s)=>{session=s;queueMicrotask(()=>showSession(s))});window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.contains('active'))refreshPositions()},5000);
+
+
+// Keep navigation highlighting in sync with the existing page destinations.
+function syncNavigationActive(page){
+ document.querySelectorAll('.mobile-bottom-nav button[data-home]').forEach(b=>b.classList.toggle('active',page==='home'));
+ document.querySelectorAll('.mobile-bottom-nav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ document.querySelectorAll('.drawer-nav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+}
+document.querySelectorAll('.mobile-bottom-nav button[data-page],.drawer-nav button[data-page]').forEach(b=>b.addEventListener('click',()=>syncNavigationActive(b.dataset.page)));
+document.querySelectorAll('.mobile-bottom-nav button[data-home]').forEach(b=>b.addEventListener('click',()=>syncNavigationActive('home')));
+document.querySelectorAll('.topbar [data-home]').forEach(b=>b.addEventListener('click',()=>syncNavigationActive('home')));
+$('back-home').addEventListener('click',()=>syncNavigationActive('home'));
