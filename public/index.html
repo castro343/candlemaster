@@ -98,7 +98,7 @@
           <button id="buy" class="trade-btn buy-btn"><span>BUY</span><b>↗</b><small>Price goes up</small></button>
           <button id="sell" class="trade-btn sell-btn"><span>SELL</span><b>↘</b><small>Price goes down</small></button>
         </div>
-        <div class="stake-heading"><strong>TRADE AMOUNT</strong><span id="stake-range-label">KSh 300 – KSh 100,000 equivalent</span></div>
+        <div class="stake-heading"><strong>TRADE AMOUNT</strong></div>
         <div class="stake-row">
           <div class="amount-input amount-stepper">
             <button id="amount-minus" type="button" aria-label="Decrease amount">−</button>
@@ -106,14 +106,11 @@
             <input id="amount" type="number" min="1" max="100000" step="1" value="100" inputmode="decimal">
             <button id="amount-plus" type="button" aria-label="Increase amount">+</button>
           </div>
-          <div class="stake-limits"><span>MIN <b id="min-label">$1</b></span><span>MAX <b id="max-label">$100,000</b></span></div>
         </div>
         <div class="quick-amounts"><button data-amount="100">$100</button><button data-amount="500">$500</button><button data-amount="1000">$1,000</button><button data-amount="2500">$2,500</button><button data-amount="5000">$5,000</button></div>
         <div class="amount-range"><button id="amount-min" type="button">MINIMUM</button><button id="amount-max" type="button">MAXIMUM</button></div>
         <div class="trade-summary"><span>Selected side <b id="direction">BUY</b></span><span>Stake <b id="stake">$100.00</b></span></div>
-        <button id="trade-submit" class="submit-trade">LOGIN TO TRADE</button>
         <p id="trade-message" class="notice"></p>
-        <div id="positions-preview" class="positions-preview" aria-live="polite"></div>
 
       </section>
     </div>
