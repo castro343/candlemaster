@@ -1,7 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import { SUPABASE_URL, SUPABASE_KEY, API_BASE } from './config.js';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
-let session=null,side='buy',candles=[],price=null,currency='KES',walletKes=1000,light=false,accountMode='demo';
+let session=null,side='buy',candles=[],price=null,currency='KES',walletKes=1000,light=false,accountMode='demo',quoteSocket=null,quoteRetry=null,quoteGeneration=0;
 let marketSymbol='EUR/USD',marketInterval='1m';
 const rates={KES:1,USD:1/129,EUR:1/139},symbols={KES:'KES',USD:'$',EUR:'€'};
 const money=n=>{const v=Number(n||0)*rates[currency];return currency==='KES'?'KES '+v.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2}):symbols[currency]+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
@@ -10,8 +10,36 @@ const tvIntervals={'1m':'1','5m':'5','15m':'15','30m':'30','1h':'60','4h':'240',
 function setFeedState(status,detail=''){
   $('feed-state').textContent=status;
   $('chart-connection').textContent=detail||status;
-  $('market-status').innerHTML='<i></i> TRADINGVIEW MARKET CHART';
+  $('market-status').innerHTML='<i></i> TWELVE DATA EXECUTION FEED';
   $('market-status').classList.remove('live-unavailable');
+}
+function connectQuoteStream(){
+  const generation=++quoteGeneration;
+  if(quoteRetry){clearTimeout(quoteRetry);quoteRetry=null}
+  if(quoteSocket){const old=quoteSocket;quoteSocket=null;old.close()}
+  const wsUrl=API_BASE.replace(/^http/,'ws')+'/ws/market?symbol='+encodeURIComponent(marketSymbol);
+  try{
+    const socket=new WebSocket(wsUrl);quoteSocket=socket;
+    socket.onopen=()=>{if(generation===quoteGeneration)setFeedState('CONNECTING','Connected to CANDLEMASTER quote gateway…')};
+    socket.onmessage=event=>{
+      if(generation!==quoteGeneration)return;
+      let message;try{message=JSON.parse(event.data)}catch{return}
+      if(message.type==='status'){
+        const connected=message.connected===true;
+        setFeedState(connected?'LIVE':'WAITING',connected?'Twelve Data live mid-price · Demo orders use this feed':'Waiting for a fresh Twelve Data quote');
+      }
+      if(message.type==='quote'&&message.quote?.symbol===marketSymbol){
+        const q=message.quote;price=Number(q.price);
+        $('market-price').textContent=price.toFixed(5);
+        $('price-source').textContent='Twelve Data live quote · mid-price';
+        $('updated').textContent='Quote received '+new Date(q.timestamp*1000).toLocaleTimeString();
+        $('chart-disclaimer').textContent='TradingView candles are for chart display. Demo entries and exits use the Twelve Data mid-price feed.';
+        setFeedState('LIVE','Twelve Data live mid-price · Practice positions track this quote');
+      }
+    };
+    socket.onerror=()=>{if(generation===quoteGeneration)setFeedState('RECONNECTING','Quote feed reconnecting…')};
+    socket.onclose=()=>{if(generation===quoteGeneration){quoteSocket=null;setFeedState('RECONNECTING','Quote feed disconnected · retrying');quoteRetry=setTimeout(connectQuoteStream,4000)}};
+  }catch{setFeedState('UNAVAILABLE','Could not open live quote stream')}
 }
 function loadTradingViewChart(){
   const container=$('tv-chart-container');
@@ -60,7 +88,7 @@ function loadTradingViewChart(){
   $('price-source').textContent='TradingView market chart · Quote feed is separate';
   $('updated').textContent='TradingView candles · Market-data availability and delays depend on the instrument';
   $('chart-disclaimer').textContent='TradingView market data · May be delayed; not connected to demo order execution.';
-  setFeedState('TRADINGVIEW','Live market candlesticks · External data · Demo trades remain simulated');
+  setFeedState('CONNECTING','TradingView candles · Twelve Data powers demo entry and exit prices');connectQuoteStream();
 }
 $('symbol-select').onchange=()=>{marketSymbol=$('symbol-select').value;loadTradingViewChart()};
 $('timeframe-select').onchange=()=>{marketInterval=$('timeframe-select').value;loadTradingViewChart()};
