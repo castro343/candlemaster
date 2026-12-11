@@ -939,3 +939,6 @@ body:not(.light) .mobile-bottom-nav button.active{background:#2b2a25;color:#e5c7
 body:not(.light) .auth-card,body:not(.light) .trade-result-card,body:not(.light) .live-deposit-card{background:#171e26;border-color:#35414d;color:#edf0f3}
 body:not(.light) .auth-card h2,body:not(.light) .trade-result-card h2,body:not(.light) .live-deposit-card h2{color:#edf0f3}
 body:not(.light) .status-note{background:#202a34;border-color:#35414d;color:#d1d8df}
+
+.chart-foot span{min-width:0}
+@media(max-width:760px){.chart-foot{flex-wrap:wrap;justify-content:flex-start;row-gap:3px}.chart-foot #updated{margin-left:auto}}
