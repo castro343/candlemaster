@@ -914,3 +914,21 @@ body.light .live-deposit-card{background:#11151B;color:#F0F3F6}
 @media(prefers-reduced-motion:reduce){
  .live-deposit-modal,.live-deposit-card,.live-deposit-support{transition:none!important}
 }
+
+
+/* Funding reference: bonus tiers and four selectable method chips */
+.live-deposit-banner{border-color:rgba(197,161,91,.58)!important;background:linear-gradient(145deg,#29251e,#211f20)!important}
+.live-deposit-banner h3{color:#FFD83D!important;font-size:clamp(14px,3.8vw,18px)!important;font-weight:800!important}
+.live-deposit-banner>p{color:#C5A15B!important;font-size:clamp(10px,2.8vw,13px)!important}
+.live-bonus-tiers{margin:14px 0 11px!important;gap:8px!important}
+.live-bonus-tiers>div{min-height:74px!important;padding:9px 5px!important;border:1px solid rgba(197,161,91,.35)!important;border-radius:12px!important;background:rgba(13,14,18,.48)!important}
+.live-bonus-tiers strong{color:#D8B83D!important;font-size:clamp(18px,5vw,25px)!important;font-weight:850!important}
+.live-bonus-tiers small{color:#C5A15B!important;font-size:clamp(9px,2.5vw,12px)!important;letter-spacing:0!important}
+.live-deposit-banner .live-banner-note{padding:11px 12px!important;border:1px dashed rgba(197,161,91,.55)!important;border-left:1px dashed rgba(197,161,91,.55)!important;border-radius:11px!important;background:rgba(34,30,30,.8)!important;color:#F4D83D!important;font-size:clamp(10px,3vw,13px)!important}
+.live-deposit-banner .live-banner-note span{display:block;margin-top:5px;color:#B9A36D;font-size:9px;line-height:1.4}
+.live-payment-options{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+.live-payment-option{grid-column:auto!important;min-width:0!important;min-height:43px!important;padding:0 4px!important;border:1px solid #343C4D!important;border-radius:12px!important;background:#111722!important;color:#E5EAF2!important;font-size:clamp(9px,2.7vw,12px)!important;font-weight:750!important;white-space:nowrap!important;cursor:pointer!important;opacity:1!important}
+.live-payment-option.selected{border-color:#0ECB81!important;background:rgba(14,203,129,.12)!important;color:#0ECB81!important;box-shadow:inset 0 0 0 1px rgba(14,203,129,.14)!important}
+.live-deposit-actions #live-deposit-continue:disabled{opacity:1!important;background:#0ECB81!important;border-color:#0ECB81!important;color:#07130F!important;cursor:not-allowed!important}
+.live-deposit-actions #live-deposit-continue{font-size:clamp(12px,3.6vw,16px)!important;font-weight:850!important}
+@media(max-width:370px){.live-payment-options{gap:5px!important}.live-payment-option{font-size:9px!important}}
