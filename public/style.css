@@ -792,3 +792,125 @@ body.light .profile-access,body.light .menu-trigger{background:#F3F5F8;color:#20
 @media(max-width:600px){.live-deposit-modal{place-items:center;padding:3vh 3.5vw}.live-deposit-card{width:100%;max-height:92vh;padding:25px 20px 27px;border-radius:13px}.live-deposit-header{margin-bottom:17px}.live-deposit-banner{padding:14px 13px 12px;margin-bottom:17px}.live-deposit-amount-section{margin-bottom:17px}.live-deposit-payment-section{margin-bottom:17px}.live-deposit-support{right:-9px;bottom:48px;width:43px;height:43px}}
 @media(max-width:370px){.live-deposit-card{padding:21px 14px 23px}.live-banner-facts{gap:4px}.live-banner-facts>div{padding:8px 3px}.live-banner-facts strong{font-size:10px}.live-banner-facts small{font-size:6px}.live-deposit-quick{gap:5px}}
 @media(prefers-reduced-motion:reduce){.live-deposit-modal,.live-deposit-card{transition:none!important}}
+
+
+/* Deposit popup — strict reference composition */
+.live-deposit-modal{
+ position:fixed;inset:0;z-index:1400;display:flex;align-items:center;justify-content:center;
+ padding:3vh 3vw;background:rgba(3,5,8,.86);backdrop-filter:blur(8px);
+ opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease;
+}
+.live-deposit-modal.hidden{display:none!important}
+.live-deposit-modal.is-visible{opacity:1;visibility:visible}
+.live-deposit-modal.is-closing{opacity:0;visibility:hidden}
+.live-deposit-card{
+ position:relative;width:min(94vw,520px);max-height:94vh;overflow-y:auto;overscroll-behavior:contain;
+ padding:27px 26px 26px;background:#11151B;border:1px solid #2A2E39;border-radius:12px;
+ color:#F0F3F6;box-shadow:0 28px 80px rgba(0,0,0,.58);
+ transform:translateY(18px) scale(.985);opacity:.98;
+ transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .24s ease;
+ scrollbar-width:thin;scrollbar-color:#2A2E39 transparent;
+}
+.live-deposit-modal.is-visible .live-deposit-card{transform:translateY(0) scale(1);opacity:1}
+.live-deposit-close{
+ position:absolute;right:17px;top:15px;width:34px;height:34px;display:grid;place-items:center;
+ padding:0;border:1px solid #2A2E39;border-radius:6px;background:#151A21;color:#8B95A5;
+ font-size:23px;line-height:1;z-index:2
+}
+.live-deposit-close:hover{background:#1B222D;color:#F0F3F6;border-color:#566174}
+.live-deposit-header{text-align:center;padding:1px 38px 0;margin:0 0 20px}
+.live-deposit-header h2{margin:0;color:#F0F3F6;font-size:23px;line-height:1.25;font-weight:750;letter-spacing:-.035em}
+.live-deposit-header p{margin:7px 0 0;color:#8B95A5;font-size:12px;line-height:1.5}
+.live-deposit-banner{
+ padding:18px 17px 15px;margin:0 0 21px;border:1px solid rgba(56,97,245,.45);
+ border-radius:9px;background:#151A21;
+}
+.live-deposit-banner h3{margin:0 0 6px;color:#F0F3F6;font-size:15px;line-height:1.35;font-weight:700}
+.live-deposit-banner>p{margin:0;color:#8B95A5;font-size:11px;line-height:1.55}
+.live-banner-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:15px 0 12px}
+.live-banner-facts>div{
+ min-width:0;min-height:63px;padding:10px 7px;display:flex;flex-direction:column;justify-content:center;gap:5px;
+ border:1px solid #2A2E39;border-radius:6px;background:#1B222D;text-align:center
+}
+.live-banner-facts strong{display:block;color:#F0F3F6;font-size:13px;line-height:1.25;font-weight:750;white-space:nowrap}
+.live-banner-facts small{display:block;color:#8B95A5;font-size:8px;line-height:1.3;font-weight:700;letter-spacing:.065em}
+.live-banner-note{padding:10px 11px;border:1px solid rgba(240,185,11,.25);border-radius:5px;background:rgba(240,185,11,.07);color:#C5B27A;font-size:10px;line-height:1.45}
+.live-section-label{display:block;margin:0 0 9px;color:#F0F3F6;font-size:10px;line-height:1.3;font-weight:750;letter-spacing:.09em}
+.live-deposit-amount-section{margin:0 0 19px}
+.live-deposit-amount-wrap{
+ width:100%;height:58px;display:flex;align-items:center;gap:11px;padding:0 15px;
+ border:1px solid #2A2E39;border-radius:7px;background:#0B0E11
+}
+.live-deposit-amount-wrap>span{color:#8B95A5;font-size:15px;font-weight:650}
+.live-deposit-amount-wrap input{
+ flex:1;min-width:0;width:100%;height:100%;padding:0;border:0;outline:0;background:transparent;
+ color:#F0F3F6;font-size:23px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums
+}
+.live-deposit-amount-wrap input:focus{outline:0}
+.live-deposit-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 8px}
+.live-deposit-quick button{
+ min-width:0;height:39px;padding:0 5px;border:1px solid #2A2E39;border-radius:6px;
+ background:#151A21;color:#C4CBD5;font-size:11px;font-weight:700
+}
+.live-deposit-quick button:hover{border-color:#0ECB81;color:#F0F3F6}
+.live-deposit-quick button.selected{background:#0ECB81;border-color:#0ECB81;color:#07130F;font-weight:800}
+.live-deposit-limits{display:flex;align-items:center;gap:6px;color:#8B95A5;font-size:9px;line-height:1.5}
+.live-deposit-limits span{color:#5E6878}
+.live-deposit-validation{min-height:0;margin:4px 0 0;color:#F0B90B;font-size:10px}
+.live-deposit-payment-section{margin:0 0 19px}
+.live-payment-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.live-payment-option{
+ grid-column:1/-1;width:100%;min-height:42px;padding:0 12px;border:1px solid #2A2E39;border-radius:6px;
+ background:#151A21;color:#8B95A5;font-size:10px;font-weight:650;text-align:center
+}
+.live-payment-option.unavailable:disabled{opacity:1;cursor:not-allowed}
+.live-deposit-actions{display:grid;grid-template-columns:1fr;gap:9px;margin:0}
+.live-deposit-actions button{
+ width:100%;min-height:49px;padding:0 14px;border:1px solid #2A2E39;border-radius:6px;
+ background:transparent;color:#8B95A5;font-size:12px;font-weight:700
+}
+.live-deposit-actions #live-deposit-continue{
+ background:#0ECB81;border:1px solid #0ECB81;color:#07130F;font-size:13px;font-weight:800;
+ box-shadow:none;opacity:.68;cursor:not-allowed
+}
+.live-deposit-actions #live-deposit-continue:disabled{background:#0ECB81;border-color:#0ECB81;color:#07130F;opacity:.68}
+.live-deposit-actions #live-deposit-cancel{background:transparent;border-color:#2A2E39;color:#8B95A5}
+.live-deposit-actions #live-deposit-cancel:hover{background:#151A21;border-color:#566174;color:#F0F3F6}
+.live-deposit-support{
+ position:absolute;z-index:4;right:calc(50% - min(47vw,260px) - 17px);bottom:calc(3vh - 19px);
+ width:54px;height:54px;display:grid;place-items:center;padding:0;border:2px solid #11151B;border-radius:50%;
+ background:#0ECB81;color:#FFFFFF;box-shadow:0 7px 22px rgba(0,0,0,.38)
+}
+.live-deposit-support svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.live-deposit-support:hover{transform:translateY(-2px);background:#0BB978}
+body.light .live-deposit-card{background:#11151B;color:#F0F3F6}
+@media(max-width:600px){
+ .live-deposit-modal{padding:3vh 3vw}
+ .live-deposit-card{width:94vw;max-height:94vh;padding:23px 18px 22px;border-radius:12px}
+ .live-deposit-header{margin-bottom:17px;padding-right:32px;padding-left:32px}
+ .live-deposit-header h2{font-size:21px}
+ .live-deposit-banner{padding:15px 13px 13px;margin-bottom:18px}
+ .live-deposit-banner h3{font-size:14px}
+ .live-banner-facts{gap:6px;margin:12px 0 10px}
+ .live-banner-facts>div{min-height:59px;padding:8px 4px}
+ .live-banner-facts strong{font-size:11px}
+ .live-banner-facts small{font-size:7px;letter-spacing:.035em}
+ .live-deposit-amount-section{margin-bottom:17px}
+ .live-deposit-amount-wrap{height:55px}
+ .live-deposit-amount-wrap input{font-size:22px}
+ .live-deposit-quick{gap:6px}
+ .live-deposit-quick button{height:38px;font-size:10px}
+ .live-deposit-payment-section{margin-bottom:16px}
+ .live-deposit-actions{gap:8px}
+ .live-deposit-actions button{min-height:47px}
+ .live-deposit-support{right:2vw;bottom:calc(3vh - 19px);width:52px;height:52px}
+}
+@media(max-width:360px){
+ .live-deposit-card{padding-left:14px;padding-right:14px}
+ .live-banner-facts strong{font-size:10px}
+ .live-banner-facts small{font-size:6.5px}
+ .live-deposit-quick{gap:5px}
+}
+@media(prefers-reduced-motion:reduce){
+ .live-deposit-modal,.live-deposit-card,.live-deposit-support{transition:none!important}
+}
