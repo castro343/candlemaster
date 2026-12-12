@@ -12,14 +12,42 @@
 <link rel="stylesheet" href="style.css?v=institutional-dark-01">
 </head>
 <body>
-<header class="topbar">
-<a class="brand" href="#" data-home aria-label="CANDLEMASTER home"><span class="brandmark">C</span><span>CANDLEMASTER</span></a>
-<div class="header-balance balance-card" aria-label="Account balance">
-<div class="balance-card-head"><small>ACCOUNT BALANCE</small><label class="balance-currency"><span>CCY</span><select id="currency-select" aria-label="Display currency"><option value="USD">USD ($)</option><option value="KES">KES (KSh)</option></select></label></div>
-<strong id="wallet">$100,000.00</strong><span class="header-balance-note">Available balance</span><small id="currency-rate-note" class="currency-rate-note" aria-live="polite"></small>
-</div>
-<div class="header-right"><span class="demo-label" id="account-mode-label">DEMO</span><button class="profile-access" data-page="profile" aria-label="Open account profile">Account</button><button class="menu-trigger" id="menu-open" aria-label="Open account menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
-<span id="market-status" class="visually-hidden" aria-live="polite"></span>
+<header class="topbar trading-terminal-header">
+  <div class="terminal-header-row terminal-header-primary">
+    <a class="brand" href="#" data-home aria-label="CANDLEMASTER home"><span class="brandmark">C</span><span>CANDLEMASTER</span></a>
+    <div class="account-switcher" role="group" aria-label="Account mode">
+      <button type="button" id="demo-mode" class="mode-btn active" aria-pressed="true">DEMO</button>
+      <button type="button" id="live-mode" class="mode-btn" aria-pressed="false">LIVE</button>
+    </div>
+    <button type="button" class="header-deposit" id="header-deposit">DEPOSIT</button>
+    <button class="menu-trigger" id="menu-open" aria-label="Open account menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <div class="terminal-header-row terminal-header-financial" aria-label="Account and market information">
+    <div class="terminal-metric terminal-balance" aria-label="Account balance">
+      <small>BALANCE</small>
+      <strong id="wallet">—</strong>
+      <span class="header-balance-note">Available balance</span>
+      <small id="currency-rate-note" class="currency-rate-note" aria-live="polite"></small>
+    </div>
+    <div class="terminal-metric terminal-price">
+      <small>PRICE</small>
+      <strong id="header-market-price">—</strong>
+      <span id="header-market-symbol">EUR/USD</span>
+    </div>
+    <div class="terminal-market-state">
+      <small>MARKET</small>
+      <span id="header-market-status" class="market-indicator status-connecting"><i></i><b>CONNECTING</b></span>
+    </div>
+    <label class="terminal-currency" aria-label="Display currency">
+      <span class="visually-hidden">Display currency</span>
+      <select id="currency-select" aria-label="Display currency">
+        <option value="KES">KES</option>
+        <option value="USD">USD</option>
+      </select>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+    </label>
+  </div>
+  <span id="market-status" class="visually-hidden" aria-live="polite"></span><span id="account-mode-label" class="visually-hidden">DEMO</span><span id="account-description" class="visually-hidden">Market access and account activity.</span>
 </header>
 <nav class="primary-nav" aria-label="Main navigation">
   <button class="active" data-home>Dashboard</button>
@@ -35,6 +63,9 @@
 <div class="drawer-actions"><button id="open-login" class="login-btn">Sign in</button><button id="open-register" class="register-btn">Create account</button><button id="logout" class="login-btn hidden">Log out</button></div>
 <div class="drawer-section-label">ACCOUNT TOOLS</div>
 <nav class="drawer-nav" aria-label="Account tools">
+<button data-page="history"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h8"/></svg><span>Trade history</span></button>
+<button data-page="deposit"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg><span>Deposit page</span></button>
+<button data-page="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>Account profile</span></button>
 <button data-page="withdraw"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg><span>Withdrawals</span></button>
 <button data-page="referrals"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1m2-12h4m-2-2v4"/></svg><span>Referrals</span></button>
 <button data-page="support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-1.1 1-1.9 1.4-1.9 3m0 3h.01"/></svg><span>Support</span></button>
@@ -46,20 +77,7 @@
 
 <main class="main-shell">
   <section id="home-page" class="page-view active">
-    <div class="welcome-row">
-      <div>
-        <p class="eyebrow">MARKETS</p>
-        <h1>Trading</h1>
-        <p class="subheading" id="account-description">Market access and account activity.</p>
-      </div>
-      <div class="account-status-block">
-        
-        <div class="account-switcher" role="group" aria-label="Account mode">
-          <button type="button" id="demo-mode" class="mode-btn active" aria-pressed="true">DEMO</button>
-          <button type="button" id="live-mode" class="mode-btn" aria-pressed="false">LIVE</button>
-        </div>
-      </div>
-    </div>
+
 
     
 
@@ -138,6 +156,6 @@
   </div>
 </section>
 <footer><span>© CANDLEMASTER</span><span>Market data may be delayed. Simulated orders are not real-money transactions.</span></footer>
-<script type="module" src="script.js?v=institutional-dark-01"></script>
+<script type="module" src="script.js?v=two-row-header-fix-02"></script>
 </body>
 </html>
