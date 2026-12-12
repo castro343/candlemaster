@@ -102,10 +102,46 @@ async function executeTrade(requestedSide=side){side=requestedSide;setSide(side)
 
 function showDrawer(open){$('drawer').classList.toggle('open',open);$('drawer-backdrop').classList.toggle('hidden',!open)}
 $('menu-open').onclick=()=>showDrawer(true);$('menu-close').onclick=()=>showDrawer(false);$('drawer-backdrop').onclick=()=>showDrawer(false);
-function showLiveDepositModal(message='Your live account balance is '+money(0)+'. Deposit to proceed.'){
+function showLiveDepositModal(message='Live-account funding is not available yet.'){
  let modal=$('live-deposit-modal');
- if(!modal){modal=document.createElement('div');modal.id='live-deposit-modal';modal.className='live-deposit-modal';modal.innerHTML='<section class="live-deposit-card" role="dialog" aria-modal="true" aria-labelledby="live-deposit-title"><div class="live-deposit-kicker">CANDLEMASTER · LIVE ACCOUNT</div><h2 id="live-deposit-title">Your live account is not funded</h2><p id="live-deposit-message"></p><div class="live-zero-balance"><small>AVAILABLE LIVE BALANCE</small><strong id="live-zero-value">$0.00</strong></div><p class="live-deposit-note">Deposits and real-money order execution are not connected yet. No payment will be collected here.</p><div class="live-deposit-actions"><button type="button" id="live-deposit-cancel">CANCEL</button><button type="button" id="live-deposit-continue">DEPOSIT</button></div></section>';document.body.appendChild(modal);$('live-deposit-cancel').onclick=()=>modal.classList.add('hidden');$('live-deposit-continue').onclick=()=>{modal.classList.add('hidden');openPage('deposit')};modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.add('hidden')})}
- $('live-deposit-message').textContent=message;$('live-zero-value').textContent=money(0);modal.classList.remove('hidden');
+ if(!modal){
+  modal=document.createElement('div');
+  modal.id='live-deposit-modal';
+  modal.className='live-deposit-modal hidden';
+  modal.innerHTML='<section class="live-deposit-card" role="dialog" aria-modal="true" aria-labelledby="live-deposit-title" aria-describedby="live-deposit-message"><header class="live-deposit-header"><div><span class="live-deposit-kicker">CANDLEMASTER · LIVE ACCOUNT</span><h2 id="live-deposit-title">Add Funds</h2><p class="live-deposit-subtitle">Manage your available trading balance.</p></div><button type="button" class="live-deposit-close" id="live-deposit-close" aria-label="Close Add Funds">×</button></header><div class="live-deposit-balance"><div><small>AVAILABLE LIVE BALANCE</small><strong id="live-zero-value">—</strong></div><span class="live-account-chip">LIVE ACCOUNT</span></div><p id="live-deposit-message" class="live-deposit-message"></p><section class="live-deposit-section"><div class="live-deposit-section-head"><label for="live-deposit-amount">AMOUNT</label><span>Currency · KES</span></div><div class="live-deposit-amount-wrap"><span>KSh</span><input id="live-deposit-amount" type="number" inputmode="decimal" min="300" max="100000" step="1" value="300" aria-describedby="live-deposit-limits live-deposit-validation"></div><div class="live-deposit-quick" aria-label="Quick amount selection"><button type="button" data-live-amount="300">KSh 300</button><button type="button" data-live-amount="500">KSh 500</button><button type="button" data-live-amount="1000">KSh 1,000</button><button type="button" data-live-amount="2000">KSh 2,000</button></div><div class="live-deposit-limits" id="live-deposit-limits">Minimum KSh 300 <span>·</span> Maximum KSh 100,000</div><p id="live-deposit-validation" class="live-deposit-validation" aria-live="polite"></p></section><section class="live-deposit-method"><div><small>FUNDING METHOD</small><strong>Not connected</strong></div><span class="live-method-status">UNAVAILABLE</span><p>Payment processing has not been enabled for CANDLEMASTER. No payment method can be selected and no funds will be collected.</p></section><section class="live-deposit-summary"><div class="live-deposit-summary-title">ORDER SUMMARY</div><div><span>Selected amount</span><strong id="live-summary-amount">KSh 300</strong></div><div><span>Funding method</span><strong>Unavailable</strong></div><div><span>Fees</span><strong>Not available</strong></div><div class="live-summary-total"><span>Expected credited</span><strong>Unavailable</strong></div></section><div class="live-deposit-notice"><span aria-hidden="true">ⓘ</span><p>This is an informational screen only. Live deposits and real-money order execution are not connected yet.</p></div><div class="live-deposit-actions"><button type="button" id="live-deposit-cancel">Cancel</button><button type="button" id="live-deposit-continue" disabled aria-disabled="true">Funding unavailable</button></div></section>';
+  document.body.appendChild(modal);
+  const close=()=>{modal.classList.add('hidden');document.body.style.overflow=modal.dataset.previousOverflow||'';if(modal.__returnFocus?.focus)modal.__returnFocus.focus()};
+  modal.__close=close;
+  $('live-deposit-cancel').onclick=close;
+  $('live-deposit-close').onclick=close;
+  modal.addEventListener('click',e=>{if(e.target===modal)close()});
+  modal.addEventListener('keydown',e=>{
+   if(e.key==='Escape'){e.preventDefault();close();return}
+   if(e.key==='Tab'){const items=[...modal.querySelectorAll('button:not(:disabled),input:not(:disabled)')];if(!items.length)return;const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+  });
+  const amount=$('live-deposit-amount');
+  const updateAmount=()=>{
+   const value=Number(amount.value);
+   const valid=Number.isFinite(value)&&value>=300&&value<=100000;
+   $('live-deposit-validation').textContent=amount.value&&!valid?'Enter an amount between KSh 300 and KSh 100,000.':'';
+   $('live-summary-amount').textContent=valid?'KSh '+value.toLocaleString('en-KE',{maximumFractionDigits:2}):'—';
+   amount.setAttribute('aria-invalid',String(!!amount.value&&!valid));
+  };
+  amount.addEventListener('input',updateAmount);
+  modal.querySelectorAll('[data-live-amount]').forEach(button=>button.addEventListener('click',()=>{
+   amount.value=button.dataset.liveAmount;
+   modal.querySelectorAll('[data-live-amount]').forEach(item=>item.classList.toggle('selected',item===button));
+   updateAmount();
+  }));
+  updateAmount();
+ }
+ $('live-deposit-message').textContent=message;
+ $('live-zero-value').textContent=$('wallet').textContent||'—';
+ modal.__returnFocus=document.activeElement;
+ modal.dataset.previousOverflow=document.body.style.overflow;
+ document.body.style.overflow='hidden';
+ modal.classList.remove('hidden');
+ $('live-deposit-close').focus();
 }
 function setAccountMode(m){const previous=accountMode;accountMode=m;const live=m==='live';$('demo-mode').classList.toggle('active',!live);$('live-mode').classList.toggle('active',live);$('demo-mode').setAttribute('aria-pressed',String(!live));$('live-mode').setAttribute('aria-pressed',String(live));$('account-mode-label').textContent=live?'LIVE':'DEMO';$('account-description').textContent='Market access and account activity.';$('market-status').classList.toggle('live-unavailable',live);$('market-status').textContent=live?'Live account':'Demo account';renderWallet();syncTradeButton();if(live&&previous!=='live')showLiveDepositModal('Your live account balance is '+money(0)+'. Make a deposit to proceed.');}
 $('demo-mode').onclick=()=>setAccountMode('demo');$('live-mode').onclick=()=>setAccountMode('live');
