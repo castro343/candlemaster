@@ -148,10 +148,9 @@ async function executeTrade(requestedSide=side){
   showTradeToast('Market order executed',asset,side.toUpperCase()+' '+money(amount)+' at '+entryPrice.toFixed(5));
   const card=$('current-trade-card');if(card)card.classList.remove('hidden');
   const durationMs=6000,startedAt=Date.now();
-  // The card shows a changing estimate for this trade; the server independently calculates the final reward.
-  const previewRate=0.01+Math.random()*0.015;
-  const previewBonus=Math.random()<0.08?(0.01+Math.random()*0.01):0;
-  const projectedProfit=amount*(previewRate+previewBonus);
+  // Use the exact reward saved by the API; the animation counts up to the final settlement amount.
+  const projectedProfit=Number(opened.rewardUsd??opened.trade?.simulation_metadata?.rewardUsd);
+  if(!Number.isFinite(projectedProfit)||projectedProfit<0)throw Error('The server did not return the saved demo reward. Please try again.');
   const renderProgress=()=>{
    const elapsed=Math.min(durationMs,Date.now()-startedAt),progress=elapsed/durationMs;
    const remaining=Math.ceil(Math.max(0,durationMs-elapsed)/1000);
