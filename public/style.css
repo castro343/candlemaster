@@ -1081,3 +1081,12 @@ body.light .live-deposit-card{background:#11151B;color:#F0F3F6}
 .trade-loading-track i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2563EB,#0ECB81);box-shadow:0 0 12px rgba(37,99,235,.45);animation:trade-order-loading 5s linear forwards;}
 @keyframes trade-order-loading{from{width:0}to{width:100%}}
 @media(prefers-reduced-motion:reduce){.trade-loading-track i{animation-duration:5s;}}
+
+
+/* CANDLEMASTER54 logo and wordmark */
+.brand-logo-image{width:32px;height:32px;display:block;flex:0 0 32px;object-fit:contain;border-radius:7px;background:transparent}
+.brand{gap:9px;white-space:nowrap}
+.brand>span{ text-transform:none; letter-spacing:.02em; }
+.auth-brand-logo{width:34px;height:34px;display:block;object-fit:contain;flex:0 0 34px;border-radius:7px}
+.auth-brand{gap:9px}
+@media(max-width:650px){.brand-logo-image{width:28px;height:28px;flex-basis:28px}.brand{gap:7px}.auth-brand-logo{width:32px;height:32px;flex-basis:32px}}
