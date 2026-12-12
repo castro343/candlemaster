@@ -1,7 +1,7 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import {SUPABASE_URL,SUPABASE_KEY,API_BASE} from './config.js?v=auth-fix-20261211';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
-let session=null,walletUsd=100000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',price=null,lastQuoteAt=0,displayCurrency=localStorage.getItem('candlemaster_currency')==='KES'?'KES':'USD',kesPerUsd=null,quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,lastCandle=null,chartData=[];
+let tradeInProgress=false,session=null,walletUsd=100000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',price=null,lastQuoteAt=0,displayCurrency=localStorage.getItem('candlemaster_currency')==='KES'?'KES':'USD',kesPerUsd=null,quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,lastCandle=null,chartData=[];
 const money=n=>{const v=Number(n||0)*(displayCurrency==='KES'?(kesPerUsd||1):1);return(displayCurrency==='KES'?'KSh ':'$')+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -49,7 +49,7 @@ function refreshCurrencyLabels(){
  document.querySelectorAll('[data-amount]').forEach(b=>b.textContent=money(Number(b.dataset.amount)));
 }
 async function loadExchangeRate(){try{const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'}),d=await r.json();if(d.result==='success'&&Number(d.rates?.KES)>0){const usd=amountUsdFromField();kesPerUsd=Number(d.rates.KES);refreshCurrencyLabels();setAmountUsd(usd);$('wallet').textContent=money(walletUsd);renderWallet();if(session)refreshPositions()}}catch{$('currency-rate-note').textContent='Exchange rate unavailable; USD display is still available.'}}
-function syncTradeButton(){const b=$('trade-submit');if(!b)return;if(accountMode==='live'){b.disabled=false;b.textContent='DEPOSIT TO TRADE';return}if(!session){b.disabled=false;b.textContent='LOGIN TO TRADE';return}b.disabled=false;b.textContent='OPEN DEMO POSITION'}
+function syncTradeButton(){const b=$('trade-submit');if(b){if(accountMode==='live'){b.disabled=false;b.textContent='DEPOSIT TO TRADE'}else if(!session){b.disabled=false;b.textContent='LOGIN TO TRADE'}else{b.disabled=false;b.textContent='OPEN DEMO POSITION'}}const buy=$('buy'),sell=$('sell');if(buy)buy.disabled=tradeInProgress;if(sell)sell.disabled=tradeInProgress}
 function setFeedState(s,d){$('feed-state').textContent=s;$('chart-connection').textContent=d||s;$('market-status').textContent=s;const status=$('header-market-status');const label=s==='LIVE'?'LIVE':s==='DELAYED'?'DELAYED':s==='MARKET CLOSED'?'MARKET CLOSED':s==='UNAVAILABLE'?'UNAVAILABLE':'CONNECTING';status.className='market-indicator '+(s==='LIVE'?'status-live':s==='DELAYED'?'status-delayed':s==='MARKET CLOSED'?'status-closed':s==='UNAVAILABLE'?'status-unavailable':'status-connecting');status.innerHTML='<i></i><b>'+label+'</b>';syncTradeButton()}
 async function loadCandles(){const r=await fetch(API_BASE+'/api/market/candles?symbol='+encodeURIComponent(marketSymbol)+'&interval='+encodeURIComponent(marketInterval)+'&limit=250',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||'Candle history unavailable.');return d.candles||[]}
 let chartLoadToken=0;
@@ -100,8 +100,79 @@ $('currency-select').value=displayCurrency;refreshCurrencyLabels();
 $('currency-select').onchange=()=>{const usd=amountUsdFromField(),next=$('currency-select').value;if(next==='KES'&&!kesPerUsd){$('currency-select').value='USD';$('trade-message').textContent='KES exchange rate is not loaded yet.';return}displayCurrency=next;localStorage.setItem('candlemaster_currency',next);setAmountUsd(usd);refreshCurrencyLabels();renderWallet();if(session)refreshPositions()};
 document.querySelectorAll('[data-amount]').forEach(b=>b.onclick=()=>setAmountUsd(Number(b.dataset.amount)));
 $('amount-minus').onclick=()=>setAmountUsd(amountUsdFromField()-(displayCurrency==='KES'?100/(kesPerUsd||1):100));$('amount-plus').onclick=()=>setAmountUsd(amountUsdFromField()+(displayCurrency==='KES'?100/(kesPerUsd||1):100));$('amount-min').onclick=()=>setAmountUsd(minStakeUsd());$('amount-max').onclick=()=>setAmountUsd(maxStakeUsd());
-function ensureTradeModal(){let m=$('trade-result-modal');if(m)return m;m=document.createElement('div');m.id='trade-result-modal';m.className='trade-result-modal hidden';m.innerHTML='<div class="trade-result-card"><div class="trade-result-kicker">CANDLEMASTER.ORDERRESULT</div><h2 id="trade-result-title">ORDER ACCEPTED</h2><p id="trade-result-detail"></p><div class="trade-loading-track" aria-hidden="true"><i></i></div><div id="trade-result-outcome" class="trade-result-outcome"></div><button id="trade-result-close" class="submit-trade hidden">CONTINUE</button></div>';document.body.appendChild(m);$('trade-result-close').onclick=()=>m.classList.add('hidden');return m}
-async function executeTrade(requestedSide=side){side=requestedSide;setSide(side);if(accountMode==='live'){ $('trade-message').textContent='Your live balance is '+money(0)+'. Deposit to proceed. Live order execution and deposits are not connected yet.';showLiveDepositModal('Your live balance is '+money(0)+'. Deposit to proceed.');return}if(!session){authOpen();return}if(!Number.isFinite(kesPerUsd)||kesPerUsd<=0){$('trade-message').textContent='Loading the USD/KES exchange rate. Please wait before placing a demo trade.';loadExchangeRate();return}const amount=amountUsdFromField();if(!Number.isFinite(amount)||amount<minStakeUsd()||amount>maxStakeUsd()){$('trade-message').textContent='Choose an amount between '+money(minStakeUsd())+' and '+money(maxStakeUsd())+' (KES equivalent).';return}try{const opened=await api('/api/trades',{method:'POST',body:JSON.stringify({side,amount,symbol:marketSymbol})});try{await loadWallet()}catch{}const modal=ensureTradeModal();modal.classList.remove('hidden');$('trade-result-title').textContent='ORDER ACCEPTED';$('trade-result-detail').textContent=side.toUpperCase()+' · '+marketSymbol+' · Stake '+money(amount);$('trade-result-outcome').textContent='';$('trade-result-outcome').className='trade-result-outcome';$('trade-result-close').classList.add('hidden');const settlementPromise=api('/api/trades/'+encodeURIComponent(opened.trade.id)+'/settle',{method:'POST',body:JSON.stringify({})}).then(data=>({data})).catch(error=>({error}));await wait(5000);const settlement=await settlementPromise;if(settlement.error)throw settlement.error;const closed=settlement.data;const pnl=Number(closed.trade.virtual_pnl_usd||0);await loadWallet();await refreshPositions();if($('history-list'))await refreshHistory();$('trade-result-outcome').textContent='PROFIT +'+money(pnl)+' · '+Number(settlement.data.rewardRate||0).toFixed(2)+'% REWARD'+(settlement.data.bonusAwarded?' · BONUS REWARD!':'');$('trade-result-outcome').className='trade-result-outcome pnl-positive';$('trade-result-close').classList.remove('hidden');$('trade-message').textContent='Order result received.'}catch(e){$('trade-message').textContent=e.message;const m=$('trade-result-modal');if(m&&!m.classList.contains('hidden')){$('trade-result-title').textContent='TRADE NEEDS ATTENTION';$('trade-result-outcome').textContent=e.message;$('trade-result-close').classList.remove('hidden')}await refreshPositions()}finally{syncTradeButton()}}
+function ensureTradeToast(){
+ let toast=$('trade-toast');if(toast)return toast;
+ toast=document.createElement('aside');toast.id='trade-toast';toast.className='trade-toast hidden';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');
+ toast.innerHTML='<span class="trade-toast-icon" aria-hidden="true">✓</span><div class="trade-toast-copy"><strong id="trade-toast-title"></strong><span id="trade-toast-asset"></span><b id="trade-toast-detail"></b></div>';
+ document.body.appendChild(toast);return toast;
+}
+let tradeToastTimer=null;
+function showTradeToast(title,asset,detail,kind='success'){
+ const toast=ensureTradeToast();if(tradeToastTimer)clearTimeout(tradeToastTimer);
+ toast.className='trade-toast '+(kind==='error'?'trade-toast-error':'trade-toast-success');
+ $('trade-toast-title').textContent=title;$('trade-toast-asset').textContent=asset;$('trade-toast-detail').textContent=detail;
+ toast.classList.remove('hidden');
+ tradeToastTimer=setTimeout(()=>toast.classList.add('hidden'),3000);
+}
+function updateCurrentTradeCard({side,asset,stakeUsd,entryPrice,progress,profitUsd,remaining}){
+ const card=$('current-trade-card');if(!card)return;
+ card.classList.remove('hidden');
+ $('current-trade-direction').textContent=side.toUpperCase()+' '+asset;
+ $('current-trade-entry').textContent=Number(entryPrice).toFixed(5);
+ $('current-trade-invested').textContent=money(stakeUsd);
+ $('current-trade-duration').textContent='6s';
+ $('current-trade-pnl').textContent='+'+money(profitUsd);
+ $('current-trade-return').textContent=money(stakeUsd+profitUsd);
+ $('current-trade-countdown').textContent=remaining+'s';
+ $('current-trade-progress').style.width=(progress*100).toFixed(1)+'%';
+ $('current-trade-state').textContent='PROCESSING TRADE (6S)';
+}
+async function executeTrade(requestedSide=side){
+ if(tradeInProgress)return;
+ side=requestedSide;setSide(side);
+ if(accountMode==='live'){
+  $('trade-message').textContent='Your live balance is '+money(0)+'. Deposit to proceed. Live order execution and deposits are not connected yet.';
+  showLiveDepositModal('Your live balance is '+money(0)+'. Deposit to proceed.');return;
+ }
+ if(!session){authOpen();return}
+ if(!Number.isFinite(kesPerUsd)||kesPerUsd<=0){$('trade-message').textContent='Loading the USD/KES exchange rate. Please wait before placing a demo trade.';loadExchangeRate();return}
+ const amount=amountUsdFromField();
+ if(!Number.isFinite(amount)||amount<minStakeUsd()||amount>maxStakeUsd()){$('trade-message').textContent='Choose an amount between '+money(minStakeUsd())+' and '+money(maxStakeUsd())+' (KES equivalent).';return}
+ tradeInProgress=true;syncTradeButton();$('trade-message').textContent='';
+ let progressTimer=null;
+ try{
+  const opened=await api('/api/trades',{method:'POST',body:JSON.stringify({side,amount,symbol:marketSymbol})});
+  try{await loadWallet()}catch{}
+  const entryPrice=Number(opened.referencePrice??opened.trade?.entry_price??100);
+  const asset=marketSymbol;
+  showTradeToast('Market order executed',asset,side.toUpperCase()+' '+money(amount)+' at '+entryPrice.toFixed(5));
+  const card=$('current-trade-card');if(card)card.classList.remove('hidden');
+  const durationMs=6000,startedAt=Date.now(),projectedProfit=amount*0.0175;
+  const renderProgress=()=>{
+   const elapsed=Math.min(durationMs,Date.now()-startedAt),progress=elapsed/durationMs;
+   const remaining=Math.ceil(Math.max(0,durationMs-elapsed)/1000);
+   updateCurrentTradeCard({side,asset,stakeUsd:amount,entryPrice,progress,profitUsd:projectedProfit*progress,remaining});
+  };
+  renderProgress();
+  progressTimer=setInterval(renderProgress,100);
+  const settlementPromise=api('/api/trades/'+encodeURIComponent(opened.trade.id)+'/settle',{method:'POST',body:JSON.stringify({})});
+  const [closed]=await Promise.all([settlementPromise,wait(durationMs)]);
+  if(progressTimer){clearInterval(progressTimer);progressTimer=null}
+  const pnl=Number(closed.trade.virtual_pnl_usd||0);
+  updateCurrentTradeCard({side,asset,stakeUsd:amount,entryPrice,progress:1,profitUsd:pnl,remaining:0});
+  await loadWallet();await refreshPositions();if($('history-list'))await refreshHistory();
+  $('current-trade-card').classList.add('hidden');
+  showTradeToast('Trade closed — Profit',asset,'+'+money(pnl));
+  $('trade-message').textContent='Trade closed successfully.';
+ }catch(e){
+  if(progressTimer)clearInterval(progressTimer);
+  const card=$('current-trade-card');if(card)card.classList.add('hidden');
+  showTradeToast('Trade needs attention','CANDLEMASTER demo order',e.message||'The order could not be completed.','error');
+  $('trade-message').textContent=e.message;await refreshPositions();
+ }finally{
+  tradeInProgress=false;syncTradeButton();
+ }
+}
 
 function showDrawer(open){$('drawer').classList.toggle('open',open);$('drawer-backdrop').classList.toggle('hidden',!open)}
 $('menu-open').onclick=()=>showDrawer(true);$('menu-close').onclick=()=>showDrawer(false);$('drawer-backdrop').onclick=()=>showDrawer(false);
