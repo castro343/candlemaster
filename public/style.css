@@ -1096,3 +1096,9 @@ body.light .live-deposit-card{background:#11151B;color:#F0F3F6}
 .trading-terminal-header .brand>span:last-child{display:inline-block!important;visibility:visible!important;opacity:1!important;flex:0 0 auto!important;color:#F0F3F6!important;text-transform:none!important;letter-spacing:0!important;}
 @media(max-width:390px){.trading-terminal-header .brand{gap:5px!important;font-size:9px!important}.trading-terminal-header .brand-logo-image{width:24px!important;height:24px!important;flex-basis:24px!important}}
 @media(max-width:350px){.trading-terminal-header .brand>span:last-child{font-size:8px!important}.terminal-header-primary{grid-template-columns:minmax(0,1fr) 80px 55px 30px!important;column-gap:4px!important}}
+
+/* Clear market-closed state and keep the live chart clean on small screens. */
+.market-indicator.status-closed{color:#d7b979;border-color:#665332;background:#292316}
+.market-indicator.status-closed i{background:#d7b979}
+#tv-chart-container{isolation:isolate}
+#tv-chart-container canvas{display:block}
