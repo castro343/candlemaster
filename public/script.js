@@ -54,6 +54,8 @@ function setFeedState(s,d){$('feed-state').textContent=s;$('chart-connection').t
 async function loadCandles(){const r=await fetch(API_BASE+'/api/market/candles?symbol='+encodeURIComponent(marketSymbol)+'&interval='+encodeURIComponent(marketInterval)+'&limit=250',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||'Candle history unavailable.');return d.candles||[]}
 async function loadCandlestickChart(){
  const mount=$('tv-chart-container');if(!mount)return;
+ if(mount._chartResizeObserver){mount._chartResizeObserver.disconnect();mount._chartResizeObserver=null;}
+ if(chart){try{chart.remove()}catch{}}
  chart=null;candleSeries=null;lastCandle=null;chartData=[];
  mount.innerHTML='';
  $('market-symbol').textContent=marketSymbol;$('order-asset').textContent=marketSymbol;$('order-price').textContent='—';
