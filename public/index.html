@@ -102,6 +102,19 @@
           <button id="buy" class="trade-btn buy-btn"><span>BUY</span><b><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></b><small>Price goes up</small></button>
           <button id="sell" class="trade-btn sell-btn"><span>SELL</span><b><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7v10H7"/></svg></b><small>Price goes down</small></button>
         </div>
+        <section id="current-trade-card" class="current-trade-card hidden" aria-live="polite">
+          <div class="current-trade-head"><div><small>ACTIVE POSITION</small><h3>Current Trade</h3></div><span class="current-trade-live"><i></i> PROCESSING</span></div>
+          <div class="current-trade-instrument" id="current-trade-direction">BUY EUR/USD</div>
+          <div class="current-trade-grid">
+            <div><small>Entry Price</small><strong id="current-trade-entry">—</strong></div>
+            <div><small>Invested</small><strong id="current-trade-invested">—</strong></div>
+            <div><small>Auto Sell</small><strong id="current-trade-duration">6s</strong></div>
+            <div><small>Live P&amp;L</small><strong id="current-trade-pnl" class="current-trade-profit">+KSh 0.00</strong></div>
+            <div class="current-trade-return-row"><small>Est. Return</small><strong id="current-trade-return">—</strong></div>
+          </div>
+          <div class="current-trade-progress-label"><strong id="current-trade-state">PROCESSING TRADE (6S)</strong><span id="current-trade-countdown">6s</span></div>
+          <div class="current-trade-progress-track"><i id="current-trade-progress"></i></div>
+        </section>
         <div class="stake-heading"><strong>TRADE AMOUNT</strong></div>
         <div class="stake-row">
           <div class="amount-input amount-stepper">
@@ -156,6 +169,6 @@
   </div>
 </section>
 <footer><span>© CANDLEMASTER54</span><span>Market data may be delayed. Simulated orders are not real-money transactions.</span></footer>
-<script type="module" src="script.js?v=tradingview-live-restore-01"></script>
+<script type="module" src="script.js?v=trade-progress-notifications-01"></script>
 </body>
 </html>
