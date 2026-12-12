@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#090B0F">
-<title>CANDLEMASTER — Trading Dashboard</title>
+<meta name="theme-color" content="#0B0E11">
+<title>CANDLEMASTER — Trading Terminal</title>
 <meta name="description" content="CANDLEMASTER trading dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,8 +65,8 @@
 
     <div class="market-feed-row">
       <div class="feed-heading"><span class="feed-dot"></span><strong>MARKET DATA</strong></div>
-      <div class="feed-detail"><span id="market-symbol">EUR/USD</span><span class="feed-state" id="feed-state">TRADINGVIEW EMBED</span></div>
-      <span class="feed-update" id="updated">Third-party chart · data availability varies</span>
+      <div class="feed-detail"><span id="market-symbol">EUR/USD</span><span class="feed-state" id="feed-state">WAITING FOR QUOTE</span></div>
+      <span class="feed-update" id="updated">Awaiting market update</span>
     </div>
 
     <div class="terminal-grid">
@@ -76,7 +76,7 @@
           <div class="chart-controls"><select id="symbol-select" aria-label="Forex pair"><option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option><option>AUD/USD</option><option>USD/CHF</option><option>USD/CAD</option></select><select id="timeframe-select" aria-label="Chart timeframe"><option value="1m">1m</option><option value="5m">5m</option><option value="15m">15m</option><option value="30m">30m</option><option value="1h">1h</option><option value="4h">4h</option><option value="1d">1D</option></select><button id="chart-fullscreen" type="button" class="frame-btn">FULLSCREEN</button></div>
         </div>
         <div class="chart-wrap tv-chart-wrap"><div id="tv-chart-container" aria-label="TradingView forex candlestick chart"></div></div>
-        <div class="chart-foot"><span id="chart-disclaimer">Third-party chart display · Quotes may be delayed and vary by instrument.</span><span>Chart provider: TradingView</span></div>
+        <div class="chart-foot"><span id="chart-disclaimer">Market data may be delayed.</span><span>Chart provider: TradingView</span></div>
       </article>
 
       <section class="trade-panel">

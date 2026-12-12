@@ -89,7 +89,7 @@ $('open-login').onclick=authOpen;$('open-register').onclick=authOpen;$('close-au
 $('auth-form').onsubmit=async e=>{e.preventDefault();$('auth-message').textContent='Signing in…';const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('auth-message').textContent=error.message;return}await showSession(data.session)};
 $('signup').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;if(!email||password.length<6){$('auth-message').textContent='Enter a valid email and password of at least 6 characters.';return}const {data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name:$('display-name').value.trim()}}});$('auth-message').textContent=error?error.message:'Account created. Sign in to continue.';if(data.session)await showSession(data.session)};
 $('logout').onclick=async()=>{await supabase.auth.signOut();session=null;await showSession(null)};
-function setSide(v){side=v;$('buy').classList.toggle('active',v==='buy');$('sell').classList.toggle('active',v==='sell');$('direction').textContent=v.toUpperCase()}
+function setSide(v){side=v;$('buy').classList.toggle('active',v==='buy');$('sell').classList.toggle('active',v==='sell');$('buy').setAttribute('aria-pressed',String(v==='buy'));$('sell').setAttribute('aria-pressed',String(v==='sell'));$('direction').textContent=v.toUpperCase();$('direction').classList.toggle('sell',v==='sell')}
 $('buy').onclick=()=>{setSide('buy');executeTrade('buy')};$('sell').onclick=()=>{setSide('sell');executeTrade('sell')};
 $('amount').oninput=()=>$('stake').textContent=money(amountUsdFromField());
 $('currency-select').value=displayCurrency;
