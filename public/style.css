@@ -1074,3 +1074,10 @@ body.light .live-deposit-card{background:#11151B;color:#F0F3F6}
   .trade-panel .trade-buttons{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
   .trade-panel .trade-buttons>.trade-btn{height:54px!important;min-height:54px!important;max-height:54px!important;border-radius:11px!important;font-size:14px!important}
 }
+
+
+/* Order accepted: clear visual feedback while the 5-second settlement runs */
+.trade-loading-track{height:4px;width:100%;margin:22px 0 8px;overflow:hidden;border-radius:999px;background:var(--elevated,#252B34);}
+.trade-loading-track i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2563EB,#0ECB81);box-shadow:0 0 12px rgba(37,99,235,.45);animation:trade-order-loading 5s linear forwards;}
+@keyframes trade-order-loading{from{width:0}to{width:100%}}
+@media(prefers-reduced-motion:reduce){.trade-loading-track i{animation-duration:5s;}}
