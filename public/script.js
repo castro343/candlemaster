@@ -37,14 +37,14 @@ async function api(path,options={}){
   return data;
 }
 supabase.auth.onAuthStateChange((event,nextSession)=>{if(nextSession)session=nextSession;else if(event==='SIGNED_OUT')session=null});
-function minStakeUsd(){return kesPerUsd?300/kesPerUsd:3}
+function minStakeUsd(){return kesPerUsd?100/kesPerUsd:1}
 function maxStakeUsd(){return kesPerUsd?100000/kesPerUsd:100000}
 function amountUsdFromField(){const n=Number($('amount').value)||0;return displayCurrency==='KES'?(kesPerUsd?n/kesPerUsd:0):n}
 function setAmountUsd(n){const min=minStakeUsd(),max=maxStakeUsd();n=Math.max(min,Math.min(max,Number(n)||min));const shown=displayCurrency==='KES'?n*(kesPerUsd||1):n;$('amount').value=String(Math.round(shown*100)/100);$('stake').textContent=money(n)}
 function refreshCurrencyLabels(){
  const prefix=$('amount-prefix'),amount=$('amount'),note=$('currency-rate-note');
  if(prefix)prefix.textContent=displayCurrency==='KES'?'KSh':'$';
- if(amount){amount.min=String(displayCurrency==='KES'?300:minStakeUsd());amount.max=String(displayCurrency==='KES'?100000:maxStakeUsd());}
+ if(amount){amount.min=String(displayCurrency==='KES'?100:minStakeUsd());amount.max=String(displayCurrency==='KES'?100000:maxStakeUsd());}
  if(note)note.textContent=kesPerUsd?'Indicative USD/KES rate: 1 USD = '+kesPerUsd.toFixed(2)+' KES.':'USD/KES rate unavailable; USD display remains available.';
  document.querySelectorAll('[data-amount]').forEach(b=>b.textContent=money(Number(b.dataset.amount)));
 }
@@ -218,7 +218,7 @@ function pageContent(id){
  if(id==='referrals')return '<div class="page-copy"><h3>Referral programme</h3><p>Referral tracking is not currently available.</p></div>';
  if(id==='support')return '<div class="page-copy"><h3>Account support</h3><p>Support messaging is not connected in this release.</p></div>';
  if(id==='bonus')return '<div class="page-copy"><h3>Promotions</h3><p>There are no active promotions on this account.</p></div>';
- if(id==='how-to-trade')return '<div class="page-copy"><h3>Order workflow</h3><p>Select an instrument and timeframe, choose BUY or SELL, then enter a stake within the displayed limits. Demo orders settle after five seconds using the existing simulated reward engine.</p><p>Market prices are reference data. Live-money order execution is not enabled.</p></div>';
+ if(id==='how-to-trade')return '<div class="page-copy"><h3>Order workflow</h3><p>Select an instrument and timeframe, choose BUY or SELL, then enter a stake within the displayed limits. Demo orders settle after six seconds using the existing simulated reward engine.</p><p>Market prices are reference data. Live-money order execution is not enabled.</p></div>';
  return '<div class="status-note">This section is not available.</div>';
 }
 async function openPage(id){
