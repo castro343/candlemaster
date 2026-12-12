@@ -12,14 +12,42 @@
 <link rel="stylesheet" href="style.css?v=institutional-dark-01">
 </head>
 <body>
-<header class="topbar">
-<a class="brand" href="#" data-home aria-label="CANDLEMASTER home"><span class="brandmark">C</span><span>CANDLEMASTER</span></a>
-<div class="header-balance balance-card" aria-label="Account balance">
-<div class="balance-card-head"><small>ACCOUNT BALANCE</small><label class="balance-currency"><span>CCY</span><select id="currency-select" aria-label="Display currency"><option value="USD">USD ($)</option><option value="KES">KES (KSh)</option></select></label></div>
-<strong id="wallet">$100,000.00</strong><span class="header-balance-note">Available balance</span><small id="currency-rate-note" class="currency-rate-note" aria-live="polite"></small>
-</div>
-<div class="header-right"><span class="demo-label" id="account-mode-label">DEMO</span><button class="profile-access" data-page="profile" aria-label="Open account profile">Account</button><button class="menu-trigger" id="menu-open" aria-label="Open account menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
-<span id="market-status" class="visually-hidden" aria-live="polite"></span>
+<header class="topbar trading-terminal-header">
+  <div class="terminal-header-row terminal-header-primary">
+    <a class="brand" href="#" data-home aria-label="CANDLEMASTER home"><span class="brandmark">C</span><span>CANDLEMASTER</span></a>
+    <div class="account-switcher" role="group" aria-label="Account mode">
+      <button type="button" id="demo-mode" class="mode-btn active" aria-pressed="true">DEMO</button>
+      <button type="button" id="live-mode" class="mode-btn" aria-pressed="false">LIVE</button>
+    </div>
+    <button type="button" class="header-deposit" id="header-deposit">DEPOSIT</button>
+    <button class="menu-trigger" id="menu-open" aria-label="Open account menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <div class="terminal-header-row terminal-header-financial" aria-label="Account and market information">
+    <div class="terminal-metric terminal-balance" aria-label="Account balance">
+      <small>BALANCE</small>
+      <strong id="wallet">—</strong>
+      <span class="header-balance-note">Available balance</span>
+      <small id="currency-rate-note" class="currency-rate-note" aria-live="polite"></small>
+    </div>
+    <div class="terminal-metric terminal-price">
+      <small>PRICE</small>
+      <strong id="header-market-price">—</strong>
+      <span id="header-market-symbol">EUR/USD</span>
+    </div>
+    <div class="terminal-market-state">
+      <small>MARKET</small>
+      <span id="header-market-status" class="market-indicator status-connecting"><i></i><b>CONNECTING</b></span>
+    </div>
+    <label class="terminal-currency" aria-label="Display currency">
+      <span class="visually-hidden">Display currency</span>
+      <select id="currency-select" aria-label="Display currency">
+        <option value="KES">KES</option>
+        <option value="USD">USD</option>
+      </select>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+    </label>
+  </div>
+  <span id="market-status" class="visually-hidden" aria-live="polite"></span>
 </header>
 <nav class="primary-nav" aria-label="Main navigation">
   <button class="active" data-home>Dashboard</button>
@@ -46,20 +74,7 @@
 
 <main class="main-shell">
   <section id="home-page" class="page-view active">
-    <div class="welcome-row">
-      <div>
-        <p class="eyebrow">MARKETS</p>
-        <h1>Trading</h1>
-        <p class="subheading" id="account-description">Market access and account activity.</p>
-      </div>
-      <div class="account-status-block">
-        
-        <div class="account-switcher" role="group" aria-label="Account mode">
-          <button type="button" id="demo-mode" class="mode-btn active" aria-pressed="true">DEMO</button>
-          <button type="button" id="live-mode" class="mode-btn" aria-pressed="false">LIVE</button>
-        </div>
-      </div>
-    </div>
+
 
     
 
