@@ -1190,3 +1190,47 @@ body.light .live-deposit-card{background:#11151B;color:#F0F3F6}
   box-shadow:18px 0 48px #0009;
   isolation:isolate;
 }
+
+/* Full-page M-PESA deposit journey */
+.deposit-page-shell{display:grid;gap:18px;max-width:620px;margin:0 auto}
+.deposit-balance-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 22px;background:#111827;border:1px solid #263449;border-radius:14px;color:#aab5c5;font-size:13px}
+.deposit-balance-card strong{color:#3478ff;font-size:22px;font-weight:800;white-space:nowrap}
+.deposit-bonus-card{padding:18px;border:1px solid #665019;border-radius:15px;background:linear-gradient(135deg,#211d17,#211a1c);color:#facc15}
+.deposit-bonus-card h3{font-size:16px;line-height:1.4;margin:0 0 4px;color:#ffdb26}
+.deposit-bonus-card p{font-size:12px;color:#c2a33b;margin:0 0 13px}
+.deposit-bonus-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.deposit-bonus-tiers>div{display:grid;justify-items:center;gap:1px;padding:9px 3px;border:1px solid #594719;border-radius:10px;background:#1a1713}
+.deposit-bonus-tiers b{font-size:20px;color:#facc15}
+.deposit-bonus-tiers small{font-size:10px;color:#bda04c}
+.deposit-bonus-note{margin-top:12px;padding:10px 12px;border:1px dashed #8b6b1e;border-radius:10px;font-size:12px;line-height:1.5;color:#f3d44e}
+.deposit-bonus-note small{display:block;margin-top:5px;color:#a99350;font-size:9px}
+.deposit-flow-card{min-height:360px;padding:22px;background:#111827;border:1px solid #263449;border-radius:15px;display:flex;align-items:stretch}
+.deposit-form-view{width:100%;display:grid;align-content:start;gap:10px}
+.deposit-form-view label,.deposit-method-label{font-size:10px;letter-spacing:.1em;font-weight:800;color:#9eacc1;margin-top:5px}
+.deposit-input-wrap{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 13px;border:1px solid #2d3b51;border-radius:9px;background:#0b1220;color:#dce4f1}
+.deposit-input-wrap span{font-size:12px;color:#aab6c8}
+.deposit-input-wrap input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:16px}
+.deposit-quick-amounts{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:4px}
+.deposit-quick-amounts button{flex:1;min-width:55px;padding:8px 5px;border:1px solid #34435a;border-radius:7px;background:#172338;color:#cbd5e1;font-size:11px}
+.deposit-method-choice{padding:12px;border:1px solid #2860c7;border-radius:8px;background:#13213c;color:#fff;font-weight:700}
+.deposit-method-choice span{float:right;color:#8eacec;font-size:10px;font-weight:500}
+.deposit-form-help,.deposit-limits{font-size:10px;color:#8e9bad;margin:0}
+.deposit-form-error{min-height:14px;margin:0;color:#fca5a5;font-size:11px}
+.deposit-primary-btn{width:100%;min-height:48px;border:0;border-radius:9px;background:#2865e8;color:#fff;font-size:14px;font-weight:800}
+.deposit-primary-btn:disabled{opacity:.45;cursor:not-allowed}
+.deposit-limits{text-align:center}
+.deposit-result-view{width:100%;min-height:315px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 4px}
+.deposit-result-view h2{margin:18px 0 6px;font-size:20px;color:#f5f7fb}
+.deposit-result-view>p{max-width:390px;margin:0 auto 18px;color:#9ba8ba;font-size:14px;line-height:1.55}
+.deposit-spinner{width:64px;height:64px;border:3px solid #1c3154;border-top-color:#3478ff;border-right-color:#3478ff;border-radius:50%;animation:depositSpin .9s linear infinite;box-shadow:0 0 0 12px rgba(37,99,235,.08)}
+@keyframes depositSpin{to{transform:rotate(360deg)}}
+.deposit-status-icon{width:64px;height:64px;display:grid;place-items:center;border-radius:50%;font-size:34px;font-weight:800}
+.deposit-status-icon.success{background:rgba(22,163,122,.14);color:#22c58b;border:1px solid rgba(34,197,139,.35)}
+.deposit-status-icon.failed{background:rgba(148,163,184,.12);color:#d6deea;border:1px solid #34435a;font-size:26px}
+.deposit-result-details{width:100%;max-width:430px;margin:0 0 20px;padding:14px 15px;border:1px solid #27364c;border-radius:10px;background:#0b1220;text-align:left}
+.deposit-result-details>div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;color:#9eacc0;font-size:12px}
+.deposit-result-details b{color:#e8edf5;font-weight:700;text-align:right}
+.deposit-result-details .deposit-safe-note{display:block;margin:8px 0 0;color:#7f91a9;font-size:10px}
+.deposit-result-view .deposit-primary-btn{max-width:100%;color:#061327}
+.deposit-result-view.pending .deposit-primary-btn,.deposit-result-view.failed .deposit-primary-btn{color:#fff}
+@media(max-width:760px){.deposit-page-shell{gap:14px}.deposit-balance-card{padding:17px 16px}.deposit-balance-card strong{font-size:20px}.deposit-bonus-card{padding:15px}.deposit-flow-card{padding:18px;min-height:350px}.deposit-result-view{min-height:340px}}
