@@ -60,7 +60,7 @@ function loadCandlestickChart(){
  const token=++chartLoadToken;
  const symbol=tvSymbols[chartSymbol]||'BINANCE:BTCUSDT';
  const interval=tvIntervals[marketInterval]||'1';
- const params=new URLSearchParams({symbol,interval,theme:'dark',style:'1',timezone:'Africa/Nairobi',locale:'en',withdateranges:'1',hide_side_toolbar:'0',allow_symbol_change:'0',save_image:'0',calendar:'0',hideideas:'1',details:'0',hotlist:'0',news:'0',studies:JSON.stringify([]),toolbarbg:'0b1220',enable_publishing:'0'});
+ const params=new URLSearchParams({symbol,interval,theme:'dark',style:'1',timezone:'Africa/Nairobi',locale:'en',withdateranges:'0',hide_top_toolbar:'1',hide_side_toolbar:'1',hide_bottom_toolbar:'1',allow_symbol_change:'0',save_image:'0',calendar:'0',hideideas:'1',details:'0',hotlist:'0',news:'0',studies:JSON.stringify([]),toolbarbg:'0b1220',enable_publishing:'0'});
  const frame=document.createElement('iframe');
  frame.title='TradingView 24/7 cryptocurrency candlestick chart';
  frame.loading='eager';
