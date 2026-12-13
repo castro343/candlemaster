@@ -112,6 +112,12 @@ function showTradeToast(title,asset,detail,kind='success'){
  toast.classList.remove('hidden');
  tradeToastTimer=setTimeout(()=>toast.classList.add('hidden'),3000);
 }
+function showDepositNotification(title,detail,kind='success'){
+ showTradeToast(title,'M-PESA DEPOSIT',detail,kind);
+ const toast=$('trade-toast');if(toast)toast.style.zIndex='1501';
+ if(tradeToastTimer)clearTimeout(tradeToastTimer);
+ tradeToastTimer=setTimeout(()=>{if(toast){toast.classList.add('hidden');toast.style.zIndex=''}},6000);
+}
 function updateCurrentTradeCard({side,asset,stakeUsd,entryPrice,progress,profitUsd,remaining}){
  const card=$('current-trade-card');if(!card)return;
  card.classList.remove('hidden');
@@ -201,9 +207,9 @@ function showLiveDepositModal(message='Deposits are not available yet.') {
   continueButton.addEventListener('click',async()=>{if(continueButton.disabled)return;continueButton.disabled=true;continueButton.textContent='Sending STK Push…';$('live-deposit-validation').textContent='Please wait. Do not close this window.';
    try{const started=await api('/api/deposits/mpesa/stk-push',{method:'POST',body:JSON.stringify({amount:Number(amount.value),phone:phone.value.trim()})});$('live-deposit-validation').textContent=started.message||'STK Push sent. Check your phone and enter your M-PESA PIN.';let finalStatus=null;
     for(let attempt=0;attempt<30;attempt++){await wait(3000);const status=await api('/api/deposits/'+encodeURIComponent(started.transactionId)+'/status');if(status.status==='succeeded'||status.status==='failed'||status.status==='cancelled'){finalStatus=status;break}}
-    if(finalStatus?.status==='succeeded'){$('live-deposit-validation').textContent='Payment confirmed! KSh '+Number(finalStatus.amountKes).toLocaleString('en-KE')+' added to your sandbox deposit wallet. This is separate from demo trading funds.';continueButton.textContent='Payment confirmed';}
-    else if(finalStatus?.status==='failed'||finalStatus?.status==='cancelled'){$('live-deposit-validation').textContent=finalStatus.message||'Payment was not completed. You can try again.';continueButton.disabled=false;continueButton.textContent='Try M-Pesa again';}
-    else{$('live-deposit-validation').textContent='Still waiting for M-PESA confirmation. Reopen the deposit page shortly to check again. Your request was submitted; do not pay twice.';continueButton.textContent='Check again later';}
+    if(finalStatus?.status==='succeeded'){$('live-deposit-validation').textContent='Payment confirmed! KSh '+Number(finalStatus.amountKes).toLocaleString('en-KE')+' added to your sandbox deposit wallet. This is separate from demo trading funds.';continueButton.textContent='Payment confirmed';showDepositNotification('Deposit successful','KSh '+Number(finalStatus.amountKes).toLocaleString('en-KE')+' payment confirmed.','success');}
+    else if(finalStatus?.status==='failed'||finalStatus?.status==='cancelled'){$('live-deposit-validation').textContent=finalStatus.message||'Payment was not completed. You can try again.';continueButton.disabled=false;continueButton.textContent='Try M-Pesa again';showDepositNotification('Deposit unsuccessful',$('live-deposit-validation').textContent,'error');}
+    else{$('live-deposit-validation').textContent='Still waiting for M-PESA confirmation. Reopen the deposit page shortly to check again. Your request was submitted; do not pay twice.';continueButton.textContent='Check again later';showDepositNotification('Payment pending','We are still waiting for M-PESA confirmation. Do not pay again yet.','error');}
    }catch(error){$('live-deposit-validation').textContent=error.message||'Could not start the M-PESA payment.';continueButton.disabled=false;continueButton.textContent='Try again';}
   });
   amount.addEventListener('input',()=>{modal.querySelectorAll('[data-live-amount]').forEach(item=>item.classList.toggle('selected',Number(item.dataset.liveAmount)===Number(amount.value)));updateAmount()});
