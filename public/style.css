@@ -1234,3 +1234,12 @@ body.light .live-deposit-card{background:#11151B;color:#F0F3F6}
 .deposit-result-view .deposit-primary-btn{max-width:100%;color:#061327}
 .deposit-result-view.pending .deposit-primary-btn,.deposit-result-view.failed .deposit-primary-btn{color:#fff}
 @media(max-width:760px){.deposit-page-shell{gap:14px}.deposit-balance-card{padding:17px 16px}.deposit-balance-card strong{font-size:20px}.deposit-bonus-card{padding:15px}.deposit-flow-card{padding:18px;min-height:350px}.deposit-result-view{min-height:340px}}
+
+.deposit-method-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.deposit-method-option{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 5px;border:1px solid #2d3b51;border-radius:10px;background:#0b1220;color:#dce4f1;font-size:12px;font-weight:700}
+.deposit-method-option.active{border-color:#3478ff;background:#142442;box-shadow:0 0 0 1px rgba(52,120,255,.2)}
+.deposit-method-option small{font-size:9px;font-weight:500;color:#8e9bad}
+.deposit-method-option.active small{color:#8fb4ff}
+.method-symbol{width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:#1d2b42;color:#8db4ff;font-size:16px;font-weight:900}
+.deposit-method-notice{min-height:0;color:#e6bd64;font-size:10px;line-height:1.4}
+#deposit-phone-fields[hidden]{display:none}
