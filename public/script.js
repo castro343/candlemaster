@@ -216,7 +216,7 @@ function initDepositPage(){
    let finalStatus=null;
    for(let attempt=0;attempt<30;attempt++){await wait(3000);const status=await api('/api/deposits/'+encodeURIComponent(started.transactionId)+'/status');if(['succeeded','failed','cancelled'].includes(status.status)){finalStatus=status;break}}
    if(finalStatus?.status==='succeeded'){
-    showStatus('success','Deposit Successful','Your M-PESA payment has been confirmed.','<div><span>Amount received</span><b>'+format(finalStatus.amountKes)+'</b></div><div><span>Payment status</span><b>Confirmed</b></div><p class="deposit-safe-note">This sandbox deposit is separate from demo trading funds.</p>','Make Another Deposit',restoreForm);
+    showStatus('success','Deposit Successful','Your M-PESA payment has been confirmed.','<div><span>Amount received</span><b>'+format(finalStatus.amountKes)+'</b></div><div><span>Payment status</span><b>Confirmed</b></div><p class="deposit-safe-note">This deposit is separate from demo trading funds.</p>','Make Another Deposit',restoreForm);
     showDepositNotification('Deposit successful',format(finalStatus.amountKes)+' payment confirmed.','success');
    }else if(finalStatus?.status==='failed'||finalStatus?.status==='cancelled'){
     const reason=finalStatus.message||'The payment was not completed. No deposit was credited.';
