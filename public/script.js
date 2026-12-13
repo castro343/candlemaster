@@ -197,7 +197,7 @@ function initDepositPage(){
  const root=$('deposit-flow-card');if(!root)return;
  const amount=$('deposit-page-amount'),phone=$('deposit-page-phone'),submit=$('deposit-page-submit'),error=$('deposit-page-error');
  const format=v=>'KSh '+Number(v).toLocaleString('en-KE');
- const validPhone=()=>/^(?:\\+?254|0)?[17]\\d{8}$/.test(phone.value.replace(/[\\s-]/g,''));
+ const validPhone=()=>/^(?:\+?254|0)?[17]\d{8}$/.test(phone.value.replace(/[\s-]/g,''));
  const validate=()=>{const n=Number(amount.value),ok=Number.isInteger(n)&&n>=300&&n<=100000;submit.disabled=!(ok&&validPhone());submit.textContent='Deposit '+(ok?format(n):'KSh —')+' via M-Pesa';error.textContent=amount.value&&!ok?'Enter an amount between KSh 300 and KSh 100,000.':(phone.value&&!validPhone()?'Enter a valid Kenyan M-PESA number.':'');};
  amount.addEventListener('input',validate);phone.addEventListener('input',validate);
  root.querySelectorAll('[data-deposit-amount]').forEach(b=>b.addEventListener('click',()=>{amount.value=b.dataset.depositAmount;validate()}));
@@ -206,11 +206,11 @@ function initDepositPage(){
   root.innerHTML='<div class="deposit-result-view '+kind+'">'+icon+'<h2>'+title+'</h2><p>'+description+'</p>'+(details?'<div class="deposit-result-details">'+details+'</div>':'')+(actionText?'<button type="button" id="deposit-result-action" class="deposit-primary-btn">'+actionText+'</button>':'')+'</div>';
   if(actionText){const b=$('deposit-result-action');if(b)b.onclick=action;}
  };
- const restoreForm=()=>{root.innerHTML=renderDepositPage().match(/<section id="deposit-flow-card"[\\s\\S]*?<\\/section>/)[0];initDepositPage();};
+ const restoreForm=()=>{root.innerHTML=renderDepositPage().match(/<section id="deposit-flow-card"[\s\S]*?<\/section>/)[0];initDepositPage();};
  submit.addEventListener('click',async()=>{
   if(submit.disabled)return;
   const kes=Number(amount.value),payer=phone.value.trim();
-  showStatus('pending','Waiting for Payment','Check your phone for the M-Pesa prompt. Enter your M-PESA PIN to approve the payment.','<div><span>Amount</span><b>'+format(kes)+'</b></div><div><span>Phone</span><b>'+payer.replace(/(\\d{4})\\d+(\\d{3})/,'$1•••$2')+'</b></div>');
+  showStatus('pending','Waiting for Payment','Check your phone for the M-Pesa prompt. Enter your M-PESA PIN to approve the payment.','<div><span>Amount</span><b>'+format(kes)+'</b></div><div><span>Phone</span><b>'+payer.replace(/(\d{4})\d+(\d{3})/,'$1•••$2')+'</b></div>');
   try{
    const started=await api('/api/deposits/mpesa/stk-push',{method:'POST',body:JSON.stringify({amount:kes,phone:payer})});
    let finalStatus=null;
