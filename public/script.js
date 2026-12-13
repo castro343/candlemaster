@@ -72,7 +72,6 @@ function loadCandlestickChart(){
  $('market-symbol').textContent=marketSymbol;$('order-asset').textContent=marketSymbol;
  $('order-price').textContent=price?price.toFixed(5):'—';
  $('chart-connection').textContent='TradingView crypto · '+chartSymbol+' · '+marketInterval;
- $('chart-disclaimer').textContent='24/7 cryptocurrency market chart · powered by TradingView. Demo order instruments remain separate.';
  $('updated').textContent='TradingView streams market data independently.';
  frame.addEventListener('load',()=>{if(token===chartLoadToken)$('chart-connection').textContent='TradingView crypto chart loaded · '+chartSymbol+' · '+marketInterval;});
 }
