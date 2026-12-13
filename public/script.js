@@ -1,7 +1,7 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import {SUPABASE_URL,SUPABASE_KEY,API_BASE} from './config.js?v=auth-fix-20261211';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
-let tradeInProgress=false,session=null,walletUsd=100000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',price=null,lastQuoteAt=0,displayCurrency=localStorage.getItem('candlemaster_currency')==='KES'?'KES':'USD',kesPerUsd=null,quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,lastCandle=null,chartData=[];
+let tradeInProgress=false,session=null,walletUsd=100000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',chartSymbol='BTC/USDT',price=null,lastQuoteAt=0,displayCurrency=localStorage.getItem('candlemaster_currency')==='KES'?'KES':'USD',kesPerUsd=null,quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,lastCandle=null,chartData=[];
 const money=n=>{const v=Number(n||0)*(displayCurrency==='KES'?(kesPerUsd||1):1);return(displayCurrency==='KES'?'KSh ':'$')+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -50,19 +50,19 @@ function refreshCurrencyLabels(){
 }
 async function loadExchangeRate(){try{const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'}),d=await r.json();if(d.result==='success'&&Number(d.rates?.KES)>0){const usd=amountUsdFromField();kesPerUsd=Number(d.rates.KES);refreshCurrencyLabels();setAmountUsd(usd);$('wallet').textContent=money(walletUsd);renderWallet();if(session)refreshPositions()}}catch{$('currency-rate-note').textContent='Exchange rate unavailable; USD display is still available.'}}
 function syncTradeButton(){const b=$('trade-submit');if(b){if(accountMode==='live'){b.disabled=false;b.textContent='DEPOSIT TO TRADE'}else if(!session){b.disabled=false;b.textContent='LOGIN TO TRADE'}else{b.disabled=false;b.textContent='OPEN DEMO POSITION'}}const buy=$('buy'),sell=$('sell');if(buy)buy.disabled=tradeInProgress;if(sell)sell.disabled=tradeInProgress}
-function setFeedState(s,d){$('feed-state').textContent=s;$('chart-connection').textContent=d||s;$('market-status').textContent=s;const status=$('header-market-status');const label=s==='LIVE'?'LIVE':s==='DELAYED'?'DELAYED':s==='MARKET CLOSED'?'MARKET CLOSED':s==='UNAVAILABLE'?'UNAVAILABLE':'CONNECTING';status.className='market-indicator '+(s==='LIVE'?'status-live':s==='DELAYED'?'status-delayed':s==='MARKET CLOSED'?'status-closed':s==='UNAVAILABLE'?'status-unavailable':'status-connecting');status.innerHTML='<i></i><b>'+label+'</b>';syncTradeButton()}
+function setFeedState(s,d){$('feed-state').textContent=s;$('market-status').textContent=s;const status=$('header-market-status');const label=s==='LIVE'?'LIVE':s==='DELAYED'?'DELAYED':s==='MARKET CLOSED'?'MARKET CLOSED':s==='UNAVAILABLE'?'UNAVAILABLE':'CONNECTING';status.className='market-indicator '+(s==='LIVE'?'status-live':s==='DELAYED'?'status-delayed':s==='MARKET CLOSED'?'status-closed':s==='UNAVAILABLE'?'status-unavailable':'status-connecting');status.innerHTML='<i></i><b>'+label+'</b>';syncTradeButton()}
 async function loadCandles(){const r=await fetch(API_BASE+'/api/market/candles?symbol='+encodeURIComponent(marketSymbol)+'&interval='+encodeURIComponent(marketInterval)+'&limit=250',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||'Candle history unavailable.');return d.candles||[]}
 let chartLoadToken=0;
 const tvIntervals={'1m':'1','5m':'5','15m':'15','30m':'30','1h':'60','4h':'240','1d':'1D'};
-const tvSymbols={'EUR/USD':'FX:EURUSD','GBP/USD':'FX:GBPUSD','USD/JPY':'FX:USDJPY','AUD/USD':'FX:AUDUSD','USD/CHF':'FX:USDCHF','USD/CAD':'FX:USDCAD'};
+const tvSymbols={'BTC/USDT':'BINANCE:BTCUSDT','ETH/USDT':'BINANCE:ETHUSDT','SOL/USDT':'BINANCE:SOLUSDT','BNB/USDT':'BINANCE:BNBUSDT','XRP/USDT':'BINANCE:XRPUSDT'};
 function loadCandlestickChart(){
  const mount=$('tv-chart-container');if(!mount)return;
  const token=++chartLoadToken;
- const symbol=tvSymbols[marketSymbol]||'FX:EURUSD';
+ const symbol=tvSymbols[chartSymbol]||'BINANCE:BTCUSDT';
  const interval=tvIntervals[marketInterval]||'1';
  const params=new URLSearchParams({symbol,interval,theme:'dark',style:'1',timezone:'Africa/Nairobi',locale:'en',withdateranges:'1',hide_side_toolbar:'0',allow_symbol_change:'0',save_image:'0',calendar:'0',hideideas:'1',details:'0',hotlist:'0',news:'0',studies:JSON.stringify([]),toolbarbg:'0b1220',enable_publishing:'0'});
  const frame=document.createElement('iframe');
- frame.title='TradingView live forex candlestick chart';
+ frame.title='TradingView 24/7 cryptocurrency candlestick chart';
  frame.loading='eager';
  frame.referrerPolicy='origin';
  frame.allowFullscreen=true;
@@ -71,16 +71,16 @@ function loadCandlestickChart(){
  mount.replaceChildren(frame);
  $('market-symbol').textContent=marketSymbol;$('order-asset').textContent=marketSymbol;
  $('order-price').textContent=price?price.toFixed(5):'—';
- $('chart-connection').textContent='TradingView · '+marketSymbol+' · '+marketInterval;
- $('chart-disclaimer').textContent='Live chart powered by TradingView.';
+ $('chart-connection').textContent='TradingView crypto · '+chartSymbol+' · '+marketInterval;
+ $('chart-disclaimer').textContent='24/7 cryptocurrency market chart · powered by TradingView. Demo order instruments remain separate.';
  $('updated').textContent='TradingView streams market data independently.';
- frame.addEventListener('load',()=>{if(token===chartLoadToken)$('chart-connection').textContent='TradingView chart loaded · '+marketSymbol+' · '+marketInterval;});
+ frame.addEventListener('load',()=>{if(token===chartLoadToken)$('chart-connection').textContent='TradingView crypto chart loaded · '+chartSymbol+' · '+marketInterval;});
 }
 function updateLiveCandle(){/* TradingView supplies and updates its own live candles. */}
 function connectQuoteStream(){if(quoteRetry)clearTimeout(quoteRetry);if(quoteSocket){const old=quoteSocket;quoteSocket=null;old.close()}const url=API_BASE.replace(/^http/,'ws')+'/ws/market?symbol='+encodeURIComponent(marketSymbol);try{quoteSocket=new WebSocket(url);quoteSocket.onopen=()=>setFeedState('CONNECTING','Connected to live quote gateway…');quoteSocket.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='status'){if(m.status==='MARKET CLOSED')setFeedState('MARKET CLOSED','Forex market closed · showing the latest available candles');else if(m.connected)setFeedState('CONNECTING','Connected to market feed · waiting for next tick');else setFeedState('UNAVAILABLE',m.lastError||'Waiting for a fresh provider quote')}if(m.type==='quote'&&m.quote?.symbol===marketSymbol){const q=m.quote;price=Number(q.price);lastQuoteAt=Date.now();$('market-price').textContent=price.toFixed(5);$('header-market-price').textContent=price.toFixed(5);$('header-market-symbol').textContent=marketSymbol;$('order-price').textContent=price.toFixed(5);$('price-source').textContent='Twelve Data live quote · mid-price';$('updated').textContent='Live quote · '+new Date(q.timestamp*1000).toLocaleTimeString();updateLiveCandle(q);const quoteTimestamp=Number(q.timestamp);const quoteAge=Number.isFinite(quoteTimestamp)?Date.now()-quoteTimestamp*1000:Infinity;setFeedState(quoteAge>30000?'DELAYED':'LIVE',quoteAge>30000?'Delayed market quote':'Live quotes · 5-second demo settlement')}};quoteSocket.onerror=()=>setFeedState('RECONNECTING','Quote feed reconnecting…');quoteSocket.onclose=()=>{quoteSocket=null;setFeedState('RECONNECTING','Quote feed disconnected · retrying');quoteRetry=setTimeout(connectQuoteStream,4000)}}catch{setFeedState('UNAVAILABLE','Could not open live quote stream')}}
 window.setInterval(()=>{if(lastQuoteAt&&Date.now()-lastQuoteAt>30000)setFeedState('DELAYED','Last market quote is more than 30 seconds old')},5000);
 function loadMarket(){price=null;lastQuoteAt=0;syncTradeButton();loadCandlestickChart();connectQuoteStream()}
-$('symbol-select').onchange=()=>{marketSymbol=$('symbol-select').value;$('header-market-price').textContent='—';$('header-market-symbol').textContent=marketSymbol;loadMarket()};
+$('symbol-select').onchange=()=>{chartSymbol=$('symbol-select').value;loadCandlestickChart()};
 $('timeframe-select').onchange=()=>{marketInterval=$('timeframe-select').value;loadCandlestickChart()};
 $('chart-fullscreen').onclick=async()=>{const el=$('tv-chart-container').parentElement;if(!document.fullscreenElement)await el.requestFullscreen?.();else await document.exitFullscreen?.()};
 function renderWallet(){const live=accountMode==='live';$('wallet').textContent=money(live?0:walletUsd);const label=document.querySelector('.balance-card-head>small');if(label)label.textContent='ACCOUNT BALANCE';const sub=document.querySelector('.header-balance-note');if(sub)sub.textContent=live?'Live balance':'Available balance';const note=$('currency-rate-note');if(note)note.textContent=kesPerUsd?'Indicative USD/KES rate: 1 USD = '+kesPerUsd.toFixed(2)+' KES.':'USD/KES rate unavailable.'}
