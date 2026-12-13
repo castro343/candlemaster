@@ -183,53 +183,61 @@ async function executeTrade(requestedSide=side){
 
 function showDrawer(open){$('drawer').classList.toggle('open',open);$('drawer-backdrop').classList.toggle('hidden',!open)}
 $('menu-open').onclick=()=>showDrawer(true);$('menu-close').onclick=()=>showDrawer(false);$('drawer-backdrop').onclick=()=>showDrawer(false);
-function showLiveDepositModal(message='Deposits are not available yet.') {
- let modal=$('live-deposit-modal');
- if(!modal){
-  modal=document.createElement('div');
-  modal.id='live-deposit-modal';
-  modal.className='live-deposit-modal hidden';
-  modal.innerHTML='<section class="live-deposit-card" role="dialog" aria-modal="true" aria-labelledby="live-deposit-title" aria-describedby="live-deposit-subtitle"><button type="button" class="live-deposit-close" id="live-deposit-close" aria-label="Close deposit popup">×</button><header class="live-deposit-header"><h2 id="live-deposit-title">Fund your account</h2><p id="live-deposit-subtitle">Make your first deposit and get up to 200% bonus!</p></header><section class="live-deposit-banner"><h3>🎁 Get up to 200% bonus on your first deposit</h3><p>The bigger your first deposit, the bigger your bonus.</p><div class="live-banner-facts live-bonus-tiers"><div><strong>50%</strong><small>KSh 500+</small></div><div><strong>100%</strong><small>KSh 1,000+</small></div><div><strong>200%</strong><small>KSh 5,000+</small></div></div><div class="live-banner-note">No bonus below KSh 500. Deposit KSh 500 or more to get a 50% bonus. <span>Promotion preview — bonus eligibility and fulfilment will be enabled with funding integration.</span></div></section><section class="live-deposit-amount-section"><label class="live-section-label" for="live-deposit-amount">AMOUNT (KES)</label><div class="live-deposit-amount-wrap"><span>KSh</span><input id="live-deposit-amount" type="number" inputmode="numeric" min="300" max="100000" step="1" value="300" aria-describedby="live-deposit-limits live-deposit-validation"></div><div class="live-deposit-quick" aria-label="Quick amount selection"><button type="button" data-live-amount="300" class="selected">300</button><button type="button" data-live-amount="500">500</button><button type="button" data-live-amount="1000">1,000</button><button type="button" data-live-amount="2000">2,000</button></div><div class="live-deposit-limits" id="live-deposit-limits">Minimum KSh 300 <span>·</span> Maximum KSh 100,000</div><p id="live-deposit-validation" class="live-deposit-validation" aria-live="polite"></p></section><section class="live-deposit-amount-section"><label class="live-section-label" for="live-deposit-phone">M-PESA PHONE NUMBER</label><div class="live-deposit-amount-wrap"><input id="live-deposit-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XXXXXXXX or 2547XXXXXXXX" aria-describedby="live-deposit-phone-help"></div><div class="live-deposit-limits" id="live-deposit-phone-help">Enter the number that should receive the STK Push.</div></section><section class="live-deposit-payment-section"><div class="live-section-label">PAY WITH</div><div class="live-payment-options"><button type="button" class="live-payment-option selected" data-live-method="M-Pesa" aria-pressed="true">M-Pesa</button><button type="button" class="live-payment-option" data-live-method="Crypto" aria-pressed="false">Crypto</button><button type="button" class="live-payment-option" data-live-method="Tigo Pesa" aria-pressed="false">Tigo Pesa</button><button type="button" class="live-payment-option" data-live-method="Airtel" aria-pressed="false">Airtel</button></div></section><div class="live-deposit-actions"><button type="button" id="live-deposit-continue" disabled aria-disabled="true">Add KES 300</button><button type="button" id="live-deposit-cancel">Maybe later</button></div></section><button type="button" class="live-deposit-support" id="live-deposit-support" aria-label="Open customer support" title="Customer support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-4-.99L3 21l1.99-5.5A8.4 8.4 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg></button>';
-  document.body.appendChild(modal);
-  const close=()=>{modal.classList.remove('is-visible');modal.classList.add('is-closing');const finish=()=>{modal.classList.add('hidden');modal.classList.remove('is-closing');document.body.style.overflow=modal.dataset.previousOverflow||'';if(modal.__returnFocus?.focus)modal.__returnFocus.focus()};modal.addEventListener('transitionend',function done(e){if(e.target===modal){modal.removeEventListener('transitionend',done);finish()}},{once:true});setTimeout(()=>{if(!modal.classList.contains('hidden'))finish()},260)};
-  modal.__close=close;
-  $('live-deposit-cancel').onclick=close;
-  $('live-deposit-close').onclick=close;
-  $('live-deposit-support').onclick=()=>{close();openPage('support')};
-  modal.addEventListener('click',e=>{if(e.target===modal)close()});
-  modal.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();return}if(e.key==='Tab'){const items=[...modal.querySelectorAll('button:not(:disabled),input:not(:disabled)')];if(!items.length)return;const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
-  const amount=$('live-deposit-amount'),phone=$('live-deposit-phone'),continueButton=$('live-deposit-continue');
-  let selectedFundingMethod='M-Pesa';
-  modal.querySelectorAll('[data-live-method]').forEach(button=>{if(button.dataset.liveMethod!=='M-Pesa'){button.disabled=true;button.title='Only M-PESA Daraja sandbox is enabled during testing.'}});
-  const updateAmount=()=>{const value=Number(amount.value),valid=Number.isInteger(value)&&value>=300&&value<=100000,phoneValid=/^(?:\+?254|0)?[17]\d{8}$/.test(phone.value.replace(/[\s-]/g,''));$('live-deposit-validation').textContent=amount.value&&!valid?'Enter a whole amount between KSh 300 and KSh 100,000.':(!phoneValid&&phone.value?'Enter a valid Kenyan M-PESA number.':'');continueButton.textContent='Deposit KSh '+(valid?value.toLocaleString('en-KE'):'—')+' via M-Pesa';continueButton.disabled=!(valid&&phoneValid);continueButton.setAttribute('aria-disabled',String(continueButton.disabled));amount.setAttribute('aria-invalid',String(!!amount.value&&!valid));phone.setAttribute('aria-invalid',String(!!phone.value&&!phoneValid))};
-  phone.addEventListener('input',updateAmount);
-  modal.querySelectorAll('[data-live-method]').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.liveMethod!=='M-Pesa')return;selectedFundingMethod='M-Pesa';modal.querySelectorAll('[data-live-method]').forEach(item=>{const selected=item===button;item.classList.toggle('selected',selected);item.setAttribute('aria-pressed',String(selected))});updateAmount()}));
-  continueButton.addEventListener('click',async()=>{if(continueButton.disabled)return;continueButton.disabled=true;continueButton.textContent='Sending STK Push…';$('live-deposit-validation').textContent='Please wait. Do not close this window.';
-   try{const started=await api('/api/deposits/mpesa/stk-push',{method:'POST',body:JSON.stringify({amount:Number(amount.value),phone:phone.value.trim()})});$('live-deposit-validation').textContent=started.message||'STK Push sent. Check your phone and enter your M-PESA PIN.';let finalStatus=null;
-    for(let attempt=0;attempt<30;attempt++){await wait(3000);const status=await api('/api/deposits/'+encodeURIComponent(started.transactionId)+'/status');if(status.status==='succeeded'||status.status==='failed'||status.status==='cancelled'){finalStatus=status;break}}
-    if(finalStatus?.status==='succeeded'){$('live-deposit-validation').textContent='Payment confirmed! KSh '+Number(finalStatus.amountKes).toLocaleString('en-KE')+' added to your sandbox deposit wallet. This is separate from demo trading funds.';continueButton.textContent='Payment confirmed';showDepositNotification('Deposit successful','KSh '+Number(finalStatus.amountKes).toLocaleString('en-KE')+' payment confirmed.','success');}
-    else if(finalStatus?.status==='failed'||finalStatus?.status==='cancelled'){$('live-deposit-validation').textContent=finalStatus.message||'Payment was not completed. You can try again.';continueButton.disabled=false;continueButton.textContent='Try M-Pesa again';showDepositNotification('Deposit unsuccessful',$('live-deposit-validation').textContent,'error');}
-    else{$('live-deposit-validation').textContent='Still waiting for M-PESA confirmation. Reopen the deposit page shortly to check again. Your request was submitted; do not pay twice.';continueButton.textContent='Check again later';showDepositNotification('Payment pending','We are still waiting for M-PESA confirmation. Do not pay again yet.','error');}
-   }catch(error){$('live-deposit-validation').textContent=error.message||'Could not start the M-PESA payment.';continueButton.disabled=false;continueButton.textContent='Try again';}
-  });
-  amount.addEventListener('input',()=>{modal.querySelectorAll('[data-live-amount]').forEach(item=>item.classList.toggle('selected',Number(item.dataset.liveAmount)===Number(amount.value)));updateAmount()});
-  modal.querySelectorAll('[data-live-amount]').forEach(button=>button.addEventListener('click',()=>{amount.value=button.dataset.liveAmount;modal.querySelectorAll('[data-live-amount]').forEach(item=>item.classList.toggle('selected',item===button));updateAmount()}));
-  updateAmount();
- }
- modal.__returnFocus=document.activeElement;
- modal.dataset.previousOverflow=document.body.style.overflow;
- document.body.style.overflow='hidden';
- modal.classList.remove('hidden','is-closing');
- requestAnimationFrame(()=>requestAnimationFrame(()=>modal.classList.add('is-visible')));
- $('live-deposit-close').focus();
-}
-function setAccountMode(m){const previous=accountMode;accountMode=m;const live=m==='live';$('demo-mode').classList.toggle('active',!live);$('live-mode').classList.toggle('active',live);$('demo-mode').setAttribute('aria-pressed',String(!live));$('live-mode').setAttribute('aria-pressed',String(live));$('account-mode-label').textContent=live?'LIVE':'DEMO';$('account-description').textContent='Market access and account activity.';$('market-status').classList.toggle('live-unavailable',live);$('market-status').textContent=live?'Live account':'Demo account';renderWallet();syncTradeButton();if(live&&previous!=='live')showLiveDepositModal('Your live account balance is '+money(0)+'. Make a deposit to proceed.');}
-$('demo-mode').onclick=()=>setAccountMode('demo');$('live-mode').onclick=()=>setAccountMode('live');$('header-deposit').onclick=()=>showLiveDepositModal('Choose your funding amount and preferred payment method.');
+function showLiveDepositModal(){openPage('deposit')}
+function setAccountMode(m){const previous=accountMode;accountMode=m;const live=m==='live';$('demo-mode').classList.toggle('active',!live);$('live-mode').classList.toggle('active',live);$('demo-mode').setAttribute('aria-pressed',String(!live));$('live-mode').setAttribute('aria-pressed',String(live));$('account-mode-label').textContent=live?'LIVE':'DEMO';$('account-description').textContent='Market access and account activity.';$('market-status').classList.toggle('live-unavailable',live);$('market-status').textContent=live?'Live account':'Demo account';renderWallet();syncTradeButton();if(live&&previous!=='live')openPage('deposit');}
+$('demo-mode').onclick=()=>setAccountMode('demo');$('live-mode').onclick=()=>setAccountMode('live');$('header-deposit').onclick=()=>openPage('deposit');
 const pages={profile:['Profile','Account details and preferences.'],deposit:['Deposit','Funding options and account availability.'],withdraw:['Withdrawals','Withdrawal availability.'],history:['Trade history','Review your previous orders and results.'],referrals:['Referrals','Referral programme information.'],support:['Support','Help and account assistance.'],bonus:['Promotions','Available offers and programme status.'],'how-to-trade':['Trading guide','Order types, position sizing and platform basics.']};
+function renderDepositPage(){
+ return '<div class="deposit-page-shell">'+
+ '<section class="deposit-balance-card"><span>Available Balance</span><strong> KSh 0.00</strong></section>'+
+ '<section class="deposit-bonus-card"><h3>🎁 Get up to 200% bonus on your first deposit</h3><p>The bigger your first deposit, the bigger your bonus.</p><div class="deposit-bonus-tiers"><div><b>50%</b><small>KSh 500+</small></div><div><b>100%</b><small>KSh 1,000+</small></div><div><b>200%</b><small>KSh 5,000+</small></div></div><div class="deposit-bonus-note">No bonus below KSh 500. Deposit KSh 500 or more to get a <b>50% bonus.</b><small>Promotion preview — bonus eligibility and fulfilment are not yet enabled.</small></div></section>'+
+ '<section id="deposit-flow-card" class="deposit-flow-card"><div class="deposit-form-view"><label for="deposit-page-amount">AMOUNT (KES)</label><div class="deposit-input-wrap"><span>KSh</span><input id="deposit-page-amount" type="number" inputmode="numeric" min="300" max="100000" step="1" value="300"></div><div class="deposit-quick-amounts"><button type="button" data-deposit-amount="300">300</button><button type="button" data-deposit-amount="500">500</button><button type="button" data-deposit-amount="1000">1,000</button><button type="button" data-deposit-amount="2000">2,000</button></div><label for="deposit-page-phone">M-PESA PHONE NUMBER</label><div class="deposit-input-wrap"><input id="deposit-page-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XXXXXXXX or 2547XXXXXXXX"></div><p class="deposit-form-help">Enter the number that should receive the STK Push.</p><div class="deposit-method-label">PAY WITH</div><div class="deposit-method-choice">M-Pesa <span>Daraja Sandbox</span></div><p id="deposit-page-error" class="deposit-form-error" aria-live="polite"></p><button id="deposit-page-submit" class="deposit-primary-btn" type="button">Deposit KSh 300 via M-Pesa</button><small class="deposit-limits">Minimum KSh 300 · Maximum KSh 100,000</small></div></section></div>';
+}
+function initDepositPage(){
+ const root=$('deposit-flow-card');if(!root)return;
+ const amount=$('deposit-page-amount'),phone=$('deposit-page-phone'),submit=$('deposit-page-submit'),error=$('deposit-page-error');
+ const format=v=>'KSh '+Number(v).toLocaleString('en-KE');
+ const validPhone=()=>/^(?:\\+?254|0)?[17]\\d{8}$/.test(phone.value.replace(/[\\s-]/g,''));
+ const validate=()=>{const n=Number(amount.value),ok=Number.isInteger(n)&&n>=300&&n<=100000;submit.disabled=!(ok&&validPhone());submit.textContent='Deposit '+(ok?format(n):'KSh —')+' via M-Pesa';error.textContent=amount.value&&!ok?'Enter an amount between KSh 300 and KSh 100,000.':(phone.value&&!validPhone()?'Enter a valid Kenyan M-PESA number.':'');};
+ amount.addEventListener('input',validate);phone.addEventListener('input',validate);
+ root.querySelectorAll('[data-deposit-amount]').forEach(b=>b.addEventListener('click',()=>{amount.value=b.dataset.depositAmount;validate()}));
+ const showStatus=(kind,title,description,details,actionText,action)=>{
+  const icon=kind==='pending'?'<span class="deposit-spinner"></span>':kind==='success'?'<span class="deposit-status-icon success">✓</span>':'<span class="deposit-status-icon failed">▣</span>';
+  root.innerHTML='<div class="deposit-result-view '+kind+'">'+icon+'<h2>'+title+'</h2><p>'+description+'</p>'+(details?'<div class="deposit-result-details">'+details+'</div>':'')+(actionText?'<button type="button" id="deposit-result-action" class="deposit-primary-btn">'+actionText+'</button>':'')+'</div>';
+  if(actionText){const b=$('deposit-result-action');if(b)b.onclick=action;}
+ };
+ const restoreForm=()=>{root.innerHTML=renderDepositPage().match(/<section id="deposit-flow-card"[\\s\\S]*?<\\/section>/)[0];initDepositPage();};
+ submit.addEventListener('click',async()=>{
+  if(submit.disabled)return;
+  const kes=Number(amount.value),payer=phone.value.trim();
+  showStatus('pending','Waiting for Payment','Check your phone for the M-Pesa prompt. Enter your M-PESA PIN to approve the payment.','<div><span>Amount</span><b>'+format(kes)+'</b></div><div><span>Phone</span><b>'+payer.replace(/(\\d{4})\\d+(\\d{3})/,'$1•••$2')+'</b></div>');
+  try{
+   const started=await api('/api/deposits/mpesa/stk-push',{method:'POST',body:JSON.stringify({amount:kes,phone:payer})});
+   let finalStatus=null;
+   for(let attempt=0;attempt<30;attempt++){await wait(3000);const status=await api('/api/deposits/'+encodeURIComponent(started.transactionId)+'/status');if(['succeeded','failed','cancelled'].includes(status.status)){finalStatus=status;break}}
+   if(finalStatus?.status==='succeeded'){
+    showStatus('success','Deposit Successful','Your M-PESA payment has been confirmed.','<div><span>Amount received</span><b>'+format(finalStatus.amountKes)+'</b></div><div><span>Payment status</span><b>Confirmed</b></div><p class="deposit-safe-note">This sandbox deposit is separate from demo trading funds.</p>','Make Another Deposit',restoreForm);
+    showDepositNotification('Deposit successful',format(finalStatus.amountKes)+' payment confirmed.','success');
+   }else if(finalStatus?.status==='failed'||finalStatus?.status==='cancelled'){
+    const reason=finalStatus.message||'The payment was not completed. No deposit was credited.';
+    const insufficient=/insufficient|balance/i.test(reason);
+    showStatus('failed',insufficient?'Insufficient M-Pesa balance':'Payment Unsuccessful',insufficient?'There was not enough money in your M-PESA account. Nothing was taken. Try a smaller amount or top up first.':reason,'<div><span>Amount</span><b>'+format(kes)+'</b></div><div><span>Payment status</span><b>Not completed</b></div>','Try Again',restoreForm);
+    showDepositNotification('Deposit unsuccessful',reason,'error');
+   }else{
+    showStatus('pending','Payment Still Pending','We are still waiting for M-PESA confirmation. Do not submit another payment yet.','<div><span>Amount</span><b>'+format(kes)+'</b></div><div><span>Phone</span><b>'+payer+'</b></div>','Back to Deposit',restoreForm);
+    showDepositNotification('Payment pending','Do not pay again until this request is confirmed.','error');
+   }
+  }catch(e){
+   showStatus('failed','Could Not Start Payment',e.message||'Could not start the M-PESA payment.','<div><span>Amount</span><b>'+format(kes)+'</b></div>','Try Again',restoreForm);
+   showDepositNotification('Deposit unsuccessful',e.message||'Could not start payment.','error');
+  }
+ });
+ validate();
+}
 function pageContent(id){
  if(id==='profile')return session?'<div class="info-grid"><article class="info-card"><small>DISPLAY NAME</small><strong>'+safe(session.user.user_metadata?.display_name||'Member')+'</strong></article><article class="info-card"><small>EMAIL ADDRESS</small><strong>'+safe(session.user.email)+'</strong></article><article class="info-card"><small>ACCOUNT BALANCE</small><strong>'+money(accountMode==='live'?0:walletUsd)+'</strong></article></div>':'<div class="status-note">Sign in to view your account details.</div>';
  if(id==='history')return '<div id="history-list" class="page-copy">Loading trade history…</div>';
- if(id==='deposit')return '<div class="page-copy"><h3>Live account funding</h3><p>Available live balance: <strong>'+money(0)+'</strong>.</p><p>Deposit processing is not currently available. No payment details are collected on this page.</p></div>';
+ if(id==='deposit')return renderDepositPage();
  if(id==='withdraw')return '<div class="page-copy"><h3>Withdrawals unavailable</h3><p>Withdrawals are not enabled. Simulated practice balances have no cash value and cannot be withdrawn.</p></div>';
  if(id==='referrals')return '<div class="page-copy"><h3>Referral programme</h3><p>Referral tracking is not currently available.</p></div>';
  if(id==='support')return '<div class="page-copy"><h3>Account support</h3><p>Support messaging is not connected in this release.</p></div>';
@@ -240,7 +248,7 @@ function pageContent(id){
 async function openPage(id){
  if(!pages[id])return;
  showDrawer(false);$('home-page').classList.remove('active');$('subpage').classList.add('active');
- $('subpage-title').textContent=pages[id][0];$('subpage-description').textContent=pages[id][1];$('subpage-content').innerHTML=pageContent(id);
+ $('subpage-title').textContent=pages[id][0];$('subpage-description').textContent=pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='deposit')initDepositPage();
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
  document.querySelectorAll('[data-home]').forEach(b=>b.classList.remove('active'));
  if(id==='history'){if(!session)$('history-list').textContent='Sign in to view trade history.';else try{await refreshHistory()}catch(e){$('history-list').textContent=e.message}}
