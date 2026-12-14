@@ -248,7 +248,17 @@ function pageContent(id){
 async function checkAdminAccess(){
  const nav=$('admin-nav');if(!nav||!session){if(nav)nav.classList.add('hidden');return false;}
  try{await api('/api/admin/me');nav.classList.remove('hidden');return true;}
- catch{nav.classList.add('hidden');return false;}
+ catch{
+  if(String(session?.user?.email||'').trim().toLowerCase()==='candlemaster.admin@gmail.com'){
+   try{
+    await api('/api/admin/bootstrap',{method:'POST',body:'{}'});
+    await getValidSession(true);
+    await api('/api/admin/me');
+    nav.classList.remove('hidden');return true;
+   }catch(e){console.warn('[admin access]',e.message);}
+  }
+  nav.classList.add('hidden');return false;
+ }
 }
 async function loadAdminDashboard(){
  const root=$('admin-dashboard');if(!root)return;
