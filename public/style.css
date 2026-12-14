@@ -1544,3 +1544,7 @@ body.admin-mode .admin-live-dot{display:inline-block;width:7px;height:7px;margin
   box-shadow:none!important;
   -webkit-tap-highlight-color:transparent;
 }
+
+
+/* Keep trade status and confirmation text out of the MIN/MAX amount controls */
+#home-page #trade-message{display:none!important}
