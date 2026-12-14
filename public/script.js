@@ -7,10 +7,15 @@ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let refreshInFlight=null;
 async function getValidSession(forceRefresh=false){
-  const current=await supabase.auth.getSession();
-  if(current.error) throw current.error;
-  let active=current.data.session||session;
-  if(!active) throw Error('Please sign in first.');
+  // Prefer the session supplied by onAuthStateChange. Calling getSession()
+  // from work triggered by an auth event can contend with Supabase's auth lock.
+  let active=session;
+  if(!active){
+    const current=await supabase.auth.getSession();
+    if(current.error)throw current.error;
+    active=current.data.session;
+  }
+  if(!active)throw Error('Please sign in first.');
   const expiring=!active.expires_at||active.expires_at*1000<Date.now()+45000;
   if(forceRefresh||expiring){
     if(!refreshInFlight){
@@ -115,7 +120,13 @@ async function showSession(s){
   document.body.classList.remove('admin-mode');
   $('subpage').classList.remove('active');$('home-page').classList.add('active');
   $('admin-nav')?.classList.add('hidden');
-  try{await loadWallet();await refreshPositions()}catch(e){$('trade-message').textContent=e.message}
+  // Complete the visible sign-in transition immediately. Wallet/history data
+  // can load in the background without holding the authentication UI hostage.
+  syncTradeButton();
+  Promise.resolve().then(async()=>{
+   try{await loadWallet();await refreshPositions()}
+   catch(e){if(session?.user?.id===s?.user?.id)$('trade-message').textContent=e.message}
+  });
  }
  syncTradeButton();
 }
@@ -640,4 +651,16 @@ function updateDrawerAccount(){
 }
 function updateDrawerClock(){const d=new Date();$('drawer-clock').textContent=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')+' '+[d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()].map(x=>String(x).padStart(2,'0')).join(':')+' GMT'}
 updateDrawerClock();window.setInterval(updateDrawerClock,1000);
-setAccountMode('demo');setSide('buy');refreshCurrencyLabels();renderWallet();loadExchangeRate();loadMarket();supabase.auth.onAuthStateChange((event,nextSession)=>{session=nextSession;if(['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT'].includes(event)){queueMicrotask(()=>showSession(nextSession).catch(error=>{console.error('[auth UI]',error);$('auth-message').textContent=error.message||'Could not load your account.';const button=$('auth-form')?.querySelector('button[type="submit"]');if(button){button.disabled=false;button.textContent='Sign in'}}))}});window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.contains('active'))refreshPositions()},5000);
+setAccountMode('demo');setSide('buy');refreshCurrencyLabels();renderWallet();loadExchangeRate();loadMarket();supabase.auth.onAuthStateChange((event,nextSession)=>{
+ session=nextSession;
+ if(['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT'].includes(event)){
+  // Leave Supabase's auth callback/lock before running app work that may
+  // request or refresh the session.
+  window.setTimeout(()=>showSession(nextSession).catch(error=>{
+   console.error('[auth UI]',error);
+   $('auth-message').textContent=error.message||'Could not load your account.';
+   const button=$('auth-form')?.querySelector('button[type="submit"]');
+   if(button){button.disabled=false;button.textContent='Sign in'}
+  }),0);
+ }
+});window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.contains('active'))refreshPositions()},5000);
