@@ -1642,3 +1642,8 @@ body.light .drawer-nav button i{color:#657581}
 .withdraw-processing-copy{color:#9CA3AF;font-size:11px;line-height:1.65;margin:12px 0 0}
 @media(min-width:651px){.withdraw-page-shell{gap:18px}.withdraw-form-card{padding:26px}.withdraw-balance-card{padding:24px}}
 @media(max-width:650px){.main-shell{padding:20px 14px calc(88px + env(safe-area-inset-bottom))}.subpage-head{margin-bottom:16px}.subpage-head h1{font-size:25px}.withdraw-balance-card{padding:16px}.withdraw-balance-value strong{font-size:21px}.withdraw-form-card{padding:17px}}
+
+/* Floating support shortcut on the withdrawal screen */
+.withdraw-support-float{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:24;width:50px;height:50px;border:0;border-radius:50%;background:#08B987;color:#fff;box-shadow:0 5px 18px rgba(0,0,0,.32);display:grid;place-items:center}
+.withdraw-support-float svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:650px){.withdraw-support-float{right:14px;bottom:calc(82px + env(safe-area-inset-bottom))}}
