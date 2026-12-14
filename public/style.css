@@ -1647,3 +1647,36 @@ body.light .drawer-nav button i{color:#657581}
 .withdraw-support-float{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:24;width:50px;height:50px;border:0;border-radius:50%;background:#08B987;color:#fff;box-shadow:0 5px 18px rgba(0,0,0,.32);display:grid;place-items:center}
 .withdraw-support-float svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:650px){.withdraw-support-float{right:14px;bottom:calc(82px + env(safe-area-inset-bottom))}}
+
+
+/* Bank withdrawal visual refresh */
+.withdraw-method.active{background:#0864B9;border-color:#0864B9;color:#fff}
+.withdraw-method.active .withdraw-method-icon{color:#fff}
+.withdraw-method:not(.active){background:#111827;border-color:#273244;color:#9CA3AF}
+.bank-card-heading{display:flex;align-items:center;gap:11px;margin:0 0 15px}
+.bank-card-heading h3{margin:0;color:#fff;font-size:17px;font-weight:800;letter-spacing:-.2px}
+.bank-link-icon{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:rgba(8,100,185,.16);color:#3980FF;font-size:19px;font-weight:800}
+.bank-warning{margin:0 0 22px;color:#9CA3AF;font-size:13px;line-height:1.65}
+.bank-fields{display:grid;gap:19px}
+.bank-field{min-width:0}
+.bank-field .withdraw-label{color:#A1AAB9;font-size:11px;letter-spacing:.65px;margin-bottom:9px}
+.bank-input{display:block;width:100%;height:53px;padding:0 15px;border:1px solid #273244;border-radius:9px;background:#0B1220;color:#fff;font:500 14px/1.3 inherit;outline:none;box-sizing:border-box}
+.bank-input::placeholder{color:#707C8E;opacity:1}
+.bank-input:focus{border-color:#3980FF;box-shadow:0 0 0 2px rgba(57,128,255,.12)}
+.bank-input-help{margin:9px 0 17px;color:#7F8A9B;font-size:11px;line-height:1.5}
+.bank-save-button{width:100%;min-height:51px;border:1px solid #0864B9;border-radius:9px;background:#0864B9;color:#fff;font-size:13px;font-weight:800;letter-spacing:.1px}
+.bank-save-button:disabled{background:#18324B;border-color:#273244;color:#8290A2;opacity:.8}
+.bank-save-status{min-height:18px;margin:11px 0 0;color:#9CA3AF;font-size:12px;line-height:1.5}
+.bank-save-status:not(:empty){padding:9px 11px;border-radius:8px;background:#0B1220;border:1px solid #273244}
+.bank-amount-card{padding:21px}
+.bank-withdraw-submit{background:#0864B9;color:#fff;min-height:54px}
+.bank-withdraw-submit:disabled{background:#18324B;color:#8290A2;opacity:.85}
+.bank-amount-card .withdraw-processing-copy{font-size:12px;line-height:1.65;margin-top:13px}
+.withdraw-balance-left small{max-width:180px}
+@media(min-width:651px){.bank-amount-card{padding:26px}}
+@media(max-width:650px){
+ .bank-card-heading h3{font-size:16px}
+ .bank-warning{font-size:12px;margin-bottom:20px}
+ .bank-input{height:54px;font-size:14px}
+ .bank-amount-card{padding:18px}
+}
