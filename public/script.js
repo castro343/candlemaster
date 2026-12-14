@@ -262,7 +262,7 @@ async function loadAdminDashboard(){
    '<section class="admin-section"><div class="admin-section-head"><h3>Payment monitoring</h3><span>'+Number(d.depositCount||0)+' recent records</span></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Provider</th><th>Phone</th><th>Amount</th><th>Status</th><th>Receipt</th><th>Initiated</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">No deposit records yet.</td></tr>')+'</tbody></table></div></section>'+
    '<section class="admin-section"><div class="admin-section-head"><h3>Security & audit</h3></div><div id="admin-audit-list" class="page-copy">Loading audit history…</div></section>';
   const audit=await api('/api/admin/audit');const list=$('admin-audit-list');
-  if(list)list.innerHTML=(audit.entries||[]).length?audit.entries.map(x=>'<div class="history-row"><span>'+safe(x.action)+' · '+safe(x.target_type||'system')+'<small>'+new Date(x.created_at).toLocaleString()+'</small></span><b>'+safe(x.actor_user_id)+'</b></div>').join(''):'No administrator actions have been recorded yet.';
+  if(list)list.innerHTML=(audit.entries||[]).length?audit.entries.map(x=>'<div class="history-row"><span>'+safe(x.action)+' · '+safe(x.target_table||'system')+'<small>'+new Date(x.created_at).toLocaleString()+'</small></span><b>'+safe(x.admin_user_id||'—')+'</b></div>').join(''):'No administrator actions have been recorded yet.';
  }catch(e){root.innerHTML='<div class="status-note">Administrator dashboard could not load: '+safe(e.message)+'</div>';}
 }
 async function openPage(id){
