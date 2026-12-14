@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" href="/branding/logo/logo.png"><link rel="stylesheet" href="style.css?v=ksh-live-only-indicator-15">
+<link rel="icon" type="image/png" href="/branding/logo/logo.png"><link rel="stylesheet" href="style.css?v=ksh-menu-redesign-16">
 </head>
 <body class="auth-required">
 <header class="topbar trading-terminal-header">
@@ -54,19 +54,19 @@
 <div class="drawer-head"><b>ACCOUNT</b><button id="menu-close" aria-label="Close menu">×</button></div>
 <div class="drawer-user"><div class="avatar" id="drawer-avatar">C</div><div><strong id="drawer-name">Guest account</strong><small id="drawer-email">Sign in to continue</small></div></div>
 <div class="drawer-actions"><button id="open-login" class="login-btn">Sign in</button><button id="open-register" class="register-btn">Create account</button><button id="logout" class="login-btn hidden">Log out</button></div>
-<div class="drawer-section-label">ACCOUNT TOOLS</div>
-<nav class="drawer-nav" aria-label="Account tools">
-<button data-page="history"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h8"/></svg><span>Trade history</span></button>
-<button data-page="deposit"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg><span>Deposit page</span></button>
-<button data-page="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>Account profile</span></button>
-
-<button data-page="admin" id="admin-nav" class="hidden"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7"/></svg><span>Admin dashboard</span></button>
-<button data-page="referrals"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1m2-12h4m-2-2v4"/></svg><span>Referrals</span></button>
-<button data-page="support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-1.1 1-1.9 1.4-1.9 3m0 3h.01"/></svg><span>Support</span></button>
-<button data-page="bonus"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4"/></svg><span>Promotions</span></button>
-<button data-page="how-to-trade"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg><span>Trading guide</span></button>
+<div class="drawer-section-label">MENU</div>
+<nav class="drawer-nav" aria-label="Account menu">
+<button data-page="profile"><span>Profile</span><i aria-hidden="true">›</i></button>
+<button data-page="deposit"><span>Deposit</span><i aria-hidden="true">›</i></button>
+<button data-page="withdraw"><span>Withdraw</span><i aria-hidden="true">›</i></button>
+<button data-page="history"><span>History</span><i aria-hidden="true">›</i></button>
+<button data-page="referrals"><span>Referrals</span><i aria-hidden="true">›</i></button>
+<button data-page="support"><span>Support</span><i aria-hidden="true">›</i></button>
+<button data-page="bonus"><span>Bonus</span><i aria-hidden="true">›</i></button>
+<button data-page="how-to-trade"><span>How to trade</span><i aria-hidden="true">›</i></button>
+<button data-page="admin" id="admin-nav" class="hidden"><span>Admin dashboard</span><i aria-hidden="true">›</i></button>
 </nav>
-<div class="drawer-bottom"><div class="theme-row"><span>Appearance</span><button id="theme-toggle" class="toggle on" aria-label="Toggle light appearance" aria-pressed="true"><i></i></button></div></div>
+<div class="drawer-bottom"><div class="theme-row"><span>Dark theme</span><button id="theme-toggle" class="toggle on" aria-label="Toggle dark theme" aria-pressed="true"><i></i></button></div></div>
 </aside>
 
 <main class="main-shell">
