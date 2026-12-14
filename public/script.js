@@ -87,6 +87,13 @@ async function loadWallet(){const d=await api('/api/me');walletUsd=Number(d.virt
 async function refreshPositions(){const p=$('positions-preview');if(!p||!session)return;try{const d=await api('/api/trades'),open=(d.trades||[]).filter(t=>t.status==='open');p.innerHTML=open.length?'<div class="positions-heading">OPEN POSITIONS <span>'+open.length+'</span></div>'+open.map(t=>'<article class="position-card"><div class="position-top"><b>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+'</b><strong class="'+(Number(t.floating_pnl_usd)>=0?'pnl-positive':'pnl-negative')+'">'+money(t.floating_pnl_usd)+'</strong></div><div class="position-meta"><span>Stake '+money(t.stake_usd)+'</span><span>Entry '+Number(t.entry_price).toFixed(5)+'</span><span>Now '+Number(t.current_price).toFixed(5)+'</span></div></article>').join(''):'<div class="positions-empty">No open demo positions.</div>'}catch(e){p.innerHTML='<div class="positions-empty">'+safe(e.message)+'</div>'}}
 async function refreshHistory(){const el=$('history-list');if(!el||!session)return;const d=await api('/api/trades');el.innerHTML=(d.trades||[]).length?d.trades.map(t=>{const pnl=Number(t.virtual_pnl_usd||0);return '<div class="history-row"><span>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+' · '+money(t.stake_usd)+'<small>'+safe(t.status.toUpperCase())+' · '+new Date(t.created_at).toLocaleString()+'</small></span><b class="'+(pnl>=0?'pnl-positive':'pnl-negative')+'">'+(pnl>0?'+':'')+money(pnl)+'</b></div>'}).join(''):'No orders yet.'}
 async function showSession(s){
+ const nextHistoryUserId=s?.user?.id||null;
+ if(nextHistoryUserId!==historyUserId){
+  historyUserId=nextHistoryUserId;
+  historyData.trades=null;historyData.deposits=null;historyData.withdrawals=null;
+  historyErrors.trades='';historyErrors.deposits='';historyErrors.withdrawals='';
+  historyLoading.trades=false;historyLoading.deposits=false;historyLoading.withdrawals=false;
+ }
  session=s;
  // A recovery link creates a valid session, but must keep the password form
  // visible instead of letting the normal sign-in handler open the dashboard.
@@ -572,6 +579,7 @@ function initReferralPage(){
 }
 
 let historyTab='trades';
+let historyUserId=null;
 const historyData={trades:null,deposits:null,withdrawals:null};
 const historyLoading={trades:false,deposits:false,withdrawals:false};
 const historyErrors={trades:'',deposits:'',withdrawals:''};
@@ -595,12 +603,12 @@ function historyEmpty(icon,title,detail=''){
 }
 function renderHistoryContent(tab){
  const root=$('history-table-content');if(!root)return;
- if(!session){root.innerHTML=historyEmpty('◷','Sign in to view your history','Your account transactions will appear here after you sign in.');return;}
+ if(!session){root.innerHTML=historyEmpty('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>','Sign in to view your history','Your account transactions will appear here after you sign in.');return;}
  if(historyLoading[tab]){root.innerHTML='<div class="history-loading"><span class="history-loader"></span>Loading '+tab+'…</div>';return;}
  if(historyErrors[tab]){root.innerHTML='<div class="history-error">'+safe(historyErrors[tab])+'<button type="button" id="history-retry">Try again</button></div>';$('history-retry')?.addEventListener('click',()=>loadHistoryTab(tab,true));return;}
  const rows=historyData[tab]||[];
  if(tab==='trades'){
-  if(!rows.length){root.innerHTML=historyEmpty('◷','No trades yet');return;}
+  if(!rows.length){root.innerHTML=historyEmpty('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>','No trades yet');return;}
   root.innerHTML='<div class="history-table-scroll"><table class="history-table trades-history-table"><thead><tr><th>DATE</th><th>PAIR</th><th>DIR</th><th>STAKE</th><th>PAYOUT</th><th>OUTCOME</th></tr></thead><tbody>'+rows.map(t=>{
    const pnl=Number(t.virtual_pnl_usd||0),open=String(t.status||'').toLowerCase()==='open';
    const outcome=open?['PENDING','warning']:pnl>0?['WIN','success']:['LOSS','danger'];
@@ -611,14 +619,14 @@ function renderHistoryContent(tab){
   return;
  }
  if(tab==='deposits'){
-  if(!rows.length){root.innerHTML=historyEmpty('⇩','No deposits yet');return;}
+  if(!rows.length){root.innerHTML=historyEmpty('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 20h16"/></svg>','No deposits yet');return;}
   root.innerHTML='<div class="history-table-scroll"><table class="history-table"><thead><tr><th>DATE</th><th>METHOD</th><th>AMOUNT</th><th>REFERENCE</th><th>STATUS</th></tr></thead><tbody>'+rows.map(x=>{
    const status=historyStatus(x.status),ref=x.provider_receipt||String(x.id||'').slice(0,12)||'—';
    return '<tr><td>'+safe(historyDate(x.initiated_at))+'</td><td>M-Pesa</td><td>'+safe(historyAmount(x.amount_kes))+'</td><td class="history-reference">'+safe(ref)+'</td><td><span class="history-pill '+status[1]+'">'+status[0]+'</span></td></tr>';
   }).join('')+'</tbody></table></div>';
   return;
  }
- root.innerHTML=historyEmpty('⇧','No withdrawals yet','Withdrawal payouts are not currently enabled, so no payout transactions can be recorded.');
+ root.innerHTML=historyEmpty('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V8m-5 5 5-5 5 5M4 4h16"/></svg>','No withdrawals yet','Withdrawal payouts are not currently enabled, so no payout transactions can be recorded.');
 }
 async function loadHistoryTab(tab,force=false){
  if(!session){renderHistoryContent(tab);return;}
@@ -648,7 +656,7 @@ function renderHistoryPage(){
  '<header class="history-topbar"><button type="button" id="history-menu-open" class="history-menu-button" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><strong class="history-brand">CANDLEMASTER54</strong><button type="button" id="history-back-trading" class="history-trading-link"><svg viewBox="0 0 24 24"><path d="m14 18-6-6 6-6"/></svg><span>TRADING</span></button></header>'+
  '<div class="history-page-heading"><h1>Transaction History</h1><p>Your trades, deposits, and withdrawals</p></div>'+
  '<div class="history-tabs" role="tablist" aria-label="Transaction category"><button type="button" data-history-tab="trades" class="active" role="tab" aria-selected="true">Trades</button><button type="button" data-history-tab="deposits" role="tab" aria-selected="false">Deposits</button><button type="button" data-history-tab="withdrawals" role="tab" aria-selected="false">Withdrawals</button></div>'+
- '<section class="history-table-card" aria-live="polite"><div id="history-table-content">'+historyEmpty('◷','Loading history…')+'</div></section></section>';
+ '<section class="history-table-card" aria-live="polite"><div id="history-table-content">'+historyEmpty('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>','Loading history…')+'</div></section></section>';
 }
 
 function pageContent(id){
