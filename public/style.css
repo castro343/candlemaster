@@ -2050,7 +2050,7 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
 }
 .terminal-metric{gap:2px}
 .terminal-metric>small{color:#9CA3AF!important;font-size:8px!important;letter-spacing:.65px}
-.terminal-balance>strong{color:#2563EB!important;font-size:clamp(14px,4.2vw,18px)!important;font-weight:800!important;letter-spacing:-.25px}
+.terminal-balance>strong{color:#2563EB!important;font-size:clamp(12px,3.8vw,15px)!important;font-weight:800!important;letter-spacing:-.3px}
 .terminal-price>strong{color:#F8FAFC!important;font-size:clamp(14px,4.2vw,18px)!important;font-weight:800!important;font-family:ui-monospace,SFMono-Regular,Menlo,monospace!important;font-variant-numeric:tabular-nums}
 .terminal-price>span{color:#9CA3AF!important;font-size:8px!important}
 .terminal-market-state{align-items:flex-start;justify-content:center;gap:0}
@@ -2064,7 +2064,7 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
 .terminal-currency select option{background:#1F2937;color:#F8FAFC}
 @media(max-width:390px){
  .terminal-header-financial{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto 50px;column-gap:6px}
- .terminal-balance>strong,.terminal-price>strong{font-size:clamp(12px,4.1vw,15px)!important}
+ .terminal-balance>strong{font-size:clamp(11px,3.7vw,13px)!important}.terminal-price>strong{font-size:clamp(12px,4.1vw,15px)!important}
  .market-indicator{font-size:9px!important;gap:4px!important}
  .terminal-currency{width:50px!important;height:27px!important}
  .terminal-currency select{font-size:9px}
@@ -2072,7 +2072,7 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
 @media(max-width:340px){
  .trading-terminal-header{padding-left:9px!important;padding-right:9px!important}
  .terminal-header-financial{grid-template-columns:minmax(0,1.15fr) minmax(0,.95fr) auto 46px;column-gap:4px}
- .terminal-balance>strong,.terminal-price>strong{font-size:12px!important}
+ .terminal-balance>strong{font-size:11px!important}.terminal-price>strong{font-size:12px!important}
  .market-indicator{font-size:8px!important}
  .terminal-currency{width:46px!important}
 }
