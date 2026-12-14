@@ -1893,3 +1893,11 @@ body.light .drawer-footer{color:#64748B}
 .auth-recovery .auth-card-wide h2{margin-bottom:8px}
 .auth-recovery .auth-card-wide h2:after{content:'Set a strong password to secure your account.';display:block;margin-top:9px;color:#9eafc4;font-size:12px;font-weight:500;line-height:1.5}
 .auth-recovery #auth-submit{background:linear-gradient(110deg,#176b48,#20a66b)}
+
+
+/* Authentication feedback and in-button loading state */
+#auth-message:empty{display:none!important}
+#auth-message:not(:empty){margin:12px 0 0;padding:10px 12px;border:1px solid #334155;border-radius:9px;background:#111827;color:#CBD5E1;font-size:12px;line-height:1.5}
+.auth-button-spinner{width:16px;height:16px;display:inline-block;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:authSpin .7s linear infinite;vertical-align:middle}
+#auth-submit:disabled{opacity:.82;cursor:wait;display:flex;align-items:center;justify-content:center;gap:10px}
+@keyframes authSpin{to{transform:rotate(360deg)}}
