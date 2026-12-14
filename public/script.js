@@ -61,14 +61,14 @@ function loadCandlestickChart(){
  const token=++chartLoadToken;
  const symbol=tvSymbols[chartSymbol]||'BINANCE:BTCUSDT';
  const interval=tvIntervals[marketInterval]||'1';
- const params=new URLSearchParams({symbol,interval,theme:'dark',style:'1',timezone:'Africa/Nairobi',locale:'en',withdateranges:'0',hide_top_toolbar:'1',hide_side_toolbar:'1',hide_bottom_toolbar:'1',allow_symbol_change:'0',save_image:'0',calendar:'0',hideideas:'1',details:'0',hotlist:'0',news:'0',studies:JSON.stringify([]),toolbarbg:'0b1220',enable_publishing:'0'});
+ const params=new URLSearchParams({symbol,interval,theme:'dark',style:'1',timezone:'Africa/Nairobi',locale:'en',withdateranges:'0',hide_top_toolbar:'1',hide_side_toolbar:'1',hide_bottom_toolbar:'1',allow_symbol_change:'0',save_image:'0',calendar:'0',hideideas:'1',details:'0',hotlist:'0',news:'0',studies:JSON.stringify([]),toolbarbg:'0b0e11',backgroundColor:'#0b0e11',enable_publishing:'0'});
  const frame=document.createElement('iframe');
  frame.title='TradingView 24/7 cryptocurrency candlestick chart';
  frame.loading='eager';
  frame.referrerPolicy='origin';
  frame.allowFullscreen=true;
  frame.src='https://s.tradingview.com/widgetembed/?'+params.toString();
- frame.style.cssText='display:block;width:100%;height:100%;min-height:280px;border:0;background:#0b1220';
+ frame.style.cssText='display:block;width:100%;height:100%;min-height:280px;border:0;background:#0b0e11';
  mount.replaceChildren(frame);
  $('market-symbol').textContent=marketSymbol;
  $('updated').textContent='TradingView streams market data independently.';
