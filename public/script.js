@@ -649,7 +649,7 @@ function initHistoryPage(){
  $('history-menu-open')?.addEventListener('click',()=>showDrawer(true));
  $('history-back-trading')?.addEventListener('click',()=>$('back-home').click());
  root.querySelectorAll('[data-history-tab]').forEach(tab=>{const active=tab.dataset.historyTab===historyTab;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));});
- loadHistoryTab(historyTab);
+ loadHistoryTab(historyTab,true);
 }
 function renderHistoryPage(){
  return '<section id="history-page" class="history-page-shell">'+
