@@ -1901,3 +1901,30 @@ body.light .drawer-footer{color:#64748B}
 .auth-button-spinner{width:16px;height:16px;display:inline-block;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:authSpin .7s linear infinite;vertical-align:middle}
 #auth-submit:disabled{opacity:.82;cursor:wait;display:flex;align-items:center;justify-content:center;gap:10px}
 @keyframes authSpin{to{transform:rotate(360deg)}}
+
+
+/* Dashboard readability: gently enlarge the main trading-terminal labels and values. */
+.trading-terminal-header .brand{font-size:clamp(15px,1.35vw,18px)!important;letter-spacing:.35px}
+.trading-terminal-header .mode-btn{font-size:12px!important;font-weight:800}
+.trading-terminal-header .header-deposit{font-size:13px!important;padding:12px 17px}
+.terminal-header-financial .terminal-metric>small,
+.terminal-header-financial .terminal-market-state>small{font-size:11px!important;letter-spacing:.8px}
+.terminal-header-financial .terminal-balance>strong{font-size:clamp(21px,2.1vw,27px)!important;line-height:1.2}
+.terminal-header-financial .terminal-price>strong{font-size:clamp(19px,1.8vw,23px)!important;line-height:1.2}
+.terminal-header-financial .header-balance-note{font-size:12px!important}
+.terminal-header-financial #header-market-symbol{font-size:13px!important}
+.terminal-header-financial .terminal-market-state .market-indicator{font-size:12px!important}
+.terminal-header-financial .terminal-currency{font-size:15px!important}
+@media(max-width:650px){
+ .trading-terminal-header .brand{font-size:14px!important}
+ .trading-terminal-header .mode-btn{font-size:11px!important}
+ .trading-terminal-header .header-deposit{font-size:12px!important;padding:10px 13px}
+ .terminal-header-financial .terminal-metric>small,
+ .terminal-header-financial .terminal-market-state>small{font-size:10px!important}
+ .terminal-header-financial .terminal-balance>strong{font-size:clamp(19px,5.3vw,23px)!important}
+ .terminal-header-financial .terminal-price>strong{font-size:clamp(17px,4.7vw,21px)!important}
+ .terminal-header-financial .header-balance-note{font-size:11px!important}
+ .terminal-header-financial #header-market-symbol{font-size:12px!important}
+ .terminal-header-financial .terminal-market-state .market-indicator{font-size:11px!important}
+ .terminal-header-financial .terminal-currency{font-size:13px!important}
+}
