@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" href="/branding/logo/logo.png"><link rel="stylesheet" href="style.css?v=admin-payments-analytics-03">
+<link rel="icon" type="image/png" href="/branding/logo/logo.png"><link rel="stylesheet" href="style.css?v=ksh-only-01">
 </head>
 <body class="auth-required">
 <header class="topbar trading-terminal-header">
@@ -38,14 +38,7 @@
       <small>MARKET</small>
       <span id="header-market-status" class="market-indicator status-connecting"><i></i><b>CONNECTING</b></span>
     </div>
-    <label class="terminal-currency" aria-label="Display currency">
-      <span class="visually-hidden">Display currency</span>
-      <select id="currency-select" aria-label="Display currency">
-        <option value="KES">KES</option>
-        <option value="USD">USD</option>
-      </select>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
-    </label>
+    <div class="terminal-currency" aria-label="Site currency: Kenyan Shillings"><span>KSh</span></div>
   </div>
   <span id="market-status" class="visually-hidden" aria-live="polite"></span><span id="account-mode-label" class="visually-hidden">DEMO</span><span id="account-description" class="visually-hidden">Market access and account activity.</span>
 </header>
@@ -120,12 +113,12 @@
         <div class="stake-row">
           <div class="amount-input amount-stepper">
             <button id="amount-minus" type="button" aria-label="Decrease amount"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-            <span id="amount-prefix">$</span>
+            <span id="amount-prefix">KSh</span>
             <input id="amount" type="number" min="1" max="100000" step="1" value="100" inputmode="decimal">
             <button id="amount-plus" type="button" aria-label="Increase amount"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
           </div>
         </div>
-        <div class="quick-amounts"><button data-amount="100">$100</button><button data-amount="500">$500</button><button data-amount="1000">$1,000</button><button data-amount="2500">$2,500</button><button data-amount="5000">$5,000</button></div>
+        <div class="quick-amounts"><button data-amount="100">KSh 100</button><button data-amount="500">KSh 500</button><button data-amount="1000">KSh 1,000</button><button data-amount="2500">KSh 2,500</button><button data-amount="5000">KSh 5,000</button></div>
         <div class="amount-range"><button id="amount-min" type="button">MINIMUM</button><button id="amount-max" type="button">MAXIMUM</button></div>
         
         <p id="trade-message" class="notice"></p>
@@ -174,6 +167,6 @@
   </div>
 </section>
 <footer><span>© CANDLEMASTER54</span><span></span></footer>
-<script type="module" src="script.js?v=admin-payments-analytics-03"></script>
+<script type="module" src="script.js?v=ksh-only-01"></script>
 </body>
 </html>
