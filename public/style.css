@@ -1447,8 +1447,8 @@ body.admin-mode .admin-live-dot{display:inline-block;width:7px;height:7px;margin
   #home-page .chart-controls{padding:0 12px}
   #home-page .chart-wrap.tv-chart-wrap{
     width:100%;
-    height:clamp(470px,68svh,640px);
-    min-height:470px;
+    height:clamp(440px,64svh,600px);
+    min-height:440px;
     border:0;
     border-top:1px solid #202630;
     border-bottom:1px solid #202630;
@@ -1468,7 +1468,7 @@ body.admin-mode .admin-live-dot{display:inline-block;width:7px;height:7px;margin
 @media(min-width:651px){
   #home-page .chart-panel{padding:0;overflow:hidden}
   #home-page .chart-head{padding:14px 14px 10px}
-  #home-page .chart-wrap.tv-chart-wrap{height:clamp(500px,68vh,760px);min-height:500px;border-radius:0}
+  #home-page .chart-wrap.tv-chart-wrap{height:clamp(470px,64vh,720px);min-height:470px;border-radius:0}
 }
 
 
