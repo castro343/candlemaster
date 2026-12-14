@@ -1820,3 +1820,64 @@ body.affiliate-page-active #mobile-more small{color:#3980FF}
  .affiliate-levels strong{font-size:21px}
  .affiliate-levels small{font-size:8px}
 }
+
+
+/* CANDLEMASTER54 slide-out navigation redesign */
+.drawer-backdrop{position:fixed;inset:0;background:rgba(3,7,18,.72);backdrop-filter:blur(2px);z-index:1400;opacity:1;transition:opacity .24s ease}
+.drawer-backdrop.hidden{display:block;opacity:0;pointer-events:none}
+.drawer{position:fixed;top:0;bottom:0;left:0;right:auto;width:min(83vw,370px);max-width:370px;height:100dvh;box-sizing:border-box;padding:0 16px calc(10px + env(safe-area-inset-bottom));background:#111827;border:0;border-right:1px solid #273244;border-radius:0 15px 15px 0;z-index:1401;transform:translateX(-105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;color:#fff;box-shadow:18px 0 50px #0005}
+.drawer.open{transform:translateX(0)}
+body.drawer-open{overflow:hidden;touch-action:none}
+.drawer-head{height:60px;min-height:60px;padding:0 1px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:1px solid #273244}
+.drawer-head>strong{font-size:17px;font-weight:800;color:#fff;letter-spacing:.1px}
+.drawer-head button{height:40px;display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:0;color:#9CA3AF}
+.drawer-close{justify-self:start;width:40px}
+.drawer-close svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.drawer-language{justify-self:end;padding:0 2px;font-size:12px;font-weight:700}
+.drawer-language svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5}
+.drawer-user{display:flex;align-items:center;gap:14px;min-height:108px;padding:14px 2px;border-bottom:1px solid #273244}
+.drawer-user .avatar{width:66px;height:66px;flex:0 0 66px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#2563EB;color:#fff;font-size:29px;font-weight:800}
+.drawer-user .avatar img{width:100%;height:100%;object-fit:cover}
+.drawer-user-copy{min-width:0}
+.drawer-user-copy strong{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font-size:15px;font-weight:800}
+.drawer-user-copy small{display:block;margin-top:8px;color:#3980FF;font-size:14px;font-weight:800}
+.drawer-nav,.drawer-support-nav{display:grid;gap:2px;padding:9px 0}
+.drawer-nav button,.drawer-support-nav button{min-height:48px;width:100%;display:flex;align-items:center;gap:13px;padding:0 10px;border:0;border-bottom:1px solid #273244;border-radius:0;background:transparent;color:#fff;text-align:left;font-size:13px;font-weight:650}
+.drawer-nav button>svg,.drawer-support-nav button>svg,.drawer-theme-row>div>svg,.drawer-logout-wrap svg{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:#9CA3AF;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.drawer-nav button span,.drawer-support-nav button span{flex:1}
+.drawer-nav button>i,.drawer-support-nav button>i{font-style:normal;color:#8792A2;font-size:23px;font-weight:400;line-height:1}
+.drawer-nav button:hover,.drawer-support-nav button:hover{background:#1B2638}
+.drawer-nav button.drawer-special{min-height:49px;margin:4px 0;border:0;border-radius:8px;padding:0 11px}
+.drawer-nav button.drawer-referrals{background:#15244A;color:#C16BFF}
+.drawer-nav button.drawer-referrals svg,.drawer-nav button.drawer-referrals i{stroke:#C16BFF;color:#C16BFF}
+.drawer-nav button.drawer-referrals span{color:#C16BFF;font-weight:800}
+.drawer-nav button.drawer-bonuses{background:#261D1D;color:#F5B91A}
+.drawer-nav button.drawer-bonuses svg,.drawer-nav button.drawer-bonuses i{stroke:#F5B91A;color:#F5B91A}
+.drawer-nav button.drawer-bonuses span{color:#F5B91A;font-weight:800}
+.drawer-theme-row{min-height:53px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-top:1px solid #273244;border-bottom:1px solid #273244;color:#fff;font-size:13px;font-weight:650}
+.drawer-theme-row>div{display:flex;align-items:center;gap:13px}
+.drawer-theme-row .toggle{width:42px;height:23px;flex:0 0 42px;border:0;border-radius:20px;background:#596273;padding:3px}
+.drawer-theme-row .toggle i{display:block;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .18s}
+.drawer-theme-row .toggle.on{background:#2563EB}
+.drawer-theme-row .toggle.on i{transform:translateX(19px)}
+.drawer-support-nav{padding:5px 0 0}
+.drawer-support-nav button{min-height:45px}
+.drawer-logout-wrap{border-top:1px solid #273244;margin-top:auto;padding-top:7px}
+.drawer-logout-wrap>button:first-child{width:100%;min-height:48px;display:flex;align-items:center;gap:13px;padding:0 10px;border:0;background:transparent;color:#F16B79;font-size:13px;font-weight:800;text-align:left}
+.drawer-logout-wrap>button:first-child svg{stroke:#F16B79}
+.drawer-logout-wrap .login-btn,.drawer-logout-wrap .register-btn{width:100%;margin:4px 0;padding:10px;border:1px solid #344256;border-radius:7px;background:#1B2638;color:#fff;font-weight:700}
+.drawer-footer{min-height:34px;display:flex;align-items:center;justify-content:center;gap:9px;border-top:1px solid #273244;color:#8792A2;font-size:10px;letter-spacing:.15px}
+.drawer-footer i{width:7px;height:7px;border-radius:50%;background:#3980FF;box-shadow:0 0 8px #3980FF88}
+#admin-nav{margin-top:8px}
+body.light .drawer{background:#F8FAFC;color:#17232E;border-color:#D7DEE8}
+body.light .drawer-head,body.light .drawer-user,body.light .drawer-nav button,body.light .drawer-theme-row,body.light .drawer-support-nav button,body.light .drawer-logout-wrap,body.light .drawer-footer{border-color:#D7DEE8}
+body.light .drawer-head>strong,body.light .drawer-user-copy strong,body.light .drawer-nav button,body.light .drawer-support-nav button,body.light .drawer-theme-row{color:#17232E}
+body.light .drawer-nav button:hover,body.light .drawer-support-nav button:hover{background:#E8EEF6}
+body.light .drawer-nav button.drawer-referrals{background:#F0E8FF}
+body.light .drawer-nav button.drawer-bonuses{background:#FFF4D8}
+body.light .drawer-nav button.drawer-referrals span,body.light .drawer-nav button.drawer-referrals svg,body.light .drawer-nav button.drawer-referrals i{color:#9A42D7;stroke:#9A42D7}
+body.light .drawer-nav button.drawer-bonuses span,body.light .drawer-nav button.drawer-bonuses svg,body.light .drawer-nav button.drawer-bonuses i{color:#9B6B00;stroke:#9B6B00}
+body.light .drawer-user-copy small{color:#2563EB}
+body.light .drawer-footer{color:#64748B}
+@media(min-width:651px){.drawer{width:340px;max-width:340px}.drawer-user .avatar{width:62px;height:62px;flex-basis:62px}}
+@media(max-height:700px){.drawer-user{min-height:88px}.drawer-user .avatar{width:56px;height:56px;flex-basis:56px}.drawer-nav button{min-height:42px}.drawer-nav button.drawer-special{min-height:44px}.drawer-theme-row{min-height:46px}.drawer-support-nav button{min-height:40px}}
