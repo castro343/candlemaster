@@ -1470,3 +1470,23 @@ body.admin-mode .admin-live-dot{display:inline-block;width:7px;height:7px;margin
   #home-page .chart-head{padding:14px 14px 10px}
   #home-page .chart-wrap.tv-chart-wrap{height:clamp(500px,68vh,760px);min-height:500px;border-radius:0}
 }
+
+
+/* Seamless TradingView integration with the CANDLEMASTER terminal */
+#home-page .chart-panel{
+  background:#0b0e11!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#home-page .tv-chart-wrap{
+  background:#0b0e11!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+#home-page #tv-chart-container,
+#home-page #tv-chart-container iframe{
+  background:#0b0e11!important;
+  border:0!important;
+  outline:0!important;
+}
