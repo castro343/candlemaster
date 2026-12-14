@@ -330,19 +330,19 @@ function renderWithdrawalPage(){
  return `<div class="withdraw-page-shell">
   <section class="withdraw-balance-card"><div class="withdraw-balance-left"><span class="withdraw-currency-icon">KSh</span><div><strong>Available for Withdrawal</strong><small>Verified payout balance unavailable</small></div></div><div class="withdraw-balance-value"><small>KSh</small><strong>—</strong></div></section>
   <div class="withdraw-method-tabs" role="tablist" aria-label="Withdrawal method">
-   <button type="button" class="withdraw-method" data-withdraw-method="mpesa" role="tab" aria-selected="false"><span class="withdraw-method-icon">▣</span><b>M-Pesa</b></button>
-   <button type="button" class="withdraw-method active" data-withdraw-method="bank" role="tab" aria-selected="true"><span class="withdraw-method-icon">▤</span><b>BANK WITHDRAW</b></button>
+   <button type="button" class="withdraw-method active" data-withdraw-method="mpesa" role="tab" aria-selected="true"><span class="withdraw-method-icon">▣</span><b>M-Pesa</b></button>
+   <button type="button" class="withdraw-method" data-withdraw-method="bank" role="tab" aria-selected="false"><span class="withdraw-method-icon">▤</span><b>BANK WITHDRAW</b></button>
   </div>
   <section class="withdraw-form-card" id="withdraw-form-card">
-   <div id="withdraw-mpesa-form" hidden>
+   <div id="withdraw-mpesa-form">
     <label class="withdraw-label" for="withdraw-phone">M-PESA PHONE NUMBER</label><div class="withdraw-readonly-field" id="withdraw-phone">${safe(maskedPhone)}</div>
-    <p class="withdraw-help">Payment destination on your account.</p><button class="withdraw-text-link" id="withdraw-update-phone" type="button">Update phone number</button>
+    <p class="withdraw-help">Payment goes to the number on your account.</p><button class="withdraw-text-link" id="withdraw-update-phone" type="button">Update phone number</button>
     <label class="withdraw-label" for="withdraw-amount">WITHDRAWAL AMOUNT (KES)</label><div class="withdraw-amount-field"><span>KSh</span><input id="withdraw-amount" type="number" inputmode="numeric" min="100" max="150000" step="1" placeholder="Enter amount"></div>
     <div class="withdraw-limits"><span>Min: KSh 100</span><span>Max: KSh 150,000</span></div>
-    <button class="withdraw-submit" type="button" disabled>Withdraw to M-Pesa</button>
-    <p class="withdraw-processing-copy">M-Pesa customer payouts are not currently available.</p>
+    <button class="withdraw-submit" id="withdraw-mpesa-submit" type="button" disabled>Withdraw to M-Pesa</button>
+    <p class="withdraw-processing-copy">M-Pesa customer payouts are not currently available. No money will be deducted or sent from this page.</p>
    </div>
-   <div id="withdraw-bank-form">
+   <div id="withdraw-bank-form" hidden>
     <div class="bank-card-heading"><span class="bank-link-icon" aria-hidden="true">↗</span><h3>Bank payout details</h3></div>
     <p class="bank-warning">Enter your Bank details. Check the details carefully because the withdraw cannot be reversed (format 0040 XXXX XXXX XX).</p>
     <div class="bank-fields">
@@ -353,17 +353,16 @@ function renderWithdrawalPage(){
     <p class="bank-input-help" id="bank-account-help">Enter digits only or separate groups with spaces. Leading zeros are preserved.</p>
     <button class="bank-save-button" id="bank-save-details" type="button" disabled>Save bank details</button>
     <p class="bank-save-status" id="bank-save-status" role="status" aria-live="polite"></p>
+    <section class="withdraw-form-card bank-amount-card">
+     <label class="withdraw-label" for="withdraw-bank-amount">WITHDRAWAL AMOUNT (KES)</label>
+     <div class="withdraw-amount-field"><span>KSh</span><input id="withdraw-bank-amount" type="number" inputmode="numeric" min="100" max="150000" step="1" placeholder="100"></div>
+     <div class="withdraw-limits"><span>Min: KSh 100</span><span>Max: KSh 150,000</span></div>
+     <button class="withdraw-submit bank-withdraw-submit" id="withdraw-bank-submit" type="button" disabled>Withdraw to Bank</button>
+     <p class="withdraw-processing-copy">Funds will be sent to your linked bank account once bank payouts are enabled. Saving your bank details does not initiate a transfer.</p>
+    </section>
    </div>
   </section>
-  <section class="withdraw-form-card bank-amount-card">
-   <label class="withdraw-label" for="withdraw-bank-amount">WITHDRAWAL AMOUNT (KES)</label>
-   <div class="withdraw-amount-field"><span>KSh</span><input id="withdraw-bank-amount" type="number" inputmode="numeric" min="100" max="150000" step="1" placeholder="100"></div>
-   <div class="withdraw-limits"><span>Min: KSh 100</span><span>Max: KSh 150,000</span></div>
-   <button class="withdraw-submit bank-withdraw-submit" id="withdraw-bank-submit" type="button" disabled>Bank Withdraw</button>
-   <p class="withdraw-processing-copy">Funds will be sent to your linked bank account once bank payouts are enabled. Saving your bank details does not initiate a transfer.</p>
-  </section>
- </section>
-</div>`;
+ </div>`;
 }
 function initWithdrawalPage(){
  const root=$('withdraw-form-card');if(!root)return;
@@ -374,6 +373,12 @@ function initWithdrawalPage(){
   root.querySelectorAll('[data-withdraw-method]').forEach(tab=>{const active=tab===button;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));});
  }));
  $('withdraw-update-phone')?.addEventListener('click',()=>openPage('profile'));
+ const mpesaAmount=$('withdraw-amount');
+ mpesaAmount?.addEventListener('input',()=>{
+  const n=Number(mpesaAmount.value);
+  const valid=Number.isInteger(n)&&n>=100&&n<=150000;
+  mpesaAmount.setCustomValidity(mpesaAmount.value&&!valid?'Enter an amount between KSh 100 and KSh 150,000.':'');
+ });
  const bankName=$('bank-name'),holder=$('bank-account-holder'),account=$('bank-account-number'),save=$('bank-save-details'),status=$('bank-save-status');
  const valid=()=>{
   const accountDigits=String(account?.value||'').replace(/[\\s-]/g,'');
@@ -418,7 +423,6 @@ function initWithdrawalPage(){
   const submit=$('withdraw-bank-submit');if(submit)submit.disabled=true;
   amount.setCustomValidity(amount.value&&!isValid?'Enter an amount between KSh 100 and KSh 150,000.':'');
  });
- $('withdraw-bank-submit')?.addEventListener('click',()=>{});
 }
 
 function pageContent(id){
