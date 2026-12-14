@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" href="/branding/logo/logo.png"><link rel="stylesheet" href="style.css?v=ksh-menu-right-fix-18">
+<link rel="icon" type="image/png" href="/branding/logo/logo.png"><link rel="stylesheet" href="style.css?v=ksh-bottom-nav-five-19">
 </head>
 <body class="auth-required">
 <header class="topbar trading-terminal-header">
@@ -129,11 +129,12 @@
   </section>
 </main>
 
-<nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-<button class="active" data-home><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><small>Trade</small></button>
-<button data-page="history"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h8"/></svg><small>History</small></button>
-<button data-page="deposit"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg><small>Deposit</small></button>
-<button data-page="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><small>Account</small></button>
+<nav class="mobile-bottom-nav" aria-label="Bottom navigation">
+<button data-page="profile" aria-label="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><small>Profile</small></button>
+<button data-page="deposit" aria-label="Deposit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.7-.8-1.8-1.2-3.1-1.2-1.7 0-2.9.8-2.9 2s1 1.8 2.8 2.2l.8.2c1.8.4 2.8 1 2.8 2.3 0 1.4-1.3 2.4-3.2 2.4-1.4 0-2.7-.5-3.5-1.5M12 5.5v13"/></svg><small>Deposit</small></button>
+<button data-page="withdraw" aria-label="Withdraw"><svg viewBox="0 0 24 24"><path d="m21 3-7.2 18-3.9-7.1L3 10zM21 3 9.9 13.9"/></svg><small>Withdraw</small></button>
+<button data-page="history" aria-label="History"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-8M22 20V8"/></svg><small>History</small></button>
+<button type="button" id="mobile-more" aria-label="More" aria-haspopup="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><small>More</small></button>
 </nav>
 
 <section id="auth" class="auth-overlay" aria-modal="true" role="dialog">
@@ -158,6 +159,6 @@
   </div>
 </section>
 <footer><span>© CANDLEMASTER54</span><span></span></footer>
-<script type="module" src="script.js?v=candle-menu-10"></script>
+<script type="module" src="script.js?v=candle-bottom-nav-11"></script>
 </body>
 </html>
