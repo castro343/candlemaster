@@ -425,8 +425,27 @@ function initWithdrawalPage(){
  });
 }
 
+
+function initProfilePhoneUpdate(){
+ const input=$('profile-phone-number'),button=$('profile-phone-save'),status=$('profile-phone-status');
+ if(!input||!button)return;
+ button.addEventListener('click',async()=>{
+  const digits=String(input.value||'').replace(/\\D/g,'');
+  if(!/^[17]\\d{8}$/.test(digits)){if(status)status.textContent='Enter a valid Kenyan number with 9 digits after +254.';return;}
+  if(button.dataset.saving==='true')return;
+  button.dataset.saving='true';button.disabled=true;button.textContent='Updating…';
+  try{
+   const {data,error}=await supabase.auth.updateUser({data:{...session.user.user_metadata,phone_e164:'+254'+digits}});
+   if(error)throw error;
+   if(data?.user&&session)session.user=data.user;
+   if(status)status.textContent='Your registered phone number has been updated.';
+  }catch(error){if(status)status.textContent='Could not update your phone number: '+(error.message||'Please try again.');}
+  finally{delete button.dataset.saving;button.disabled=false;button.textContent='Update phone number';}
+ });
+}
+
 function pageContent(id){
- if(id==='profile')return session?'<div class="info-grid"><article class="info-card"><small>DISPLAY NAME</small><strong>'+safe(session.user.user_metadata?.display_name||'Member')+'</strong></article><article class="info-card"><small>EMAIL ADDRESS</small><strong>'+safe(session.user.email)+'</strong></article><article class="info-card"><small>ACCOUNT BALANCE</small><strong>'+money(accountMode==='live'?0:walletUsd)+'</strong></article></div>':'<div class="status-note">Sign in to view your account details.</div>';
+ if(id==='profile')return session?'<div class="info-grid"><article class="info-card"><small>DISPLAY NAME</small><strong>'+safe(session.user.user_metadata?.display_name||'Member')+'</strong></article><article class="info-card"><small>EMAIL ADDRESS</small><strong>'+safe(session.user.email)+'</strong></article><article class="info-card"><small>ACCOUNT BALANCE</small><strong>'+money(accountMode==='live'?0:walletUsd)+'</strong></article></div><section class="withdraw-form-card profile-phone-card"><h3>Registered M-Pesa number</h3><p class="withdraw-help">Update the phone number used for account payment details.</p><label class="withdraw-label" for="profile-phone-number">PHONE NUMBER</label><div class="auth-phone-wrap"><span>+254</span><input id="profile-phone-number" type="tel" inputmode="numeric" maxlength="9" placeholder="7XX XXX XXX" value="'+safe(String(session.user.user_metadata?.phone_e164||'').replace(/^\\+254/,''))+'"></div><button id="profile-phone-save" class="withdraw-submit" type="button">Update phone number</button><p id="profile-phone-status" class="bank-save-status" role="status" aria-live="polite"></p></section>':'<div class="status-note">Sign in to view your account details.</div>';
  if(id==='withdraw')return renderWithdrawalPage();
  if(id==='history')return '<div id="history-list" class="page-copy">Loading trade history…</div>';
  if(id==='deposit')return renderDepositPage();
@@ -520,7 +539,7 @@ async function openPage(id){
  if(document.body.classList.contains('admin-mode')&&id!=='admin')return;
  showDrawer(false);$('home-page').classList.remove('active');$('subpage').classList.add('active');
  $('back-home').classList.toggle('hidden',document.body.classList.contains('admin-mode'));
- $('subpage-title').textContent=document.body.classList.contains('admin-mode')?'Administration':pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?'Merchant payments, customer deposits and account security.':pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='deposit')initDepositPage();if(id==='withdraw')initWithdrawalPage();if(id==='admin'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
+ $('subpage-title').textContent=document.body.classList.contains('admin-mode')?'Administration':pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?'Merchant payments, customer deposits and account security.':pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='profile')initProfilePhoneUpdate();if(id==='deposit')initDepositPage();if(id==='withdraw')initWithdrawalPage();if(id==='admin'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
  $('withdraw-support-float')?.classList.toggle('hidden',id!=='withdraw');
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
  document.querySelectorAll('[data-home]').forEach(b=>b.classList.remove('active'));
