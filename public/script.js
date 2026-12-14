@@ -139,6 +139,8 @@ async function showSession(s){
  syncTradeButton();
 }
 let authMode='register',recoveryFlow=false;
+function friendlyAuthError(error,mode=authMode){const raw=String(error?.message||'').toLowerCase();if(raw.includes('invalid login')||raw.includes('invalid credentials'))return 'Email or password is incorrect. Please try again.';if(raw.includes('email not confirmed'))return 'Please confirm your email address before signing in.';if(raw.includes('already registered')||raw.includes('already been registered'))return 'An account with this email already exists. Please log in instead.';if(raw.includes('password should be')||raw.includes('at least 6'))return 'Your password must contain at least 6 characters.';if(raw.includes('rate limit')||raw.includes('too many requests'))return 'Too many attempts. Please wait a moment and try again.';if(raw.includes('network')||raw.includes('fetch'))return 'Connection problem. Check your internet and try again.';if(raw.includes('user not found'))return 'We could not find an account with those details.';return mode==='register'?'We could not create your account right now. Please check your details and try again.':mode==='recovery'?'We could not reset your password. Please request a new reset link and try again.':'We could not sign you in. Please check your details and try again.';}
+function setAuthBusy(busy,label='Please wait…'){const button=$('auth-submit');if(!button)return;button.disabled=busy;button.innerHTML=busy?'<span class="auth-button-spinner" aria-hidden="true"></span><span>'+safe(label)+'</span>':(authMode==='register'?'Create Account':authMode==='recovery'?'Reset Password':'Log In');}
 function setAuthMode(mode){
  authMode=['login','recovery'].includes(mode)?mode:'register';
  const registering=authMode==='register',recovering=authMode==='recovery';
@@ -158,7 +160,7 @@ function setAuthMode(mode){
  $('forgot-password').classList.toggle('hidden',authMode!=='login');
  $('auth-switch-prompt').textContent=registering?'Already have an account?':recovering?'Already reset it?':'New to CANDLEMASTER?';
  $('auth-switch-action').textContent=registering?'Log In':recovering?'Back to Log In':'Create Account';
- $('auth-switch-copy').classList.toggle('hidden',false);
+ $('auth-switch-copy')?.classList.toggle('hidden',false);
  $('password').autocomplete=registering||recovering?'new-password':'current-password';
  $('password').placeholder=recovering?'Enter your new password':'At least 6 characters';
  $('password').required=true;
@@ -188,8 +190,8 @@ function wirePasswordToggle(inputId,buttonId){
 wirePasswordToggle('password','toggle-password');wirePasswordToggle('confirm-password','toggle-confirm-password');
 $('auth-form').onsubmit=async e=>{
  e.preventDefault();
- const button=$('auth-submit');button.disabled=true;button.textContent=authMode==='register'?'Creating account…':authMode==='recovery'?'Resetting password…':'Signing in…';
- $('auth-message').textContent=authMode==='register'?'Creating your account…':authMode==='recovery'?'Updating your password securely…':'Signing in…';
+ const button=$('auth-submit');setAuthBusy(true,authMode==='register'?'Creating account…':authMode==='recovery'?'Updating password…':'Signing in…');
+ $('auth-message').textContent='';
  try{
   const email=$('email').value.trim(),password=$('password').value;
   if(authMode==='recovery'){
@@ -213,15 +215,15 @@ $('auth-form').onsubmit=async e=>{
     display_name:fullName,phone_e164:'+254'+digits,referral_source:$('referral-source').value||null
    }}});
    if(error)throw error;
-   if(data.session){$('auth-message').textContent='Account created. Opening your account…'}
+   if(data.session){$('auth-message').textContent='';}
    else{$('auth-message').textContent='Account created. Please check your email to confirm your account, then log in.';setAuthMode('login')}
   }else{
    const {error}=await supabase.auth.signInWithPassword({email,password});
    if(error)throw error;
-   $('auth-message').textContent='Signed in. Loading your account…';
+   $('auth-message').textContent='';
   }
- }catch(error){$('auth-message').textContent=error.message||'Authentication failed. Please try again.'}
- finally{button.disabled=false;button.textContent=authMode==='register'?'Create Account':authMode==='recovery'?'Reset Password':'Log In'}
+ }catch(error){$('auth-message').textContent=friendlyAuthError(error,authMode)}
+ finally{setAuthBusy(false)}
 };
 async function performLogout(){if(!session)return;const ok=window.confirm('Are you sure you want to log out of CANDLEMASTER54?');if(!ok)return;const button=$('drawer-logout');if(button){button.disabled=true}try{const {error}=await supabase.auth.signOut();if(error)throw error;showDrawer(false)}catch(error){window.alert(error.message||'Could not sign out. Please try again.')}finally{if(button)button.disabled=false}}
 $('drawer-logout').onclick=performLogout;
