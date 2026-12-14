@@ -570,10 +570,91 @@ function initReferralPage(){
   catch(e){field.focus();field.select();if(status)status.textContent='Select and copy the referral link manually.';}
  });
 }
+
+let historyTab='trades';
+const historyData={trades:null,deposits:null,withdrawals:null};
+const historyLoading={trades:false,deposits:false,withdrawals:false};
+const historyErrors={trades:'',deposits:'',withdrawals:''};
+function historyDate(value){
+ if(!value)return '—';
+ const date=new Date(value);
+ return Number.isNaN(date.getTime())?'—':date.toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'});
+}
+function historyAmount(value){
+ return 'KSh '+Number(value||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function historyStatus(value){
+ const raw=String(value||'pending').toLowerCase();
+ if(['succeeded','success','completed','complete','paid'].includes(raw))return ['Completed','success'];
+ if(['failed','cancelled','canceled','rejected'].includes(raw))return ['Failed','danger'];
+ if(['processing','initiated','queued'].includes(raw))return ['Processing','info'];
+ return ['Pending','warning'];
+}
+function historyEmpty(icon,title,detail=''){
+ return '<div class="history-empty"><span class="history-empty-icon">'+icon+'</span><strong>'+title+'</strong>'+(detail?'<p>'+detail+'</p>':'')+'</div>';
+}
+function renderHistoryContent(tab){
+ const root=$('history-table-content');if(!root)return;
+ if(!session){root.innerHTML=historyEmpty('◷','Sign in to view your history','Your account transactions will appear here after you sign in.');return;}
+ if(historyLoading[tab]){root.innerHTML='<div class="history-loading"><span class="history-loader"></span>Loading '+tab+'…</div>';return;}
+ if(historyErrors[tab]){root.innerHTML='<div class="history-error">'+safe(historyErrors[tab])+'<button type="button" id="history-retry">Try again</button></div>';$('history-retry')?.addEventListener('click',()=>loadHistoryTab(tab,true));return;}
+ const rows=historyData[tab]||[];
+ if(tab==='trades'){
+  if(!rows.length){root.innerHTML=historyEmpty('◷','No trades yet');return;}
+  root.innerHTML='<div class="history-table-scroll"><table class="history-table trades-history-table"><thead><tr><th>DATE</th><th>PAIR</th><th>DIR</th><th>STAKE</th><th>PAYOUT</th><th>OUTCOME</th></tr></thead><tbody>'+rows.map(t=>{
+   const pnl=Number(t.virtual_pnl_usd||0),open=String(t.status||'').toLowerCase()==='open';
+   const outcome=open?['PENDING','warning']:pnl>0?['WIN','success']:['LOSS','danger'];
+   const payout=Number(t.stake_usd||0)+(open?0:pnl);
+   const dir=String(t.side||'').toUpperCase();
+   return '<tr><td>'+safe(historyDate(t.created_at))+'</td><td class="history-pair">'+safe(t.symbol||'—')+'</td><td><span class="history-pill '+(dir==='BUY'?'success':'danger')+'">'+safe(dir||'—')+'</span></td><td>'+safe(money(Number(t.stake_usd||0)))+'</td><td>'+safe(money(payout))+'</td><td><span class="history-pill '+outcome[1]+'">'+outcome[0]+'</span></td></tr>';
+  }).join('')+'</tbody></table></div>';
+  return;
+ }
+ if(tab==='deposits'){
+  if(!rows.length){root.innerHTML=historyEmpty('⇩','No deposits yet');return;}
+  root.innerHTML='<div class="history-table-scroll"><table class="history-table"><thead><tr><th>DATE</th><th>METHOD</th><th>AMOUNT</th><th>REFERENCE</th><th>STATUS</th></tr></thead><tbody>'+rows.map(x=>{
+   const status=historyStatus(x.status),ref=x.provider_receipt||String(x.id||'').slice(0,12)||'—';
+   return '<tr><td>'+safe(historyDate(x.initiated_at))+'</td><td>M-Pesa</td><td>'+safe(historyAmount(x.amount_kes))+'</td><td class="history-reference">'+safe(ref)+'</td><td><span class="history-pill '+status[1]+'">'+status[0]+'</span></td></tr>';
+  }).join('')+'</tbody></table></div>';
+  return;
+ }
+ root.innerHTML=historyEmpty('⇧','No withdrawals yet','Withdrawal payouts are not currently enabled, so no payout transactions can be recorded.');
+}
+async function loadHistoryTab(tab,force=false){
+ if(!session){renderHistoryContent(tab);return;}
+ if(historyData[tab]!==null&&!force){renderHistoryContent(tab);return;}
+ historyLoading[tab]=true;historyErrors[tab]='';renderHistoryContent(tab);
+ try{
+  if(tab==='trades'){const d=await api('/api/trades');historyData.trades=(d.trades||[]).slice().sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));}
+  else if(tab==='deposits'){const d=await api('/api/deposits');historyData.deposits=(d.deposits||[]).slice().sort((a,b)=>new Date(b.initiated_at||0)-new Date(a.initiated_at||0));}
+  else historyData.withdrawals=[];
+ }catch(error){historyErrors[tab]=error.message||'Could not load transaction history.';}
+ finally{historyLoading[tab]=false;if(historyTab===tab)renderHistoryContent(tab);}
+}
+function initHistoryPage(){
+ const root=$('history-page');if(!root)return;
+ root.querySelectorAll('[data-history-tab]').forEach(button=>button.addEventListener('click',()=>{
+  historyTab=button.dataset.historyTab;
+  root.querySelectorAll('[data-history-tab]').forEach(tab=>{const active=tab===button;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));});
+  loadHistoryTab(historyTab);
+ }));
+ $('history-menu-open')?.addEventListener('click',()=>showDrawer(true));
+ $('history-back-trading')?.addEventListener('click',()=>$('back-home').click());
+ root.querySelectorAll('[data-history-tab]').forEach(tab=>{const active=tab.dataset.historyTab===historyTab;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));});
+ loadHistoryTab(historyTab);
+}
+function renderHistoryPage(){
+ return '<section id="history-page" class="history-page-shell">'+
+ '<header class="history-topbar"><button type="button" id="history-menu-open" class="history-menu-button" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><strong class="history-brand">CANDLEMASTER54</strong><button type="button" id="history-back-trading" class="history-trading-link"><svg viewBox="0 0 24 24"><path d="m14 18-6-6 6-6"/></svg><span>TRADING</span></button></header>'+
+ '<div class="history-page-heading"><h1>Transaction History</h1><p>Your trades, deposits, and withdrawals</p></div>'+
+ '<div class="history-tabs" role="tablist" aria-label="Transaction category"><button type="button" data-history-tab="trades" class="active" role="tab" aria-selected="true">Trades</button><button type="button" data-history-tab="deposits" role="tab" aria-selected="false">Deposits</button><button type="button" data-history-tab="withdrawals" role="tab" aria-selected="false">Withdrawals</button></div>'+
+ '<section class="history-table-card" aria-live="polite"><div id="history-table-content">'+historyEmpty('◷','Loading history…')+'</div></section></section>';
+}
+
 function pageContent(id){
  if(id==='profile')return renderProfilePage();
  if(id==='withdraw')return renderWithdrawalPage();
- if(id==='history')return '<div id="history-list" class="page-copy">Loading trade history…</div>';
+ if(id==='history')return renderHistoryPage();
  if(id==='deposit')return renderDepositPage();
  if(id==='admin')return '<div id="admin-dashboard" class="admin-dashboard"><div class="status-note">Loading administrator data…</div></div>';
  if(id==='referrals')return renderReferralPage();
@@ -664,17 +745,18 @@ async function openPage(id){
  if(!pages[id])return;
  document.body.classList.toggle('profile-page-active',id==='profile');
  document.body.classList.toggle('affiliate-page-active',id==='referrals');
+ document.body.classList.toggle('history-page-active',id==='history');
  if(document.body.classList.contains('admin-mode')&&id!=='admin')return;
  showDrawer(false);$('home-page').classList.remove('active');$('subpage').classList.add('active');
  $('back-home').classList.toggle('hidden',document.body.classList.contains('admin-mode'));
- $('subpage-title').textContent=document.body.classList.contains('admin-mode')?'Administration':pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?'Merchant payments, customer deposits and account security.':pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='profile'){initProfilePhoneUpdate();$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>$('back-home').click());}if(id==='deposit')initDepositPage();if(id==='withdraw')initWithdrawalPage();if(id==='referrals')initReferralPage();if(id==='admin'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
- $('withdraw-support-float')?.classList.toggle('hidden',!['withdraw','profile','referrals'].includes(id));
+ $('subpage-title').textContent=document.body.classList.contains('admin-mode')?'Administration':pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?'Merchant payments, customer deposits and account security.':pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='history')initHistoryPage();if(id==='profile'){initProfilePhoneUpdate();$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>$('back-home').click());}if(id==='deposit')initDepositPage();if(id==='withdraw')initWithdrawalPage();if(id==='referrals')initReferralPage();if(id==='admin'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
+ $('withdraw-support-float')?.classList.toggle('hidden',!['withdraw','profile','referrals','history'].includes(id));
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
  document.querySelectorAll('[data-home]').forEach(b=>b.classList.remove('active'));
- if(id==='history'){if(!session)$('history-list').textContent='Sign in to view trade history.';else try{await refreshHistory()}catch(e){$('history-list').textContent=e.message}}
+ 
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));
-$('back-home').onclick=()=>{document.body.classList.remove('profile-page-active');if(document.body.classList.contains('admin-mode'))return;$('subpage').classList.remove('active');$('home-page').classList.add('active');document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('[data-home]').forEach(b=>b.classList.add('active'));};document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('back-home').click()}));
+$('back-home').onclick=()=>{document.body.classList.remove('profile-page-active','history-page-active');if(document.body.classList.contains('admin-mode'))return;$('subpage').classList.remove('active');$('home-page').classList.add('active');document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('[data-home]').forEach(b=>b.classList.add('active'));};document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('back-home').click()}));
 function applyTheme(light){document.body.classList.toggle('light',light);const toggle=$('theme-toggle');toggle.classList.toggle('on',!light);toggle.setAttribute('aria-pressed',String(!light));try{localStorage.setItem('candlemaster-theme',light?'light':'dark')}catch{}}
 let savedTheme='dark';try{savedTheme=localStorage.getItem('candlemaster-theme')||'dark'}catch{}
 applyTheme(savedTheme==='light');
