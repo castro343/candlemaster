@@ -323,8 +323,9 @@ function initDepositPage(){
 function renderWithdrawalPage(){
  const meta=session?.user?.user_metadata||{};
  const rawPhone=String(meta.phone_e164||meta.phone||'');
- const digits=rawPhone.replace(/\\D/g,'');
- const maskedPhone=digits.length>=7?digits.slice(0,4)+'***'+digits.slice(-3):'No M-Pesa number on file';
+ const digits=rawPhone.replace(/\D/g,'');
+ const localPhone=digits.startsWith('254')?'0'+digits.slice(3):digits.startsWith('0')?digits:'0'+digits;
+ const maskedPhone=localPhone.length>=10?localPhone.slice(0,4)+'***'+localPhone.slice(-3):'No M-Pesa number on file';
  const bankName=String(meta.bank_name||'');
  const accountName=String(meta.account_holder_name||meta.bank_account_name||'');
  const rawAccount=String(meta.bank_account_number||'');
