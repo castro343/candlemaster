@@ -1,7 +1,7 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import {SUPABASE_URL,SUPABASE_KEY,API_BASE} from './config.js?v=auth-fix-20261211';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
-let tradeInProgress=false,session=null,walletUsd=100000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',chartSymbol='BTC/USDT',price=null,lastQuoteAt=0,displayCurrency='KES',headerCurrency='KES',kesPerUsd=null,exchangeRates={USD:1},quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,lastCandle=null,chartData=[];
+let tradeInProgress=false,session=null,walletUsd=1000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',chartSymbol='BTC/USDT',price=null,lastQuoteAt=0,displayCurrency='KES',headerCurrency='KES',kesPerUsd=null,exchangeRates={USD:1},quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,lastCandle=null,chartData=[];
 const money=n=>{if(!Number.isFinite(kesPerUsd)||kesPerUsd<=0)return'KSh —';const v=Number(n||0)*kesPerUsd;return'KSh '+v.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
