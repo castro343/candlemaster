@@ -438,14 +438,45 @@ function initProfilePhoneUpdate(){
    const {data,error}=await supabase.auth.updateUser({data:{...session.user.user_metadata,phone_e164:'+254'+digits}});
    if(error)throw error;
    if(data?.user&&session)session.user=data.user;
-   if(status)status.textContent='Your registered phone number has been updated.';
+   if(status)status.textContent='Your registered phone number has been updated.';const phoneText=profilePhoneDisplay();document.querySelectorAll('.profile-identity-copy>p').forEach(el=>el.textContent=phoneText);const phoneCard=document.querySelectorAll('.profile-info-card strong')[1];if(phoneCard)phoneCard.textContent=phoneText;
   }catch(error){if(status)status.textContent='Could not update your phone number: '+(error.message||'Please try again.');}
   finally{delete button.dataset.saving;button.disabled=false;button.textContent='Update phone number';}
  });
 }
 
+function profilePhoneDisplay(){
+ const raw=String(session?.user?.user_metadata?.phone_e164||session?.user?.user_metadata?.phone||'').trim();
+ const digits=raw.replace(/\D/g,'');
+ if(!digits)return 'Phone number not added';
+ const local=digits.startsWith('254')?'0'+digits.slice(3):digits.startsWith('0')?digits:digits;
+ return local.length>=7?local.slice(0,4)+'***'+local.slice(-3):'•••••••';
+}
+function renderProfilePage(){
+ if(!session)return '<div class="status-note">Sign in to view your account details.</div>';
+ const meta=session.user.user_metadata||{};
+ const username=String(meta.display_name||meta.username||session.user.email?.split('@')[0]||'Member');
+ const initial=safe((username.trim()[0]||'C').toUpperCase());
+ const phone=profilePhoneDisplay();
+ const accountType=String(meta.account_type||meta.accountType||(String(session.user.email||'').toLowerCase()==='candlemaster.admin@gmail.com'?'Administrator':'Standard'));
+ const balance=accountMode==='live'?'—':money(walletUsd);
+ const phoneDigits=String(meta.phone_e164||meta.phone||'').replace(/^\+254/,'').replace(/^0/,'');
+ return '<div class="profile-page-shell">'+
+  '<header class="profile-page-topbar"><button type="button" class="profile-menu-button" id="profile-menu-open" aria-label="Open account menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><strong class="profile-brand">CANDLEMASTER54</strong><button type="button" class="profile-trading-link" id="profile-back-trading"><span>‹</span> TRADING</button></header>'+
+  '<div class="profile-page-heading"><h1>Account Profile</h1><p>Manage your account details and security</p></div>'+
+  '<section class="profile-main-card">'+
+   '<div class="profile-identity"><div class="profile-avatar">'+initial+'</div><div class="profile-identity-copy"><h2>'+safe(username)+'</h2><p>'+safe(phone)+'</p><span class="profile-account-badge">'+safe(accountType.toUpperCase())+' ACCOUNT</span></div></div>'+
+   '<div class="profile-stats"><div class="profile-stat profile-stat-balance"><strong>'+safe(balance)+'</strong><small>BALANCE</small></div><div class="profile-stat"><strong>Active</strong><small>STATUS</small></div><div class="profile-stat"><strong>—</strong><small>FOLLOWING</small></div><div class="profile-stat profile-stat-liked"><strong>—</strong><small>LIKED</small></div></div>'+
+   '<div class="profile-info-list">'+
+    '<article class="profile-info-card"><span class="profile-info-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span><div><small>Username</small><strong>'+safe(username)+'</strong></div></article>'+
+    '<article class="profile-info-card"><span class="profile-info-icon"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.5a15 15 0 0 0 6 6l1.5-2 4 1.5v3c0 1.1-.9 2-2 2A15.5 15.5 0 0 1 4.5 5.5c0-1.1.9-2 2-2z"/></svg></span><div><small>Phone Number</small><strong>'+safe(phone)+'</strong></div></article>'+
+    '<article class="profile-info-card"><span class="profile-info-icon"><svg viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.6-2.9 8-7 10-4.1-2-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span><div><small>Account Type</small><strong>'+safe(accountType)+'</strong></div></article>'+
+   '</div>'+
+  '</section>'+
+  '<section class="profile-edit-card"><div class="profile-edit-heading"><h3>Phone number management</h3><p>Keep your registered M-Pesa number up to date.</p></div><label class="withdraw-label" for="profile-phone-number">KENYAN PHONE NUMBER</label><div class="auth-phone-wrap"><span>+254</span><input id="profile-phone-number" type="tel" inputmode="numeric" maxlength="9" placeholder="7XX XXX XXX" value="'+safe(phoneDigits)+'"></div><button id="profile-phone-save" class="withdraw-submit" type="button">Update phone number</button><p id="profile-phone-status" class="bank-save-status" role="status" aria-live="polite"></p></section>'+
+ '</div>';
+}
 function pageContent(id){
- if(id==='profile')return session?'<div class="info-grid"><article class="info-card"><small>DISPLAY NAME</small><strong>'+safe(session.user.user_metadata?.display_name||'Member')+'</strong></article><article class="info-card"><small>EMAIL ADDRESS</small><strong>'+safe(session.user.email)+'</strong></article><article class="info-card"><small>ACCOUNT BALANCE</small><strong>'+money(accountMode==='live'?0:walletUsd)+'</strong></article></div><section class="withdraw-form-card profile-phone-card"><h3>Registered M-Pesa number</h3><p class="withdraw-help">Update the phone number used for account payment details.</p><label class="withdraw-label" for="profile-phone-number">PHONE NUMBER</label><div class="auth-phone-wrap"><span>+254</span><input id="profile-phone-number" type="tel" inputmode="numeric" maxlength="9" placeholder="7XX XXX XXX" value="'+safe(String(session.user.user_metadata?.phone_e164||'').replace(/^\+254/,''))+'"></div><button id="profile-phone-save" class="withdraw-submit" type="button">Update phone number</button><p id="profile-phone-status" class="bank-save-status" role="status" aria-live="polite"></p></section>':'<div class="status-note">Sign in to view your account details.</div>';
+ if(id==='profile')return renderProfilePage();
  if(id==='withdraw')return renderWithdrawalPage();
  if(id==='history')return '<div id="history-list" class="page-copy">Loading trade history…</div>';
  if(id==='deposit')return renderDepositPage();
@@ -536,16 +567,17 @@ async function loadAdminDashboard(){
 }
 async function openPage(id){
  if(!pages[id])return;
+ document.body.classList.toggle('profile-page-active',id==='profile');
  if(document.body.classList.contains('admin-mode')&&id!=='admin')return;
  showDrawer(false);$('home-page').classList.remove('active');$('subpage').classList.add('active');
  $('back-home').classList.toggle('hidden',document.body.classList.contains('admin-mode'));
- $('subpage-title').textContent=document.body.classList.contains('admin-mode')?'Administration':pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?'Merchant payments, customer deposits and account security.':pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='profile')initProfilePhoneUpdate();if(id==='deposit')initDepositPage();if(id==='withdraw')initWithdrawalPage();if(id==='admin'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
- $('withdraw-support-float')?.classList.toggle('hidden',id!=='withdraw');
+ $('subpage-title').textContent=document.body.classList.contains('admin-mode')?'Administration':pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?'Merchant payments, customer deposits and account security.':pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='profile'){initProfilePhoneUpdate();$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>$('back-home').click());}if(id==='deposit')initDepositPage();if(id==='withdraw')initWithdrawalPage();if(id==='admin'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
+ $('withdraw-support-float')?.classList.toggle('hidden',!['withdraw','profile'].includes(id));
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
  document.querySelectorAll('[data-home]').forEach(b=>b.classList.remove('active'));
  if(id==='history'){if(!session)$('history-list').textContent='Sign in to view trade history.';else try{await refreshHistory()}catch(e){$('history-list').textContent=e.message}}
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));
-$('back-home').onclick=()=>{if(document.body.classList.contains('admin-mode'))return;$('subpage').classList.remove('active');$('home-page').classList.add('active');document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('[data-home]').forEach(b=>b.classList.add('active'));};document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('back-home').click()}));
+$('back-home').onclick=()=>{document.body.classList.remove('profile-page-active');if(document.body.classList.contains('admin-mode'))return;$('subpage').classList.remove('active');$('home-page').classList.add('active');document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('[data-home]').forEach(b=>b.classList.add('active'));};document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('back-home').click()}));
 $('theme-toggle').onclick=()=>{const light=document.body.classList.toggle('light');$('theme-toggle').classList.toggle('on',!light);$('theme-toggle').setAttribute('aria-pressed',String(!light));};
 setAccountMode('demo');setSide('buy');refreshCurrencyLabels();renderWallet();loadExchangeRate();loadMarket();supabase.auth.onAuthStateChange((event,nextSession)=>{session=nextSession;if(['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT'].includes(event)){queueMicrotask(()=>showSession(nextSession).catch(error=>{console.error('[auth UI]',error);$('auth-message').textContent=error.message||'Could not load your account.';const button=$('auth-form')?.querySelector('button[type="submit"]');if(button){button.disabled=false;button.textContent='Sign in'}}))}});window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.contains('active'))refreshPositions()},5000);
