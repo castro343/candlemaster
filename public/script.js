@@ -85,12 +85,88 @@ function renderWallet(){const live=accountMode==='live';$('wallet').textContent=
 async function loadWallet(){const d=await api('/api/me');walletUsd=Number(d.virtualWallet.balance_usd);renderWallet()}
 async function refreshPositions(){const p=$('positions-preview');if(!p||!session)return;try{const d=await api('/api/trades'),open=(d.trades||[]).filter(t=>t.status==='open');p.innerHTML=open.length?'<div class="positions-heading">OPEN POSITIONS <span>'+open.length+'</span></div>'+open.map(t=>'<article class="position-card"><div class="position-top"><b>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+'</b><strong class="'+(Number(t.floating_pnl_usd)>=0?'pnl-positive':'pnl-negative')+'">'+money(t.floating_pnl_usd)+'</strong></div><div class="position-meta"><span>Stake '+money(t.stake_usd)+'</span><span>Entry '+Number(t.entry_price).toFixed(5)+'</span><span>Now '+Number(t.current_price).toFixed(5)+'</span></div></article>').join(''):'<div class="positions-empty">No open demo positions.</div>'}catch(e){p.innerHTML='<div class="positions-empty">'+safe(e.message)+'</div>'}}
 async function refreshHistory(){const el=$('history-list');if(!el||!session)return;const d=await api('/api/trades');el.innerHTML=(d.trades||[]).length?d.trades.map(t=>{const pnl=Number(t.virtual_pnl_usd||0);return '<div class="history-row"><span>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+' · '+money(t.stake_usd)+'<small>'+safe(t.status.toUpperCase())+' · '+new Date(t.created_at).toLocaleString()+'</small></span><b class="'+(pnl>=0?'pnl-positive':'pnl-negative')+'">'+(pnl>0?'+':'')+money(pnl)+'</b></div>'}).join(''):'No orders yet.'}
-async function showSession(s){session=s;$('open-login').classList.toggle('hidden',!!s);$('open-register').classList.toggle('hidden',!!s);$('logout').classList.toggle('hidden',!s);if(s){const isAdmin=await checkAdminAccess();$('drawer-name').textContent=s.user.user_metadata?.display_name||s.user.email.split('@')[0];$('drawer-email').textContent=s.user.email;try{await loadWallet();await refreshPositions()}catch(e){$('trade-message').textContent=e.message}$('auth').classList.add('hidden');if(isAdmin&&$('home-page').classList.contains('active'))await openPage('admin')}else{$('admin-nav')?.classList.add('hidden');$('drawer-name').textContent='Guest account';$('drawer-email').textContent='Sign in to access your account';walletUsd=100000;renderWallet();if($('positions-preview'))$('positions-preview').innerHTML=''}syncTradeButton()}
-function authOpen(){$('auth').classList.remove('hidden');$('auth-title').textContent='Welcome back';$('email').focus()}
-$('open-login').onclick=authOpen;$('open-register').onclick=authOpen;$('close-auth').onclick=()=>$('auth').classList.add('hidden');$('auth').onclick=e=>{if(e.target===$('auth'))$('auth').classList.add('hidden')};
-$('auth-form').onsubmit=async e=>{e.preventDefault();const button=$('auth-form').querySelector('button[type="submit"]');if(button){button.disabled=true;button.textContent='Signing in…'}$('auth-message').textContent='Signing in…';try{const {error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;$('auth-message').textContent='Signed in. Loading your account…'}catch(error){$('auth-message').textContent=error.message||'Sign-in failed. Please try again.';if(button){button.disabled=false;button.textContent='Sign in'}}};
-$('signup').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;if(!email||password.length<6){$('auth-message').textContent='Enter a valid email and password of at least 6 characters.';return}try{const {data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name:$('display-name').value.trim()}}});if(error)throw error;$('auth-message').textContent=data.session?'Account created. Loading your account…':'Account created. Sign in to continue.'}catch(error){$('auth-message').textContent=error.message||'Could not create account.'}};
-$('logout').onclick=async()=>{await supabase.auth.signOut();session=null;await showSession(null)};
+async function showSession(s){
+ session=s;
+ document.body.classList.toggle('auth-required',!s);
+ $('open-login').classList.toggle('hidden',!!s);$('open-register').classList.toggle('hidden',!!s);$('logout').classList.toggle('hidden',!s);
+ if(s){
+  $('auth').classList.add('hidden');
+  const isAdmin=await checkAdminAccess();
+  document.body.classList.toggle('admin-mode',isAdmin);
+  $('drawer-name').textContent=s.user.user_metadata?.display_name||s.user.email.split('@')[0];
+  $('drawer-email').textContent=s.user.email;
+  if(isAdmin){
+   $('home-page').classList.remove('active');$('subpage').classList.add('active');
+   await openPage('admin');
+  }else{
+   $('subpage').classList.remove('active');$('home-page').classList.add('active');
+   try{await loadWallet();await refreshPositions()}catch(e){$('trade-message').textContent=e.message}
+  }
+ }else{
+  document.body.classList.remove('admin-mode');$('admin-nav')?.classList.add('hidden');
+  $('drawer-name').textContent='Guest account';$('drawer-email').textContent='Sign in to access your account';
+  walletUsd=100000;renderWallet();if($('positions-preview'))$('positions-preview').innerHTML='';
+  $('auth').classList.remove('hidden');setAuthMode('register');
+ }
+ syncTradeButton();
+}
+let authMode='register';
+function setAuthMode(mode){
+ authMode=mode==='login'?'login':'register';
+ const registering=authMode==='register';
+ $('auth-title').textContent=registering?'Create your account':'Welcome back';
+ $('auth-submit').textContent=registering?'Create Account':'Log In';
+ $('register-fields').classList.toggle('hidden',!registering);
+ $('confirm-password-field').classList.toggle('hidden',!registering);
+ $('terms-row').classList.toggle('hidden',!registering);
+ $('display-name').required=registering;$('phone-number').required=registering;
+ $('confirm-password').required=registering;$('terms-accepted').required=registering;
+ $('auth-mode-register').classList.toggle('active',registering);
+ $('auth-mode-login').classList.toggle('active',!registering);
+ $('auth-switch-prompt').textContent=registering?'Already have an account?':'New to CANDLEMASTER?';
+ $('auth-switch-action').textContent=registering?'Log In':'Create Account';
+ $('password').autocomplete=registering?'new-password':'current-password';
+ $('auth-message').textContent='';
+}
+function authOpen(mode='login'){$('auth').classList.remove('hidden');setAuthMode(mode);$('email').focus()}
+$('open-login').onclick=()=>authOpen('login');$('open-register').onclick=()=>authOpen('register');
+$('auth-mode-register').onclick=()=>setAuthMode('register');$('auth-mode-login').onclick=()=>setAuthMode('login');
+$('auth-switch-action').onclick=()=>setAuthMode(authMode==='register'?'login':'register');
+$('close-auth')?.addEventListener('click',()=>{if(session)$('auth').classList.add('hidden')});
+$('auth').onclick=e=>{if(e.target===$('auth')&&session)$('auth').classList.add('hidden')};
+function wirePasswordToggle(inputId,buttonId){
+ const input=$(inputId),button=$(buttonId);button.onclick=()=>{const show=input.type==='password';input.type=show?'text':'password';button.textContent=show?'Hide':'Show'};
+}
+wirePasswordToggle('password','toggle-password');wirePasswordToggle('confirm-password','toggle-confirm-password');
+$('auth-form').onsubmit=async e=>{
+ e.preventDefault();
+ const button=$('auth-submit');button.disabled=true;button.textContent=authMode==='register'?'Creating account…':'Signing in…';
+ $('auth-message').textContent=authMode==='register'?'Creating your account…':'Signing in…';
+ try{
+  const email=$('email').value.trim(),password=$('password').value;
+  if(authMode==='register'){
+   const fullName=$('display-name').value.trim();
+   const digits=$('phone-number').value.replace(/\\D/g,'');
+   if(!fullName)throw Error('Enter your full name.');
+   if(!/^[17]\\d{8}$/.test(digits))throw Error('Enter a valid Kenyan phone number after +254.');
+   if(password.length<6)throw Error('Password must contain at least 6 characters.');
+   if(password!==$('confirm-password').value)throw Error('Your passwords do not match.');
+   if(!$('terms-accepted').checked)throw Error('Please agree to the Terms & Community Rules.');
+   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{
+    display_name:fullName,phone_e164:'+254'+digits,referral_source:$('referral-source').value||null
+   }}});
+   if(error)throw error;
+   if(data.session){$('auth-message').textContent='Account created. Opening your account…'}
+   else{$('auth-message').textContent='Account created. Please check your email to confirm your account, then log in.';setAuthMode('login')}
+  }else{
+   const {error}=await supabase.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   $('auth-message').textContent='Signed in. Loading your account…';
+  }
+ }catch(error){$('auth-message').textContent=error.message||'Authentication failed. Please try again.'}
+ finally{button.disabled=false;button.textContent=authMode==='register'?'Create Account':'Log In'}
+};
+$('logout').onclick=async()=>{await supabase.auth.signOut()};
 function setSide(v){side=v;$('buy').classList.toggle('active',v==='buy');$('sell').classList.toggle('active',v==='sell');$('buy').setAttribute('aria-pressed',String(v==='buy'));$('sell').setAttribute('aria-pressed',String(v==='sell'));}
 $('buy').onclick=()=>{setSide('buy');executeTrade('buy')};$('sell').onclick=()=>{setSide('sell');executeTrade('sell')};
 $('amount').oninput=()=>{};
@@ -266,24 +342,26 @@ async function loadAdminDashboard(){
   const d=await api('/api/admin/overview');
   const funds=d.merchantFunds||{},verified=funds.source!=='not_connected'&&funds.verified_at;
   const rows=(d.deposits||[]).map(x=>'<tr><td>'+safe(x.customer_name||'Customer')+'</td><td>'+safe(x.customer_email||'—')+'</td><td>'+safe(x.customer_phone||x.phone_e164||'—')+'</td><td>KSh '+Number(x.amount_kes||0).toLocaleString('en-KE')+'</td><td><span class="admin-status '+safe(x.status)+'">'+safe(x.status)+'</span></td><td>'+safe(x.provider_receipt||'—')+'</td><td>'+new Date(x.initiated_at).toLocaleString()+'</td></tr>').join('');
-  root.innerHTML='<div class="admin-security-note">Administrator access verified · '+safe(session?.user?.email||'')+'</div>'+
+  root.innerHTML='<div class="admin-console-head"><div><p class="eyebrow">CANDLEMASTER OPERATIONS</p><h2>Administrator dashboard</h2><span>'+safe(session?.user?.email||'')+'</span></div><button id="admin-logout" type="button">Log out</button></div><div class="admin-security-note">Administrator access verified · restricted administrator session</div>'+
    '<div class="admin-stat-grid"><article class="admin-stat"><small>REGISTERED CUSTOMERS</small><strong>'+Number(d.memberCount||0).toLocaleString()+'</strong></article><article class="admin-stat"><small>SUCCESSFUL DEPOSITS</small><strong>KSh '+Number(d.successfulKes||0).toLocaleString('en-KE')+'</strong></article><article class="admin-stat"><small>PENDING DEPOSITS</small><strong>KSh '+Number(d.pendingKes||0).toLocaleString('en-KE')+'</strong></article><article class="admin-stat"><small>FAILED DEPOSITS</small><strong>KSh '+Number(d.failedKes||0).toLocaleString('en-KE')+'</strong></article></div>'+
    '<section class="admin-section"><div class="admin-section-head"><h3>Merchant withdrawals</h3><span class="admin-status '+(verified?'succeeded':'pending')+'">'+(verified?'BALANCE VERIFIED':'PAYOUTS LOCKED')+'</span></div><div class="admin-funds-value">'+(verified?'KSh '+Number(funds.available_kes||0).toLocaleString('en-KE'):'KSh 0.00 verified')+'</div><p>'+(verified?'Source: '+safe(funds.source)+' · Verified '+new Date(funds.verified_at).toLocaleString():'No live merchant settlement feed is connected. Successful deposit totals are not the same as cash available to withdraw.')+'</p><div class="admin-payout-form"><label for="admin-payout-amount">WITHDRAWAL AMOUNT (KES)</label><input id="admin-payout-amount" type="number" min="1" step="1" placeholder="Enter amount" disabled><label for="admin-payout-destination">PAYOUT DESTINATION</label><input id="admin-payout-destination" type="text" placeholder="Merchant payout account" disabled><button class="admin-payout-disabled" type="button" disabled>Withdraw merchant funds</button></div><small>Only this administrator can initiate withdrawals. Payout controls unlock after Safaricom production payout approval and verified merchant settlement are connected.</small></section>'+
    '<section class="admin-section"><div class="admin-section-head"><h3>Payment monitoring</h3><span>'+Number(d.depositCount||0)+' recent records</span></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Customer</th><th>Email</th><th>Phone</th><th>Amount</th><th>Status</th><th>M-PESA receipt</th><th>Deposited</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7">No deposit records yet.</td></tr>')+'</tbody></table></div></section>'+
    '<section class="admin-section"><div class="admin-section-head"><h3>Security & audit</h3></div><div id="admin-audit-list" class="page-copy">Loading audit history…</div></section>';
-  const audit=await api('/api/admin/audit');const list=$('admin-audit-list');
+  const logoutButton=$('admin-logout');if(logoutButton)logoutButton.onclick=async()=>{await supabase.auth.signOut()};\n  const audit=await api('/api/admin/audit');const list=$('admin-audit-list');
   if(list)list.innerHTML=(audit.entries||[]).length?audit.entries.map(x=>'<div class="history-row"><span>'+safe(x.action)+' · '+safe(x.target_table||'system')+'<small>'+new Date(x.created_at).toLocaleString()+'</small></span><b>'+safe(x.admin_user_id||'—')+'</b></div>').join(''):'No administrator actions have been recorded yet.';
  }catch(e){root.innerHTML='<div class="status-note">Administrator dashboard could not load: '+safe(e.message)+'</div>';}
 }
 async function openPage(id){
  if(!pages[id])return;
+ if(document.body.classList.contains('admin-mode')&&id!=='admin')return;
  showDrawer(false);$('home-page').classList.remove('active');$('subpage').classList.add('active');
- $('subpage-title').textContent=pages[id][0];$('subpage-description').textContent=pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='deposit')initDepositPage();if(id==='admin'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
+ $('back-home').classList.toggle('hidden',document.body.classList.contains('admin-mode'));
+ $('subpage-title').textContent=document.body.classList.contains('admin-mode')?'Administration':pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?'Merchant payments, customer deposits and account security.':pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='deposit')initDepositPage();if(id==='admin'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
  document.querySelectorAll('[data-home]').forEach(b=>b.classList.remove('active'));
  if(id==='history'){if(!session)$('history-list').textContent='Sign in to view trade history.';else try{await refreshHistory()}catch(e){$('history-list').textContent=e.message}}
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));
-$('back-home').onclick=()=>{$('subpage').classList.remove('active');$('home-page').classList.add('active');document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('[data-home]').forEach(b=>b.classList.add('active'));};document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('back-home').click()}));
+$('back-home').onclick=()=>{if(document.body.classList.contains('admin-mode'))return;$('subpage').classList.remove('active');$('home-page').classList.add('active');document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('[data-home]').forEach(b=>b.classList.add('active'));};document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('back-home').click()}));
 $('theme-toggle').onclick=()=>{document.body.classList.toggle('light');$('theme-toggle').classList.toggle('on')};
 setAccountMode('demo');setSide('buy');refreshCurrencyLabels();renderWallet();loadExchangeRate();loadMarket();supabase.auth.onAuthStateChange((event,nextSession)=>{session=nextSession;if(['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT'].includes(event)){queueMicrotask(()=>showSession(nextSession).catch(error=>{console.error('[auth UI]',error);$('auth-message').textContent=error.message||'Could not load your account.';const button=$('auth-form')?.querySelector('button[type="submit"]');if(button){button.disabled=false;button.textContent='Sign in'}}))}});window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.contains('active'))refreshPositions()},5000);
