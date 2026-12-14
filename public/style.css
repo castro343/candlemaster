@@ -1423,3 +1423,50 @@ body.admin-mode .admin-live-dot{display:inline-block;width:7px;height:7px;margin
  body.admin-mode .admin-section-head{gap:8px}
  body.admin-mode .admin-payment-section .admin-section-head{align-items:flex-start;flex-direction:column}
 }
+
+
+/* Mobile chart: edge-to-edge candlestick workspace */
+@media(max-width:650px){
+  .main-shell{padding-left:0;padding-right:0}
+  #home-page .terminal-grid{gap:10px}
+  #home-page .chart-panel{
+    width:100%;
+    margin:0;
+    padding:0;
+    border:0;
+    border-radius:0;
+    box-shadow:none;
+    background:transparent;
+    overflow:visible;
+  }
+  #home-page .chart-head{
+    padding:12px 12px 10px;
+    margin:0;
+    gap:9px;
+  }
+  #home-page .chart-controls{padding:0 12px}
+  #home-page .chart-wrap.tv-chart-wrap{
+    width:100%;
+    height:clamp(470px,68svh,640px);
+    min-height:470px;
+    border:0;
+    border-top:1px solid #202630;
+    border-bottom:1px solid #202630;
+    border-radius:0;
+    background:#0b0e11;
+  }
+  #home-page #tv-chart-container,
+  #home-page #tv-chart-container>div,
+  #home-page #tv-chart-container iframe{
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+  }
+  #home-page .trade-panel{margin:0 10px}
+  #home-page .education-panel{margin-left:10px;margin-right:10px}
+}
+@media(min-width:651px){
+  #home-page .chart-panel{padding:0;overflow:hidden}
+  #home-page .chart-head{padding:14px 14px 10px}
+  #home-page .chart-wrap.tv-chart-wrap{height:clamp(500px,68vh,760px);min-height:500px;border-radius:0}
+}
