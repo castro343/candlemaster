@@ -2021,3 +2021,5 @@ body.history-page-active .withdraw-support-float svg{width:23px;height:23px}
  .history-page-heading p{font-size:15px}
  .history-tabs button{font-size:12px}
 }
+
+body.history-page-active{background:#080D18;color:#F8FAFC}
