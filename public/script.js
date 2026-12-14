@@ -134,8 +134,10 @@ let authMode='register';
 function setAuthMode(mode){
  authMode=['login','recovery'].includes(mode)?mode:'register';
  const registering=authMode==='register',recovering=authMode==='recovery';
+ $('auth').classList.toggle('auth-recovery',recovering);
+ $('email-field').classList.toggle('hidden',recovering);$('email').required=!recovering;
  $('auth-title').textContent=registering?'Create your account':recovering?'Choose a new password':'Welcome back';
- $('auth-submit').textContent=registering?'Create Account':recovering?'Update Password':'Log In';
+ $('auth-submit').textContent=registering?'Create Account':recovering?'Reset Password':'Log In';
  $('register-fields').classList.toggle('hidden',!registering);
  $('confirm-password-field').classList.toggle('hidden',!registering&&!recovering);
  $('terms-row').classList.toggle('hidden',!registering);
@@ -151,10 +153,11 @@ function setAuthMode(mode){
  $('auth-switch-copy').classList.toggle('hidden',false);
  $('password').autocomplete=registering||recovering?'new-password':'current-password';
  $('password').placeholder=recovering?'Enter your new password':'At least 6 characters';
+ $('password').required=true;
  $('confirm-password').placeholder=recovering?'Confirm your new password':'Re-enter your password';
  $('auth-message').textContent='';
 }
-function authOpen(mode='login'){$('auth').classList.remove('hidden');setAuthMode(mode);$('email').focus()}
+function authOpen(mode='login'){$('auth').classList.remove('hidden');setAuthMode(mode);$(mode==='recovery'?'password':'email').focus()}
 $('open-login').onclick=()=>authOpen('login');$('open-register').onclick=()=>authOpen('register');
 $('auth-mode-register').onclick=()=>setAuthMode('register');$('auth-mode-login').onclick=()=>setAuthMode('login');
 $('auth-switch-action').onclick=()=>setAuthMode(authMode==='register'?'login':'login');
@@ -177,8 +180,8 @@ function wirePasswordToggle(inputId,buttonId){
 wirePasswordToggle('password','toggle-password');wirePasswordToggle('confirm-password','toggle-confirm-password');
 $('auth-form').onsubmit=async e=>{
  e.preventDefault();
- const button=$('auth-submit');button.disabled=true;button.textContent=authMode==='register'?'Creating account…':'Signing in…';
- $('auth-message').textContent=authMode==='register'?'Creating your account…':'Signing in…';
+ const button=$('auth-submit');button.disabled=true;button.textContent=authMode==='register'?'Creating account…':authMode==='recovery'?'Resetting password…':'Signing in…';
+ $('auth-message').textContent=authMode==='register'?'Creating your account…':authMode==='recovery'?'Updating your password securely…':'Signing in…';
  try{
   const email=$('email').value.trim(),password=$('password').value;
   if(authMode==='recovery'){
@@ -186,8 +189,8 @@ $('auth-form').onsubmit=async e=>{
    if(password!==$('confirm-password').value)throw Error('Your new passwords do not match.');
    const {error}=await supabase.auth.updateUser({password});
    if(error)throw error;
-   $('auth-message').textContent='Password updated successfully. You can now log in with your new password.';
    $('password').value='';$('confirm-password').value='';setAuthMode('login');
+   $('auth-message').textContent='Your password has been reset successfully. You can now use your new password to log in.';
   }else if(authMode==='register'){
    const fullName=$('display-name').value.trim();
    const digits=$('phone-number').value.replace(/\D/g,'');
@@ -208,7 +211,7 @@ $('auth-form').onsubmit=async e=>{
    $('auth-message').textContent='Signed in. Loading your account…';
   }
  }catch(error){$('auth-message').textContent=error.message||'Authentication failed. Please try again.'}
- finally{button.disabled=false;button.textContent=authMode==='register'?'Create Account':'Log In'}
+ finally{button.disabled=false;button.textContent=authMode==='register'?'Create Account':authMode==='recovery'?'Reset Password':'Log In'}
 };
 async function performLogout(){if(!session)return;const ok=window.confirm('Are you sure you want to log out of CANDLEMASTER54?');if(!ok)return;const button=$('drawer-logout');if(button){button.disabled=true}try{const {error}=await supabase.auth.signOut();if(error)throw error;showDrawer(false)}catch(error){window.alert(error.message||'Could not sign out. Please try again.')}finally{if(button)button.disabled=false}}
 $('drawer-logout').onclick=performLogout;
