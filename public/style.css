@@ -1312,3 +1312,11 @@ body.admin-mode .subpage-content{padding:0;background:transparent;border:0;box-s
  .admin-console-head h2{font-size:19px}
  .admin-console-head button{padding:9px 10px}
 }
+
+
+/* Admin deposit history controls */
+.admin-row-actions{display:flex;flex-direction:column;align-items:flex-start;gap:6px;white-space:normal!important;min-width:150px}
+.admin-remove-btn{padding:7px 9px;border:1px solid #8b4141;border-radius:6px;background:#3a2024;color:#ffd2d2;font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap}
+.admin-remove-btn.secondary{border-color:#596477;background:#202b3b;color:#d4dfed}
+.admin-remove-btn:disabled{opacity:.5;cursor:not-allowed}
+.admin-archive-note{margin:0 0 12px;color:#aab5c2;font-size:11px;line-height:1.55}
