@@ -188,7 +188,7 @@ $('auth-form').onsubmit=async e=>{
 };
 async function performLogout(){if(!session)return;const ok=window.confirm('Are you sure you want to log out of CANDLEMASTER54?');if(!ok)return;const button=$('drawer-logout');if(button){button.disabled=true}try{const {error}=await supabase.auth.signOut();if(error)throw error;showDrawer(false)}catch(error){window.alert(error.message||'Could not sign out. Please try again.')}finally{if(button)button.disabled=false}}
 $('drawer-logout').onclick=performLogout;
-$('logout').onclick=performLogout;
+$('logout')?.addEventListener('click',performLogout);
 function setSide(v){side=v;$('buy').classList.toggle('active',v==='buy');$('sell').classList.toggle('active',v==='sell');$('buy').setAttribute('aria-pressed',String(v==='buy'));$('sell').setAttribute('aria-pressed',String(v==='sell'));}
 $('buy').onclick=()=>{setSide('buy');executeTrade('buy')};$('sell').onclick=()=>{setSide('sell');executeTrade('sell')};
 $('amount').oninput=()=>{};
