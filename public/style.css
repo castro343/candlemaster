@@ -1525,3 +1525,10 @@ body.admin-mode .admin-live-dot{display:inline-block;width:7px;height:7px;margin
 /* Clearer quick stake values and compact MIN/MAX controls */
 #home-page .quick-amounts button{font-size:11px!important;font-weight:700}
 #home-page .amount-range button{font-size:10px!important;font-weight:800;letter-spacing:.06em}
+
+
+/* Slightly larger stake amount, quick values and range labels */
+#home-page .amount-stepper span{font-size:17px!important}
+#home-page .amount-stepper input{font-size:25px!important}
+#home-page .quick-amounts button{font-size:12px!important}
+#home-page .amount-range button{font-size:11px!important}
