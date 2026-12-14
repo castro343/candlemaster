@@ -1254,3 +1254,61 @@ body.light .live-deposit-card{background:#11151B;color:#F0F3F6}
 .admin-payout-form label{font-size:9px;letter-spacing:.7px;color:#aab5c2}
 .admin-payout-form input{width:100%;min-height:42px;padding:10px 12px;border:1px solid #394658;border-radius:7px;background:#0d1522;color:#dce5ef;font:inherit;opacity:.65}
 .admin-payout-form input:disabled{cursor:not-allowed}
+
+/* First-visit registration gate and distinct administrator workspace */
+body.auth-required>.topbar,
+body.auth-required>.primary-nav,
+body.auth-required>.main-shell,
+body.auth-required>.mobile-bottom-nav,
+body.auth-required>footer{display:none!important}
+body.auth-required .auth-overlay{z-index:10000;position:fixed;inset:0;overflow-y:auto;align-items:center;padding:18px 14px;background:radial-gradient(circle at 15% 0%,#17314a 0,#080d14 48%,#05080d 100%)}
+.auth-card-wide{width:min(100%,480px);max-height:calc(100dvh - 36px);overflow-y:auto;padding:25px 22px;border-radius:16px;border-color:#34465a;box-shadow:0 24px 80px #0009}
+.auth-card-wide h2{font-size:25px;margin:7px 0 17px;color:#f5f7fb}
+.auth-mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;margin:0 0 17px;border:1px solid #334155;border-radius:9px;background:#0c1420}
+.auth-mode-switch button{padding:10px;border:0;border-radius:6px;background:transparent;color:#9aa9ba;font-size:12px;font-weight:800}
+.auth-mode-switch button.active{background:#1d3557;color:#fff}
+#register-fields{display:grid;gap:8px}
+.auth-card-wide form{gap:9px}
+.auth-card-wide form label{margin-top:3px;color:#c4cfdd;font-size:11px;font-weight:700}
+.auth-card-wide input,.auth-card-wide select{box-sizing:border-box;width:100%;min-height:44px;padding:11px 12px;border:1px solid #35465b;border-radius:8px;background:#0c1420;color:#f4f7fb;font:inherit;font-size:13px}
+.auth-card-wide input:focus,.auth-card-wide select:focus{outline:2px solid #3478ff55;border-color:#4384ff}
+.auth-phone-wrap{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 11px;border:1px solid #35465b;border-radius:8px;background:#0c1420}
+.auth-phone-wrap>span{color:#b8c7d8;font-size:13px;font-weight:800}
+.auth-phone-wrap input{min-width:0;border:0!important;background:transparent!important;padding-left:0!important}
+.auth-phone-wrap input:focus{outline:0!important}
+.auth-card-wide .password-wrap input{padding-right:62px}
+.auth-card-wide .password-wrap button{top:6px;right:6px;min-width:48px;padding:7px 8px;border:1px solid #3b4c61;border-radius:6px;background:#1b2a3c;color:#dbe8f8;font-size:10px}
+.auth-terms{display:flex;align-items:flex-start;gap:9px;margin:7px 0 3px!important;line-height:1.5}
+.auth-terms input{width:16px!important;height:16px;min-height:16px!important;flex:0 0 16px;margin:1px 0 0;accent-color:#3478ff}
+.auth-terms a{color:#8bb8ff;text-decoration:underline}
+#auth-submit{width:100%;min-height:48px;margin-top:5px;border:0;border-radius:8px;background:linear-gradient(110deg,#2563eb,#3987ff);color:white;font-size:13px;font-weight:900}
+#auth-submit:disabled{opacity:.65}
+.auth-switch-copy{margin:16px 0 0;text-align:center;color:#9eacbd;font-size:12px}
+.auth-switch-copy button{padding:0;border:0;background:transparent;color:#8db8ff;font-size:12px;font-weight:900}
+.auth-card-wide .notice{min-height:0;margin:4px 0 0;color:#f2c5a2;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.auth-card-wide .auth-brand{margin-bottom:18px}
+.auth-card-wide .auth-brand-logo{width:38px;height:38px;flex-basis:38px}
+body.admin-mode>.topbar,
+body.admin-mode>.primary-nav,
+body.admin-mode>.mobile-bottom-nav,
+body.admin-mode>footer,
+body.admin-mode>.drawer,
+body.admin-mode>.drawer-backdrop{display:none!important}
+body.admin-mode .main-shell{width:min(100%,1180px);min-height:100dvh;padding:26px 18px 50px}
+body.admin-mode #home-page{display:none!important}
+body.admin-mode #subpage{display:block!important}
+body.admin-mode .subpage-head{display:none!important}
+body.admin-mode .subpage-content{padding:0;background:transparent;border:0;box-shadow:none}
+.admin-console-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:0 0 20px;padding:19px;border:1px solid #34445a;border-radius:13px;background:linear-gradient(130deg,#14243a,#111a28 65%,#101722)}
+.admin-console-head h2{margin:0 0 6px;color:#f5f7fb;font-size:24px}
+.admin-console-head span{color:#a7b6c8;font-size:11px;overflow-wrap:anywhere}
+.admin-console-head button{flex:0 0 auto;padding:10px 14px;border:1px solid #52647a;border-radius:7px;background:#25364b;color:#f3f7fc;font-size:11px;font-weight:800}
+.admin-dashboard{gap:14px}
+@media(max-width:520px){
+ .auth-card-wide{padding:21px 17px}
+ .auth-card-wide h2{font-size:22px}
+ body.admin-mode .main-shell{padding:14px 10px 30px}
+ .admin-console-head{padding:15px}
+ .admin-console-head h2{font-size:19px}
+ .admin-console-head button{padding:9px 10px}
+}
