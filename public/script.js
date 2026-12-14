@@ -1,7 +1,7 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import {SUPABASE_URL,SUPABASE_KEY,API_BASE} from './config.js?v=auth-fix-20261211';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
-let tradeInProgress=false,session=null,walletUsd=100000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',chartSymbol='BTC/USDT',price=null,lastQuoteAt=0,displayCurrency='KES',kesPerUsd=null,quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,lastCandle=null,chartData=[];
+let tradeInProgress=false,session=null,walletUsd=100000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',chartSymbol='BTC/USDT',price=null,lastQuoteAt=0,displayCurrency='KES',headerCurrency='KES',kesPerUsd=null,exchangeRates={USD:1},quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,lastCandle=null,chartData=[];
 const money=n=>{if(!Number.isFinite(kesPerUsd)||kesPerUsd<=0)return'KSh —';const v=Number(n||0)*kesPerUsd;return'KSh '+v.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -54,9 +54,27 @@ function refreshCurrencyLabels(){
  if(note)note.textContent='All account amounts are displayed in Kenyan Shillings (KSh).';
  document.querySelectorAll('[data-amount]').forEach(b=>b.textContent='KSh '+Number(b.dataset.amount).toLocaleString('en-KE'));
 }
-async function loadExchangeRate(){try{const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'}),d=await r.json();if(d.result==='success'&&Number(d.rates?.KES)>0){const usd=amountUsdFromField();kesPerUsd=Number(d.rates.KES);refreshCurrencyLabels();setAmountUsd(usd);$('wallet').textContent=money(walletUsd);renderWallet();if(session)refreshPositions()}}catch{$('currency-rate-note').textContent='KSh conversion is temporarily unavailable. Refresh to try again.'}}
+async function loadExchangeRate(){
+ try{
+  const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'}),d=await r.json();
+  if(d.result==='success'&&Number(d.rates?.KES)>0){
+   const usd=amountUsdFromField();exchangeRates={USD:1,...d.rates};kesPerUsd=Number(d.rates.KES);
+   refreshCurrencyLabels();setAmountUsd(usd);renderWallet();if(session)refreshPositions();
+  }
+ }catch{
+  const note=$('currency-rate-note');if(note)note.textContent='Currency conversion is temporarily unavailable.';
+ }
+}
 function syncTradeButton(){const b=$('trade-submit');if(b){if(accountMode==='live'){b.disabled=false;b.textContent='DEPOSIT TO TRADE'}else if(!session){b.disabled=false;b.textContent='LOGIN TO TRADE'}else{b.disabled=false;b.textContent='OPEN DEMO POSITION'}}const buy=$('buy'),sell=$('sell');if(buy)buy.disabled=tradeInProgress;if(sell)sell.disabled=tradeInProgress}
-function setFeedState(s,d){$('feed-state').textContent=s;$('market-status').textContent=s;const status=$('header-market-status');const label=s==='LIVE'?'LIVE':s==='DELAYED'?'DELAYED':s==='MARKET CLOSED'?'MARKET CLOSED':s==='UNAVAILABLE'?'UNAVAILABLE':'CONNECTING';status.className='market-indicator '+(s==='LIVE'?'status-live':s==='DELAYED'?'status-delayed':s==='MARKET CLOSED'?'status-closed':s==='UNAVAILABLE'?'status-unavailable':'status-connecting');status.innerHTML='<i></i><b>'+label+'</b>';syncTradeButton()}
+function setFeedState(s,d){
+ $('feed-state').textContent=s;$('market-status').textContent=s;
+ const status=$('header-market-status');
+ const disconnected=['DELAYED','MARKET CLOSED','UNAVAILABLE','DISCONNECTED'].includes(s);
+ const connecting=['CONNECTING','RECONNECTING','WAITING FOR QUOTE'].includes(s);
+ const label=s==='LIVE'?'LIVE':disconnected?'DISCONNECTED':'CONNECTING';
+ status.className='market-indicator '+(s==='LIVE'?'status-live':disconnected?'status-disconnected':'status-connecting');
+ status.innerHTML='<i></i><b>'+label+'</b>';syncTradeButton();
+}
 async function loadCandles(){const r=await fetch(API_BASE+'/api/market/candles?symbol='+encodeURIComponent(marketSymbol)+'&interval='+encodeURIComponent(marketInterval)+'&limit=250',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||'Candle history unavailable.');return d.candles||[]}
 let chartLoadToken=0;
 const tvIntervals={'1m':'1','5m':'5','15m':'15','30m':'30','1h':'60','4h':'240','1d':'1D'};
@@ -82,7 +100,23 @@ function updateLiveCandle(){/* TradingView supplies and updates its own live can
 function connectQuoteStream(){if(quoteRetry)clearTimeout(quoteRetry);if(quoteSocket){const old=quoteSocket;quoteSocket=null;old.close()}const url=API_BASE.replace(/^http/,'ws')+'/ws/market?symbol='+encodeURIComponent(marketSymbol);try{quoteSocket=new WebSocket(url);quoteSocket.onopen=()=>setFeedState('CONNECTING','Connected to live quote gateway…');quoteSocket.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='status'){if(m.status==='MARKET CLOSED')setFeedState('MARKET CLOSED','Forex market closed · showing the latest available candles');else if(m.connected)setFeedState('CONNECTING','Connected to market feed · waiting for next tick');else setFeedState('UNAVAILABLE',m.lastError||'Waiting for a fresh provider quote')}if(m.type==='quote'&&m.quote?.symbol===marketSymbol){const q=m.quote;price=Number(q.price);lastQuoteAt=Date.now();$('market-price').textContent=price.toFixed(5);$('header-market-price').textContent=price.toFixed(5);$('header-market-symbol').textContent=marketSymbol;$('price-source').textContent='Twelve Data live quote · mid-price';$('updated').textContent='Live quote · '+new Date(q.timestamp*1000).toLocaleTimeString();updateLiveCandle(q);const quoteTimestamp=Number(q.timestamp);const quoteAge=Number.isFinite(quoteTimestamp)?Date.now()-quoteTimestamp*1000:Infinity;setFeedState(quoteAge>30000?'DELAYED':'LIVE',quoteAge>30000?'Delayed market quote':'Live quotes · 5-second demo settlement')}};quoteSocket.onerror=()=>setFeedState('RECONNECTING','Quote feed reconnecting…');quoteSocket.onclose=()=>{quoteSocket=null;setFeedState('RECONNECTING','Quote feed disconnected · retrying');quoteRetry=setTimeout(connectQuoteStream,4000)}}catch{setFeedState('UNAVAILABLE','Could not open live quote stream')}}
 window.setInterval(()=>{if(lastQuoteAt&&Date.now()-lastQuoteAt>30000)setFeedState('DELAYED','Last market quote is more than 30 seconds old')},5000);
 function loadMarket(){price=null;lastQuoteAt=0;syncTradeButton();loadCandlestickChart();connectQuoteStream()}
-function renderWallet(){const live=accountMode==='live';$('wallet').textContent=money(live?0:walletUsd);if($('drawer-balance'))$('drawer-balance').textContent=$('wallet').textContent;const label=document.querySelector('.balance-card-head>small');if(label)label.textContent='ACCOUNT BALANCE';const sub=document.querySelector('.header-balance-note');if(sub)sub.textContent=live?'Live balance':'Available balance';const note=$('currency-rate-note');if(note)note.textContent='All account amounts are displayed in Kenyan Shillings (KSh).'}
+$('header-currency-select')?.addEventListener('change',e=>{
+ const next=String(e.target.value||'KES').toUpperCase();
+ if(!['KES','USD','EUR','GBP'].includes(next)){e.target.value=headerCurrency;return}
+ if(!Number.isFinite(Number(exchangeRates[next]))||Number(exchangeRates[next])<=0){e.target.value=headerCurrency;return}
+ headerCurrency=next;renderWallet();
+});
+function formatHeaderBalance(usd){
+ const code=headerCurrency||'KES',rate=Number(exchangeRates[code]);
+ if(!Number.isFinite(rate)||rate<=0)return code+' —';
+ const amount=Number(usd||0)*rate;
+ try{return new Intl.NumberFormat(code==='KES'?'en-KE':'en-US',{style:'currency',currency:code,minimumFractionDigits:2,maximumFractionDigits:2}).format(amount)}catch{return code+' '+amount.toFixed(2)}
+}
+function renderWallet(){
+ const live=accountMode==='live',balance=live?0:walletUsd;
+ $('wallet').textContent=formatHeaderBalance(balance);
+ if($('drawer-balance'))$('drawer-balance').textContent=money(balance);
+}
 async function loadWallet(){const d=await api('/api/me');walletUsd=Number(d.virtualWallet.balance_usd);renderWallet()}
 async function refreshPositions(){const p=$('positions-preview');if(!p||!session)return;try{const d=await api('/api/trades'),open=(d.trades||[]).filter(t=>t.status==='open');p.innerHTML=open.length?'<div class="positions-heading">OPEN POSITIONS <span>'+open.length+'</span></div>'+open.map(t=>'<article class="position-card"><div class="position-top"><b>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+'</b><strong class="'+(Number(t.floating_pnl_usd)>=0?'pnl-positive':'pnl-negative')+'">'+money(t.floating_pnl_usd)+'</strong></div><div class="position-meta"><span>Stake '+money(t.stake_usd)+'</span><span>Entry '+Number(t.entry_price).toFixed(5)+'</span><span>Now '+Number(t.current_price).toFixed(5)+'</span></div></article>').join(''):'<div class="positions-empty">No open demo positions.</div>'}catch(e){p.innerHTML='<div class="positions-empty">'+safe(e.message)+'</div>'}}
 async function refreshHistory(){const el=$('history-list');if(!el||!session)return;const d=await api('/api/trades');el.innerHTML=(d.trades||[]).length?d.trades.map(t=>{const pnl=Number(t.virtual_pnl_usd||0);return '<div class="history-row"><span>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+' · '+money(t.stake_usd)+'<small>'+safe(t.status.toUpperCase())+' · '+new Date(t.created_at).toLocaleString()+'</small></span><b class="'+(pnl>=0?'pnl-positive':'pnl-negative')+'">'+(pnl>0?'+':'')+money(pnl)+'</b></div>'}).join(''):'No orders yet.'}
