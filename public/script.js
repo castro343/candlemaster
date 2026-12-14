@@ -324,19 +324,46 @@ function initDepositPage(){
 function renderWithdrawalPage(){
  const meta=session?.user?.user_metadata||{};
  const rawPhone=String(meta.phone_e164||meta.phone||'');
- const digits=rawPhone.replace(/\D/g,'');
+ const digits=rawPhone.replace(/\\D/g,'');
  const localPhone=digits.startsWith('254')?'0'+digits.slice(3):digits.startsWith('0')?digits:'0'+digits;
  const maskedPhone=localPhone.length>=10?localPhone.slice(0,4)+'***'+localPhone.slice(-3):'No M-Pesa number on file';
- const bankName=String(meta.bank_name||'');
- const accountName=String(meta.account_holder_name||meta.bank_account_name||'');
- const rawAccount=String(meta.bank_account_number||'');
- const maskedAccount=rawAccount.length>=4?'•••• '+rawAccount.slice(-4):'No bank account linked';
- return '<div class="withdraw-page-shell">'+
-  '<section class="withdraw-balance-card"><div class="withdraw-balance-left"><span class="withdraw-currency-icon">KSh</span><div><strong>Available for Withdrawal</strong><small>Customer payouts are not enabled</small></div></div><div class="withdraw-balance-value"><small>KSh</small><strong>—</strong></div></section>'+
-  '<div class="withdraw-method-tabs" role="tablist" aria-label="Withdrawal method"><button type="button" class="withdraw-method active" data-withdraw-method="mpesa" role="tab" aria-selected="true"><span class="withdraw-method-icon">▣</span><b>M-Pesa</b></button><button type="button" class="withdraw-method" data-withdraw-method="bank" role="tab" aria-selected="false"><span class="withdraw-method-icon">▤</span><b>BANK WITHDRAW</b></button></div>'+
-  '<section class="withdraw-form-card" id="withdraw-form-card"><div id="withdraw-mpesa-form"><label class="withdraw-label" for="withdraw-phone">M-PESA PHONE NUMBER</label><div class="withdraw-readonly-field" id="withdraw-phone">'+safe(maskedPhone)+'</div><p class="withdraw-help">Payment destination on your account.</p><button class="withdraw-text-link" id="withdraw-update-phone" type="button">Update phone number</button><label class="withdraw-label" for="withdraw-amount">WITHDRAWAL AMOUNT (KES)</label><div class="withdraw-amount-field"><span>KSh</span><input id="withdraw-amount" type="number" inputmode="numeric" min="100" max="150000" step="1" placeholder="Enter amount"></div><div class="withdraw-limits"><span>Min: KSh 100</span><span>Max: KSh 150,000</span></div><button class="withdraw-submit" type="button" disabled>Withdraw to M-Pesa</button><p class="withdraw-processing-copy">When customer payouts are enabled, transfers will be processed only after the transaction is confirmed by the payment provider.</p></div>'+
-  '<div id="withdraw-bank-form" hidden><label class="withdraw-label">REGISTERED BANK</label><div class="withdraw-readonly-field">'+(bankName?safe(bankName):'No bank account linked')+'</div><label class="withdraw-label">ACCOUNT HOLDER</label><div class="withdraw-readonly-field">'+(accountName?safe(accountName):'Not provided')+'</div><label class="withdraw-label">BANK ACCOUNT NUMBER</label><div class="withdraw-readonly-field">'+safe(maskedAccount)+'</div><label class="withdraw-label" for="withdraw-bank-amount">WITHDRAWAL AMOUNT (KES)</label><div class="withdraw-amount-field"><span>KSh</span><input id="withdraw-bank-amount" type="number" inputmode="numeric" min="100" max="150000" step="1" placeholder="Enter amount"></div><div class="withdraw-limits"><span>Min: KSh 100</span><span>Max: KSh 150,000</span></div><button class="withdraw-submit" type="button" disabled>Withdraw to Bank</button><p class="withdraw-unavailable-note">Bank withdrawals are not enabled. No bank transfer can be initiated from this page.</p><p class="withdraw-processing-copy">Link and verify a bank account when bank payout management becomes available.</p></div></section>'+
-  '</div>';
+ return `<div class="withdraw-page-shell">
+  <section class="withdraw-balance-card"><div class="withdraw-balance-left"><span class="withdraw-currency-icon">KSh</span><div><strong>Available for Withdrawal</strong><small>Verified payout balance unavailable</small></div></div><div class="withdraw-balance-value"><small>KSh</small><strong>—</strong></div></section>
+  <div class="withdraw-method-tabs" role="tablist" aria-label="Withdrawal method">
+   <button type="button" class="withdraw-method" data-withdraw-method="mpesa" role="tab" aria-selected="false"><span class="withdraw-method-icon">▣</span><b>M-Pesa</b></button>
+   <button type="button" class="withdraw-method active" data-withdraw-method="bank" role="tab" aria-selected="true"><span class="withdraw-method-icon">▤</span><b>BANK WITHDRAW</b></button>
+  </div>
+  <section class="withdraw-form-card" id="withdraw-form-card">
+   <div id="withdraw-mpesa-form" hidden>
+    <label class="withdraw-label" for="withdraw-phone">M-PESA PHONE NUMBER</label><div class="withdraw-readonly-field" id="withdraw-phone">${safe(maskedPhone)}</div>
+    <p class="withdraw-help">Payment destination on your account.</p><button class="withdraw-text-link" id="withdraw-update-phone" type="button">Update phone number</button>
+    <label class="withdraw-label" for="withdraw-amount">WITHDRAWAL AMOUNT (KES)</label><div class="withdraw-amount-field"><span>KSh</span><input id="withdraw-amount" type="number" inputmode="numeric" min="100" max="150000" step="1" placeholder="Enter amount"></div>
+    <div class="withdraw-limits"><span>Min: KSh 100</span><span>Max: KSh 150,000</span></div>
+    <button class="withdraw-submit" type="button" disabled>Withdraw to M-Pesa</button>
+    <p class="withdraw-processing-copy">M-Pesa customer payouts are not currently available.</p>
+   </div>
+   <div id="withdraw-bank-form">
+    <div class="bank-card-heading"><span class="bank-link-icon" aria-hidden="true">↗</span><h3>Bank payout details</h3></div>
+    <p class="bank-warning">Enter your Bank details. Check the details carefully because the withdraw cannot be reversed (format 0040 XXXX XXXX XX).</p>
+    <div class="bank-fields">
+     <div class="bank-field"><label class="withdraw-label" for="bank-name">BANK NAME</label><input id="bank-name" class="bank-input" type="text" maxlength="80" autocomplete="organization" placeholder="e.g. KCB, Equity, Cooperative"></div>
+     <div class="bank-field"><label class="withdraw-label" for="bank-account-holder">ACCOUNT HOLDER FULL NAME</label><input id="bank-account-holder" class="bank-input" type="text" maxlength="120" autocomplete="name" placeholder="As shown on your bank account"></div>
+     <div class="bank-field"><label class="withdraw-label" for="bank-account-number">ACCOUNT NUMBER</label><input id="bank-account-number" class="bank-input" type="text" inputmode="numeric" autocomplete="off" maxlength="28" placeholder="0040 1234 5678 90" aria-describedby="bank-account-help"></div>
+    </div>
+    <p class="bank-input-help" id="bank-account-help">Enter digits only or separate groups with spaces. Leading zeros are preserved.</p>
+    <button class="bank-save-button" id="bank-save-details" type="button" disabled>Save bank details</button>
+    <p class="bank-save-status" id="bank-save-status" role="status" aria-live="polite"></p>
+   </div>
+  </section>
+  <section class="withdraw-form-card bank-amount-card">
+   <label class="withdraw-label" for="withdraw-bank-amount">WITHDRAWAL AMOUNT (KES)</label>
+   <div class="withdraw-amount-field"><span>KSh</span><input id="withdraw-bank-amount" type="number" inputmode="numeric" min="100" max="150000" step="1" placeholder="100"></div>
+   <div class="withdraw-limits"><span>Min: KSh 100</span><span>Max: KSh 150,000</span></div>
+   <button class="withdraw-submit bank-withdraw-submit" id="withdraw-bank-submit" type="button" disabled>Bank Withdraw</button>
+   <p class="withdraw-processing-copy">Funds will be sent to your linked bank account once bank payouts are enabled. Saving your bank details does not initiate a transfer.</p>
+  </section>
+ </section>
+</div>`;
 }
 function initWithdrawalPage(){
  const root=$('withdraw-form-card');if(!root)return;
@@ -347,6 +374,51 @@ function initWithdrawalPage(){
   root.querySelectorAll('[data-withdraw-method]').forEach(tab=>{const active=tab===button;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));});
  }));
  $('withdraw-update-phone')?.addEventListener('click',()=>openPage('profile'));
+ const bankName=$('bank-name'),holder=$('bank-account-holder'),account=$('bank-account-number'),save=$('bank-save-details'),status=$('bank-save-status');
+ const valid=()=>{
+  const accountDigits=String(account?.value||'').replace(/[\\s-]/g,'');
+  const ok=String(bankName?.value||'').trim().length>=2&&String(holder?.value||'').trim().length>=2&&/^\\d{6,24}$/.test(accountDigits);
+  if(save)save.disabled=!ok||save.dataset.saving==='true';
+  return ok;
+ };
+ [bankName,holder,account].forEach(input=>input?.addEventListener('input',valid));
+ (async()=>{
+  if(!session?.user?.id){if(status)status.textContent='Please sign in again to manage bank details.';return;}
+  try{
+   const {data,error}=await supabase.from('bank_payout_details').select('bank_name,account_holder_name,account_number').eq('user_id',session.user.id).maybeSingle();
+   if(error)throw error;
+   if(data){bankName.value=data.bank_name||'';holder.value=data.account_holder_name||'';account.value=data.account_number||'';valid();}
+  }catch(error){console.error('[bank details load]',error);if(status)status.textContent='Saved bank details could not be loaded. Please refresh and try again.';}
+ })();
+ save?.addEventListener('click',async()=>{
+  if(!valid()||!session?.user?.id)return;
+  save.dataset.saving='true';save.disabled=true;save.textContent='Saving…';if(status)status.textContent='';
+  const accountNumber=String(account.value).replace(/[\\s-]/g,'');
+  try{
+   const {error}=await supabase.from('bank_payout_details').upsert({
+    user_id:session.user.id,
+    bank_name:bankName.value.trim(),
+    account_holder_name:holder.value.trim(),
+    account_number:accountNumber,
+    updated_at:new Date().toISOString()
+   },{onConflict:'user_id'});
+   if(error)throw error;
+   if(status)status.textContent='Bank details saved securely to your account.';
+  }catch(error){
+   console.error('[bank details save]',error);
+   if(status)status.textContent='Could not save bank details: '+(error.message||'Please try again.');
+  }finally{
+   delete save.dataset.saving;save.textContent='Save bank details';valid();
+  }
+ });
+ const amount=$('withdraw-bank-amount');
+ amount?.addEventListener('input',()=>{
+  const n=Number(amount.value);
+  const isValid=Number.isInteger(n)&&n>=100&&n<=150000;
+  const submit=$('withdraw-bank-submit');if(submit)submit.disabled=true;
+  amount.setCustomValidity(amount.value&&!isValid?'Enter an amount between KSh 100 and KSh 150,000.':'');
+ });
+ $('withdraw-bank-submit')?.addEventListener('click',()=>{});
 }
 
 function pageContent(id){
