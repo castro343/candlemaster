@@ -163,7 +163,7 @@ $('forgot-password').onclick=async()=>{
  if(!email){$('auth-message').textContent='Enter your account email address first.';$('email').focus();return}
  const button=$('forgot-password');button.disabled=true;$('auth-message').textContent='Sending password reset email…';
  try{
-  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
+  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:'https://candlemaster-home-test.onrender.com/'});
   if(error)throw error;
   $('auth-message').textContent='If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.';
  }catch(error){$('auth-message').textContent=error.message||'Could not send the reset email. Please try again.'}
