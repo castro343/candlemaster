@@ -87,26 +87,40 @@ async function refreshPositions(){const p=$('positions-preview');if(!p||!session
 async function refreshHistory(){const el=$('history-list');if(!el||!session)return;const d=await api('/api/trades');el.innerHTML=(d.trades||[]).length?d.trades.map(t=>{const pnl=Number(t.virtual_pnl_usd||0);return '<div class="history-row"><span>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+' · '+money(t.stake_usd)+'<small>'+safe(t.status.toUpperCase())+' · '+new Date(t.created_at).toLocaleString()+'</small></span><b class="'+(pnl>=0?'pnl-positive':'pnl-negative')+'">'+(pnl>0?'+':'')+money(pnl)+'</b></div>'}).join(''):'No orders yet.'}
 async function showSession(s){
  session=s;
+ const email=String(s?.user?.email||'').trim().toLowerCase();
+ const isDesignatedAdmin=email==='candlemaster.admin@gmail.com';
  document.body.classList.toggle('auth-required',!s);
  $('open-login').classList.toggle('hidden',!!s);$('open-register').classList.toggle('hidden',!!s);$('logout').classList.toggle('hidden',!s);
- if(s){
-  $('auth').classList.add('hidden');
-  const isAdmin=await checkAdminAccess();
-  document.body.classList.toggle('admin-mode',isAdmin);
-  $('drawer-name').textContent=s.user.user_metadata?.display_name||s.user.email.split('@')[0];
-  $('drawer-email').textContent=s.user.email;
-  if(isAdmin){
-   $('home-page').classList.remove('active');$('subpage').classList.add('active');
-   await openPage('admin');
-  }else{
-   $('subpage').classList.remove('active');$('home-page').classList.add('active');
-   try{await loadWallet();await refreshPositions()}catch(e){$('trade-message').textContent=e.message}
-  }
- }else{
+ if(!s){
   document.body.classList.remove('admin-mode');$('admin-nav')?.classList.add('hidden');
   $('drawer-name').textContent='Guest account';$('drawer-email').textContent='Sign in to access your account';
   walletUsd=100000;renderWallet();if($('positions-preview'))$('positions-preview').innerHTML='';
-  $('auth').classList.remove('hidden');setAuthMode('register');
+  $('auth').classList.remove('hidden');setAuthMode('register');syncTradeButton();return;
+ }
+ $('auth').classList.add('hidden');
+ $('drawer-name').textContent=s.user.user_metadata?.display_name||s.user.email.split('@')[0];
+ $('drawer-email').textContent=s.user.email;
+ if(isDesignatedAdmin){
+  document.body.classList.add('admin-mode');
+  $('home-page').classList.remove('active');$('subpage').classList.add('active');
+  $('back-home').classList.add('hidden');
+  $('subpage-title').textContent='Administration';
+  $('subpage-description').textContent='Merchant payments, customer deposits and account security.';
+  $('subpage-content').innerHTML='<div class="status-note">Verifying administrator access…</div>';
+  try{
+   const authorized=await checkAdminAccess();
+   if(!authorized)throw Error('The server did not authorize this administrator account.');
+   await openPage('admin');
+  }catch(error){
+   $('admin-nav')?.classList.add('hidden');
+   $('subpage-content').innerHTML='<section class="admin-section"><h2>Administrator access could not be verified</h2><p>'+safe(error.message)+'</p><p>Your account has been kept out of the customer trading interface. Retry verification or check the administrator service configuration.</p><button id="admin-retry" type="button">Retry verification</button></section>';
+   $('admin-retry')?.addEventListener('click',()=>showSession(session));
+  }
+ }else{
+  document.body.classList.remove('admin-mode');
+  $('subpage').classList.remove('active');$('home-page').classList.add('active');
+  $('admin-nav')?.classList.add('hidden');
+  try{await loadWallet();await refreshPositions()}catch(e){$('trade-message').textContent=e.message}
  }
  syncTradeButton();
 }
@@ -322,18 +336,23 @@ function pageContent(id){
  return '<div class="status-note">This section is not available.</div>';
 }
 async function checkAdminAccess(){
- const nav=$('admin-nav');if(!nav||!session){if(nav)nav.classList.add('hidden');return false;}
- try{await api('/api/admin/me');nav.classList.remove('hidden');return true;}
- catch{
-  if(String(session?.user?.email||'').trim().toLowerCase()==='candlemaster.admin@gmail.com'){
-   try{
-    await api('/api/admin/bootstrap',{method:'POST',body:'{}'});
-    await getValidSession(true);
-    await api('/api/admin/me');
-    nav.classList.remove('hidden');return true;
-   }catch(e){console.warn('[admin access]',e.message);}
+ const nav=$('admin-nav');
+ if(!session||String(session.user?.email||'').trim().toLowerCase()!=='candlemaster.admin@gmail.com'){
+  if(nav)nav.classList.add('hidden');return false;
+ }
+ try{
+  await api('/api/admin/me');
+  nav?.classList.remove('hidden');return true;
+ }catch(firstError){
+  try{
+   await api('/api/admin/bootstrap',{method:'POST',body:'{}'});
+   await getValidSession(true);
+   await api('/api/admin/me');
+   nav?.classList.remove('hidden');return true;
+  }catch(secondError){
+   console.error('[admin verification]',firstError.message,secondError.message);
+   throw Error(secondError.message||firstError.message||'Administrator verification failed.');
   }
-  nav.classList.add('hidden');return false;
  }
 }
 async function loadAdminDashboard(){
