@@ -1320,3 +1320,58 @@ body.admin-mode .subpage-content{padding:0;background:transparent;border:0;box-s
 .admin-remove-btn.secondary{border-color:#596477;background:#202b3b;color:#d4dfed}
 .admin-remove-btn:disabled{opacity:.5;cursor:not-allowed}
 .admin-archive-note{margin:0 0 12px;color:#aab5c2;font-size:11px;line-height:1.55}
+
+
+/* CANDLEMASTER admin refresh — amber payments-monitor visual system */
+body.admin-mode{background:#060a12;color:#f4f6fb;font-family:'Space Grotesk',Inter,Arial,sans-serif}
+body.admin-mode .main-shell{width:min(100%,1120px);padding:26px 20px 56px;background:transparent}
+body.admin-mode .subpage-content{font-family:'Space Grotesk',Inter,Arial,sans-serif}
+body.admin-mode .admin-dashboard{gap:18px}
+body.admin-mode .admin-console-head{position:relative;overflow:hidden;align-items:center;margin-bottom:2px;padding:22px 22px 23px;border:1px solid #253047;border-radius:20px;background:radial-gradient(ellipse at 90% 0%,#48301688 0,transparent 48%),linear-gradient(125deg,#111a2b 0%,#0d1422 58%,#111827 100%);box-shadow:0 16px 40px #0005}
+body.admin-mode .admin-console-head:before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,#ffb51b,#ff8a00,#f5c84c)}
+body.admin-mode .admin-console-head .eyebrow{color:#ffbd35;font-size:10px;letter-spacing:1.7px;font-weight:800}
+body.admin-mode .admin-console-head h2{font-size:clamp(22px,4vw,30px);letter-spacing:-.8px;margin:2px 0 7px;color:#fff}
+body.admin-mode .admin-console-head span{color:#9daac0;font-size:12px}
+body.admin-mode .admin-console-head button{border:1px solid #61491e;border-radius:11px;background:#211b12;color:#ffd36b;padding:10px 15px;font-weight:800}
+body.admin-mode .admin-security-note{padding:13px 15px;border:1px solid #234a43;border-radius:13px;background:linear-gradient(100deg,#10251f,#101c24);color:#9be2c2;font-size:11px;line-height:1.5}
+body.admin-mode .admin-stat-grid{gap:12px}
+body.admin-mode .admin-stat{position:relative;overflow:hidden;min-height:118px;padding:18px 17px;border:1px solid #202c42;border-radius:17px;background:linear-gradient(145deg,#111a2c,#0e1524 78%);box-shadow:0 9px 25px #0003}
+body.admin-mode .admin-stat:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--stat-accent,#ffb51b)}
+body.admin-mode .admin-stat:nth-child(1){--stat-accent:#ffb51b}
+body.admin-mode .admin-stat:nth-child(2){--stat-accent:#27d6a0}
+body.admin-mode .admin-stat:nth-child(3){--stat-accent:#20c8e8}
+body.admin-mode .admin-stat:nth-child(4){--stat-accent:#ff8a36}
+body.admin-mode .admin-stat small{color:#a1aec3;font-size:9px;letter-spacing:1.15px;font-weight:800;line-height:1.5}
+body.admin-mode .admin-stat strong{margin-top:12px;color:var(--stat-accent);font-size:clamp(17px,2.4vw,23px);font-weight:800;letter-spacing:-.5px}
+body.admin-mode .admin-section{padding:19px;border:1px solid #202c42;border-radius:18px;background:linear-gradient(145deg,#111a2b,#0d1422 82%);box-shadow:0 10px 28px #0003}
+body.admin-mode .admin-section-head{flex-wrap:wrap;gap:10px 14px;padding-bottom:13px;border-bottom:1px solid #202c3e}
+body.admin-mode .admin-section h3{color:#f4f6fb;font-size:16px;font-weight:800;letter-spacing:-.2px}
+body.admin-mode .admin-section p,body.admin-mode .admin-section>small{color:#9ba8bd;font-size:11px;line-height:1.65}
+body.admin-mode .admin-funds-value{color:#ffd35f;font-size:clamp(26px,5vw,34px);letter-spacing:-1px}
+body.admin-mode .admin-status{padding:6px 9px;border:1px solid #394459;border-radius:999px;background:#182235;color:#d3dceb;font-weight:800;letter-spacing:.3px}
+body.admin-mode .admin-status.succeeded{border-color:#1e634e;background:#102d27;color:#55dfad}
+body.admin-mode .admin-status.failed{border-color:#663b3a;background:#321c22;color:#ff9d9d}
+body.admin-mode .admin-status.pending{border-color:#70521e;background:#302513;color:#ffd36b}
+body.admin-mode .admin-payout-form input{border:1px solid #29364c;border-radius:11px;background:#0a1120;color:#eef3fb}
+body.admin-mode .admin-payout-disabled{border:1px solid #4a4d4f;border-radius:11px;background:#242a32;color:#b9c1cb}
+body.admin-mode .admin-table-wrap{border:1px solid #202c42;border-radius:13px;background:#0b1220}
+body.admin-mode .admin-table{min-width:900px;font-size:11px}
+body.admin-mode .admin-table th{padding:13px 12px;background:#111b2d;color:#a8b5ca;font-size:9px;letter-spacing:1px}
+body.admin-mode .admin-table td{padding:13px 12px;border-bottom:1px solid #1d293c;color:#e1e8f2}
+body.admin-mode .admin-table tbody tr:hover{background:#151f31}
+body.admin-mode .admin-remove-btn{border:1px solid #74412e;border-radius:9px;background:#321f1b;color:#ffc0a2;padding:8px 10px;font-size:10px}
+body.admin-mode .admin-remove-btn.secondary{border-color:#46516a;background:#1a2639;color:#d4e0f4}
+body.admin-mode .admin-archive-note{padding:10px 12px;border-left:2px solid #ffb51b;background:#171a20;color:#aab5c7;border-radius:0 8px 8px 0}
+body.admin-mode #admin-audit-list .history-row{border-bottom:1px solid #202c42;padding:13px 2px;color:#dce5f2}
+body.admin-mode #admin-audit-list .history-row small{display:block;margin-top:5px;color:#8593a9}
+@media(max-width:650px){
+ body.admin-mode .main-shell{padding:14px 11px 32px}
+ body.admin-mode .admin-console-head{padding:20px 16px;border-radius:16px}
+ body.admin-mode .admin-console-head h2{font-size:23px}
+ body.admin-mode .admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ body.admin-mode .admin-stat{min-height:108px;padding:15px 12px;border-radius:15px}
+ body.admin-mode .admin-stat strong{font-size:17px}
+ body.admin-mode .admin-section{padding:15px 12px;border-radius:16px}
+ body.admin-mode .admin-section-head{align-items:flex-start}
+ body.admin-mode .admin-section-head h3{font-size:15px}
+}
