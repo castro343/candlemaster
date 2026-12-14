@@ -132,26 +132,43 @@ async function showSession(s){
 }
 let authMode='register';
 function setAuthMode(mode){
- authMode=mode==='login'?'login':'register';
- const registering=authMode==='register';
- $('auth-title').textContent=registering?'Create your account':'Welcome back';
- $('auth-submit').textContent=registering?'Create Account':'Log In';
+ authMode=['login','recovery'].includes(mode)?mode:'register';
+ const registering=authMode==='register',recovering=authMode==='recovery';
+ $('auth-title').textContent=registering?'Create your account':recovering?'Choose a new password':'Welcome back';
+ $('auth-submit').textContent=registering?'Create Account':recovering?'Update Password':'Log In';
  $('register-fields').classList.toggle('hidden',!registering);
- $('confirm-password-field').classList.toggle('hidden',!registering);
+ $('confirm-password-field').classList.toggle('hidden',!registering&&!recovering);
  $('terms-row').classList.toggle('hidden',!registering);
  $('display-name').required=registering;$('phone-number').required=registering;
- $('confirm-password').required=registering;$('terms-accepted').required=registering;
+ $('confirm-password').required=registering||recovering;$('terms-accepted').required=registering;
  $('auth-mode-register').classList.toggle('active',registering);
- $('auth-mode-login').classList.toggle('active',!registering);
- $('auth-switch-prompt').textContent=registering?'Already have an account?':'New to CANDLEMASTER?';
- $('auth-switch-action').textContent=registering?'Log In':'Create Account';
- $('password').autocomplete=registering?'new-password':'current-password';
+ $('auth-mode-login').classList.toggle('active',!registering&&!recovering);
+ $('auth-mode-register').classList.toggle('hidden',recovering);
+ $('auth-mode-login').classList.toggle('hidden',recovering);
+ $('forgot-password').classList.toggle('hidden',authMode!=='login');
+ $('auth-switch-prompt').textContent=registering?'Already have an account?':recovering?'Already reset it?':'New to CANDLEMASTER?';
+ $('auth-switch-action').textContent=registering?'Log In':recovering?'Back to Log In':'Create Account';
+ $('auth-switch-copy').classList.toggle('hidden',false);
+ $('password').autocomplete=registering||recovering?'new-password':'current-password';
+ $('password').placeholder=recovering?'Enter your new password':'At least 6 characters';
+ $('confirm-password').placeholder=recovering?'Confirm your new password':'Re-enter your password';
  $('auth-message').textContent='';
 }
 function authOpen(mode='login'){$('auth').classList.remove('hidden');setAuthMode(mode);$('email').focus()}
 $('open-login').onclick=()=>authOpen('login');$('open-register').onclick=()=>authOpen('register');
 $('auth-mode-register').onclick=()=>setAuthMode('register');$('auth-mode-login').onclick=()=>setAuthMode('login');
-$('auth-switch-action').onclick=()=>setAuthMode(authMode==='register'?'login':'register');
+$('auth-switch-action').onclick=()=>setAuthMode(authMode==='register'?'login':'login');
+$('forgot-password').onclick=async()=>{
+ const email=$('email').value.trim();
+ if(!email){$('auth-message').textContent='Enter your account email address first.';$('email').focus();return}
+ const button=$('forgot-password');button.disabled=true;$('auth-message').textContent='Sending password reset email…';
+ try{
+  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
+  if(error)throw error;
+  $('auth-message').textContent='If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.';
+ }catch(error){$('auth-message').textContent=error.message||'Could not send the reset email. Please try again.'}
+ finally{button.disabled=false}
+};
 $('close-auth')?.addEventListener('click',()=>{if(session)$('auth').classList.add('hidden')});
 $('auth').onclick=e=>{if(e.target===$('auth')&&session)$('auth').classList.add('hidden')};
 function wirePasswordToggle(inputId,buttonId){
@@ -164,7 +181,14 @@ $('auth-form').onsubmit=async e=>{
  $('auth-message').textContent=authMode==='register'?'Creating your account…':'Signing in…';
  try{
   const email=$('email').value.trim(),password=$('password').value;
-  if(authMode==='register'){
+  if(authMode==='recovery'){
+   if(password.length<6)throw Error('Your new password must contain at least 6 characters.');
+   if(password!==$('confirm-password').value)throw Error('Your new passwords do not match.');
+   const {error}=await supabase.auth.updateUser({password});
+   if(error)throw error;
+   $('auth-message').textContent='Password updated successfully. You can now log in with your new password.';
+   $('password').value='';$('confirm-password').value='';setAuthMode('login');
+  }else if(authMode==='register'){
    const fullName=$('display-name').value.trim();
    const digits=$('phone-number').value.replace(/\D/g,'');
    if(!fullName)throw Error('Enter your full name.');
@@ -653,6 +677,9 @@ function updateDrawerClock(){const d=new Date();$('drawer-clock').textContent=d.
 updateDrawerClock();window.setInterval(updateDrawerClock,1000);
 setAccountMode('demo');setSide('buy');refreshCurrencyLabels();renderWallet();loadExchangeRate();loadMarket();supabase.auth.onAuthStateChange((event,nextSession)=>{
  session=nextSession;
+ if(event==='PASSWORD_RECOVERY'){
+  window.setTimeout(()=>{authOpen('recovery');$('auth-message').textContent='Choose a new password for your account.'},0);
+ }
  if(['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT'].includes(event)){
   // Leave Supabase's auth callback/lock before running app work that may
   // request or refresh the session.
