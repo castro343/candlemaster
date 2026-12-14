@@ -1532,3 +1532,15 @@ body.admin-mode .admin-live-dot{display:inline-block;width:7px;height:7px;margin
 #home-page .amount-stepper input{font-size:25px!important}
 #home-page .quick-amounts button{font-size:12px!important}
 #home-page .amount-range button{font-size:11px!important}
+
+
+/* Remove the browser tap/focus frame from BUY and SELL controls */
+#home-page .trade-btn,
+#home-page .trade-btn:focus,
+#home-page .trade-btn:focus-visible,
+#home-page .trade-btn:active,
+#home-page .trade-btn.active{
+  outline:none!important;
+  box-shadow:none!important;
+  -webkit-tap-highlight-color:transparent;
+}
