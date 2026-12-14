@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" href="/branding/logo/logo.png"><link rel="stylesheet" href="style.css?v=dashboard-type-refine-20261214">
+<link rel="icon" type="image/png" href="/branding/logo/logo.png"><link rel="stylesheet" href="style.css?v=chart-info-bar-20261214">
 </head>
 <body class="auth-required">
 <header class="topbar trading-terminal-header">
@@ -26,19 +26,20 @@
     <div class="terminal-metric terminal-balance" aria-label="Account balance">
       <small>BALANCE</small>
       <strong id="wallet">—</strong>
-      <span class="header-balance-note">Available balance</span>
-      <small id="currency-rate-note" class="currency-rate-note" aria-live="polite"></small>
     </div>
     <div class="terminal-metric terminal-price">
       <small>PRICE</small>
       <strong id="header-market-price">—</strong>
       <span id="header-market-symbol">EUR/USD</span>
     </div>
-    <div class="terminal-market-state">
-      <small>MARKET</small>
+    <div class="terminal-market-state" aria-label="Market connection status">
       <span id="header-market-status" class="market-indicator status-connecting"><i></i><b>CONNECTING</b></span>
     </div>
-    <div class="terminal-currency" aria-label="Site currency: Kenyan Shillings"><span>KSh</span></div>
+    <label class="terminal-currency" aria-label="Display currency">
+      <select id="header-currency-select" aria-label="Select display currency">
+        <option value="KES" selected>KES</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option>
+      </select>
+    </label>
   </div>
   <span id="market-status" class="visually-hidden" aria-live="polite"></span><span id="account-mode-label" class="visually-hidden">DEMO</span><span id="account-description" class="visually-hidden">Market access and account activity.</span>
 </header>
@@ -171,6 +172,6 @@
   </div>
 </section>
 <footer><span>© CANDLEMASTER54</span><span></span></footer>
-<script type="module" src="script.js?v=history-redesign-final-20261214"></script>
+<script type="module" src="script.js?v=chart-info-bar-20261214"></script>
 </body>
 </html>
