@@ -1375,3 +1375,52 @@ body.admin-mode #admin-audit-list .history-row small{display:block;margin-top:5p
  body.admin-mode .admin-section-head{align-items:flex-start}
  body.admin-mode .admin-section-head h3{font-size:15px}
 }
+
+
+/* Payments monitor analytics, filters and responsive transaction workspace */
+body.admin-mode .admin-overview-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:8px 0 14px}
+body.admin-mode .admin-overview-top h3{margin:0 0 5px;font-size:19px;color:#f5f7fb}
+body.admin-mode .admin-overview-top>div>p:last-child{margin:0;color:#93a1b7;font-size:11px}
+body.admin-mode .admin-range-switch{display:flex;flex-wrap:wrap;gap:5px;padding:4px;border:1px solid #26344a;border-radius:11px;background:#0c1422}
+body.admin-mode .admin-range-switch button{border:0;border-radius:7px;padding:8px 11px;background:transparent;color:#9eacc1;font-size:10px;font-weight:800}
+body.admin-mode .admin-range-switch button.active{background:linear-gradient(120deg,#ffb51b,#f28a19);color:#17130b;box-shadow:0 3px 12px #f4a51b30}
+body.admin-mode .admin-stat-grid-live{gap:12px}
+body.admin-mode .admin-stat-grid-live .admin-stat>span{display:block;margin-top:7px;color:#7888a1;font-size:9px}
+body.admin-mode .admin-analytics-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,.8fr);gap:14px}
+body.admin-mode .admin-chart-card,body.admin-mode .admin-quick-summary{min-width:0}
+body.admin-mode .admin-chart-card .admin-section-head p{margin:5px 0 0}
+body.admin-mode .admin-chart-total{color:#ffd36b!important;font-size:15px!important;font-weight:900}
+body.admin-mode .admin-volume-chart{height:190px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;padding:18px 2px 0}
+body.admin-mode .admin-chart-column{height:100%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+body.admin-mode .admin-chart-bar-wrap{width:min(100%,30px);height:112px;display:flex;align-items:flex-end;overflow:hidden;border-radius:7px 7px 3px 3px;background:#1a2639}
+body.admin-mode .admin-chart-bar-wrap i{display:block;width:100%;min-height:4px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#ffd36b,#f39a20);box-shadow:0 0 18px #ffb51b25}
+body.admin-mode .admin-chart-column small{color:#8291a8;font-size:9px}
+body.admin-mode .admin-chart-column b{max-width:100%;overflow:hidden;text-overflow:ellipsis;color:#b9c5d7;font-size:8px;font-weight:700;white-space:nowrap}
+body.admin-mode .admin-health-row{display:flex;justify-content:space-between;align-items:center;padding:13px 1px;border-bottom:1px solid #202c42;color:#9ba9bf;font-size:11px}
+body.admin-mode .admin-health-row b{color:#f2f5fa;font-size:14px}
+body.admin-mode .admin-table-tools{display:flex;align-items:center;gap:9px;margin:14px 0 10px}
+body.admin-mode .admin-table-tools input,body.admin-mode .admin-table-tools select{min-width:0;min-height:40px;padding:9px 11px;border:1px solid #2a3850;border-radius:9px;background:#0a1120;color:#e8edf6;font:inherit;font-size:11px}
+body.admin-mode .admin-table-tools input{flex:1}
+body.admin-mode .admin-table-tools select{width:155px}
+body.admin-mode .admin-table-tools>span{flex:0 0 auto;color:#8796ad;font-size:10px}
+body.admin-mode .admin-table tbody tr[hidden]{display:none}
+body.admin-mode .admin-table td:first-child strong,body.admin-mode .admin-table td:first-child small{display:block}
+body.admin-mode .admin-table td:first-child small{margin-top:4px;color:#8392aa;font-size:9px}
+body.admin-mode .admin-payment-section .admin-table{min-width:820px}
+body.admin-mode .admin-live-dot{display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#3bd6a0;box-shadow:0 0 10px #3bd6a077;vertical-align:middle}
+@media(max-width:760px){
+ body.admin-mode .admin-overview-top{align-items:flex-start;flex-direction:column}
+ body.admin-mode .admin-range-switch{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ body.admin-mode .admin-range-switch button{padding:9px 4px}
+ body.admin-mode .admin-analytics-grid{grid-template-columns:1fr}
+ body.admin-mode .admin-volume-chart{height:175px}
+ body.admin-mode .admin-table-tools{flex-wrap:wrap}
+ body.admin-mode .admin-table-tools input{flex-basis:100%}
+ body.admin-mode .admin-table-tools select{flex:1;width:auto}
+}
+@media(max-width:430px){
+ body.admin-mode .admin-stat-grid-live .admin-stat{min-height:112px}
+ body.admin-mode .admin-stat-grid-live .admin-stat strong{font-size:15px}
+ body.admin-mode .admin-section-head{gap:8px}
+ body.admin-mode .admin-payment-section .admin-section-head{align-items:flex-start;flex-direction:column}
+}
