@@ -1,8 +1,8 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import {SUPABASE_URL,SUPABASE_KEY,API_BASE} from './config.js?v=auth-fix-20261211';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
-let tradeInProgress=false,session=null,walletUsd=100000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',chartSymbol='BTC/USDT',price=null,lastQuoteAt=0,displayCurrency=localStorage.getItem('candlemaster_currency')==='KES'?'KES':'USD',kesPerUsd=null,quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,lastCandle=null,chartData=[];
-const money=n=>{const v=Number(n||0)*(displayCurrency==='KES'?(kesPerUsd||1):1);return(displayCurrency==='KES'?'KSh ':'$')+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
+let tradeInProgress=false,session=null,walletUsd=100000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',chartSymbol='BTC/USDT',price=null,lastQuoteAt=0,displayCurrency='KES',kesPerUsd=null,quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,lastCandle=null,chartData=[];
+const money=n=>{if(!Number.isFinite(kesPerUsd)||kesPerUsd<=0)return'KSh —';const v=Number(n||0)*kesPerUsd;return'KSh '+v.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let refreshInFlight=null;
@@ -40,15 +40,16 @@ async function api(path,options={}){
 function minStakeUsd(){return kesPerUsd?100/kesPerUsd:1}
 function maxStakeUsd(){return kesPerUsd?100000/kesPerUsd:100000}
 function amountUsdFromField(){const n=Number($('amount').value)||0;return displayCurrency==='KES'?(kesPerUsd?n/kesPerUsd:0):n}
-function setAmountUsd(n){const min=minStakeUsd(),max=maxStakeUsd();n=Math.max(min,Math.min(max,Number(n)||min));const shown=displayCurrency==='KES'?n*(kesPerUsd||1):n;$('amount').value=String(Math.round(shown*100)/100)}
+function setAmountUsd(n){const min=minStakeUsd(),max=maxStakeUsd();n=Math.max(min,Math.min(max,Number(n)||min));const shown=n*(kesPerUsd||1);$('amount').value=String(Math.round(shown*100)/100)}
+function setAmountKes(n){if(!kesPerUsd)return;setAmountUsd(Number(n)/kesPerUsd)}
 function refreshCurrencyLabels(){
  const prefix=$('amount-prefix'),amount=$('amount'),note=$('currency-rate-note');
- if(prefix)prefix.textContent=displayCurrency==='KES'?'KSh':'$';
- if(amount){amount.min=String(displayCurrency==='KES'?100:minStakeUsd());amount.max=String(displayCurrency==='KES'?100000:maxStakeUsd());}
- if(note)note.textContent=kesPerUsd?'Indicative USD/KES rate: 1 USD = '+kesPerUsd.toFixed(2)+' KES.':'USD/KES rate unavailable; USD display remains available.';
- document.querySelectorAll('[data-amount]').forEach(b=>b.textContent=money(Number(b.dataset.amount)));
+ if(prefix)prefix.textContent='KSh';
+ if(amount){amount.min='100';amount.max='100000';}
+ if(note)note.textContent='All account amounts are displayed in Kenyan Shillings (KSh).';
+ document.querySelectorAll('[data-amount]').forEach(b=>b.textContent='KSh '+Number(b.dataset.amount).toLocaleString('en-KE'));
 }
-async function loadExchangeRate(){try{const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'}),d=await r.json();if(d.result==='success'&&Number(d.rates?.KES)>0){const usd=amountUsdFromField();kesPerUsd=Number(d.rates.KES);refreshCurrencyLabels();setAmountUsd(usd);$('wallet').textContent=money(walletUsd);renderWallet();if(session)refreshPositions()}}catch{$('currency-rate-note').textContent='Exchange rate unavailable; USD display is still available.'}}
+async function loadExchangeRate(){try{const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'}),d=await r.json();if(d.result==='success'&&Number(d.rates?.KES)>0){const usd=amountUsdFromField();kesPerUsd=Number(d.rates.KES);refreshCurrencyLabels();setAmountUsd(usd);$('wallet').textContent=money(walletUsd);renderWallet();if(session)refreshPositions()}}catch{$('currency-rate-note').textContent='KSh conversion is temporarily unavailable. Refresh to try again.'}}
 function syncTradeButton(){const b=$('trade-submit');if(b){if(accountMode==='live'){b.disabled=false;b.textContent='DEPOSIT TO TRADE'}else if(!session){b.disabled=false;b.textContent='LOGIN TO TRADE'}else{b.disabled=false;b.textContent='OPEN DEMO POSITION'}}const buy=$('buy'),sell=$('sell');if(buy)buy.disabled=tradeInProgress;if(sell)sell.disabled=tradeInProgress}
 function setFeedState(s,d){$('feed-state').textContent=s;$('market-status').textContent=s;const status=$('header-market-status');const label=s==='LIVE'?'LIVE':s==='DELAYED'?'DELAYED':s==='MARKET CLOSED'?'MARKET CLOSED':s==='UNAVAILABLE'?'UNAVAILABLE':'CONNECTING';status.className='market-indicator '+(s==='LIVE'?'status-live':s==='DELAYED'?'status-delayed':s==='MARKET CLOSED'?'status-closed':s==='UNAVAILABLE'?'status-unavailable':'status-connecting');status.innerHTML='<i></i><b>'+label+'</b>';syncTradeButton()}
 async function loadCandles(){const r=await fetch(API_BASE+'/api/market/candles?symbol='+encodeURIComponent(marketSymbol)+'&interval='+encodeURIComponent(marketInterval)+'&limit=250',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||'Candle history unavailable.');return d.candles||[]}
@@ -81,7 +82,7 @@ function loadMarket(){price=null;lastQuoteAt=0;syncTradeButton();loadCandlestick
 $('symbol-select').onchange=()=>{chartSymbol=$('symbol-select').value;loadCandlestickChart()};
 $('timeframe-select').onchange=()=>{marketInterval=$('timeframe-select').value;loadCandlestickChart()};
 $('chart-fullscreen').onclick=async()=>{const el=$('tv-chart-container').parentElement;if(!document.fullscreenElement)await el.requestFullscreen?.();else await document.exitFullscreen?.()};
-function renderWallet(){const live=accountMode==='live';$('wallet').textContent=money(live?0:walletUsd);const label=document.querySelector('.balance-card-head>small');if(label)label.textContent='ACCOUNT BALANCE';const sub=document.querySelector('.header-balance-note');if(sub)sub.textContent=live?'Live balance':'Available balance';const note=$('currency-rate-note');if(note)note.textContent=kesPerUsd?'Indicative USD/KES rate: 1 USD = '+kesPerUsd.toFixed(2)+' KES.':'USD/KES rate unavailable.'}
+function renderWallet(){const live=accountMode==='live';$('wallet').textContent=money(live?0:walletUsd);const label=document.querySelector('.balance-card-head>small');if(label)label.textContent='ACCOUNT BALANCE';const sub=document.querySelector('.header-balance-note');if(sub)sub.textContent=live?'Live balance':'Available balance';const note=$('currency-rate-note');if(note)note.textContent='All account amounts are displayed in Kenyan Shillings (KSh).'}
 async function loadWallet(){const d=await api('/api/me');walletUsd=Number(d.virtualWallet.balance_usd);renderWallet()}
 async function refreshPositions(){const p=$('positions-preview');if(!p||!session)return;try{const d=await api('/api/trades'),open=(d.trades||[]).filter(t=>t.status==='open');p.innerHTML=open.length?'<div class="positions-heading">OPEN POSITIONS <span>'+open.length+'</span></div>'+open.map(t=>'<article class="position-card"><div class="position-top"><b>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+'</b><strong class="'+(Number(t.floating_pnl_usd)>=0?'pnl-positive':'pnl-negative')+'">'+money(t.floating_pnl_usd)+'</strong></div><div class="position-meta"><span>Stake '+money(t.stake_usd)+'</span><span>Entry '+Number(t.entry_price).toFixed(5)+'</span><span>Now '+Number(t.current_price).toFixed(5)+'</span></div></article>').join(''):'<div class="positions-empty">No open demo positions.</div>'}catch(e){p.innerHTML='<div class="positions-empty">'+safe(e.message)+'</div>'}}
 async function refreshHistory(){const el=$('history-list');if(!el||!session)return;const d=await api('/api/trades');el.innerHTML=(d.trades||[]).length?d.trades.map(t=>{const pnl=Number(t.virtual_pnl_usd||0);return '<div class="history-row"><span>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+' · '+money(t.stake_usd)+'<small>'+safe(t.status.toUpperCase())+' · '+new Date(t.created_at).toLocaleString()+'</small></span><b class="'+(pnl>=0?'pnl-positive':'pnl-negative')+'">'+(pnl>0?'+':'')+money(pnl)+'</b></div>'}).join(''):'No orders yet.'}
@@ -184,9 +185,8 @@ $('logout').onclick=async()=>{await supabase.auth.signOut()};
 function setSide(v){side=v;$('buy').classList.toggle('active',v==='buy');$('sell').classList.toggle('active',v==='sell');$('buy').setAttribute('aria-pressed',String(v==='buy'));$('sell').setAttribute('aria-pressed',String(v==='sell'));}
 $('buy').onclick=()=>{setSide('buy');executeTrade('buy')};$('sell').onclick=()=>{setSide('sell');executeTrade('sell')};
 $('amount').oninput=()=>{};
-$('currency-select').value=displayCurrency;refreshCurrencyLabels();
-$('currency-select').onchange=()=>{const usd=amountUsdFromField(),next=$('currency-select').value;if(next==='KES'&&!kesPerUsd){$('currency-select').value='USD';$('trade-message').textContent='KES exchange rate is not loaded yet.';return}displayCurrency=next;localStorage.setItem('candlemaster_currency',next);setAmountUsd(usd);refreshCurrencyLabels();renderWallet();if(session)refreshPositions()};
-document.querySelectorAll('[data-amount]').forEach(b=>b.onclick=()=>setAmountUsd(Number(b.dataset.amount)));
+refreshCurrencyLabels();
+document.querySelectorAll('[data-amount]').forEach(b=>b.onclick=()=>setAmountKes(Number(b.dataset.amount)));
 $('amount-minus').onclick=()=>setAmountUsd(amountUsdFromField()-(displayCurrency==='KES'?100/(kesPerUsd||1):100));$('amount-plus').onclick=()=>setAmountUsd(amountUsdFromField()+(displayCurrency==='KES'?100/(kesPerUsd||1):100));$('amount-min').onclick=()=>setAmountUsd(minStakeUsd());$('amount-max').onclick=()=>setAmountUsd(maxStakeUsd());
 function ensureTradeToast(){
  let toast=$('trade-toast');if(toast)return toast;
@@ -229,7 +229,7 @@ async function executeTrade(requestedSide=side){
   showLiveDepositModal('Your live balance is '+money(0)+'. Deposit to proceed.');return;
  }
  if(!session){authOpen();return}
- if(!Number.isFinite(kesPerUsd)||kesPerUsd<=0){$('trade-message').textContent='Loading the USD/KES exchange rate. Please wait before placing a demo trade.';loadExchangeRate();return}
+ if(!Number.isFinite(kesPerUsd)||kesPerUsd<=0){$('trade-message').textContent='Preparing KSh conversion. Please wait before placing a demo trade.';loadExchangeRate();return}
  const amount=amountUsdFromField();
  if(!Number.isFinite(amount)||amount<minStakeUsd()||amount>maxStakeUsd()){$('trade-message').textContent='Choose an amount between '+money(minStakeUsd())+' and '+money(maxStakeUsd())+' (KES equivalent).';return}
  tradeInProgress=true;syncTradeButton();$('trade-message').textContent='';
