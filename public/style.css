@@ -1609,3 +1609,36 @@ body.light .drawer-nav button i{color:#657581}
   .mobile-bottom-nav button:focus{outline:none}
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 }
+
+/* CANDLEMASTER54 withdrawal page — mobile-first fintech layout */
+.withdraw-page-shell{width:100%;max-width:760px;margin:0 auto;display:grid;gap:16px}
+.withdraw-balance-card,.withdraw-form-card{background:#111827;border:1px solid #273244;border-radius:14px}
+.withdraw-balance-card{padding:20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.withdraw-balance-left{display:flex;align-items:center;gap:13px;min-width:0}
+.withdraw-currency-icon{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;background:rgba(57,128,255,.15);color:#78a9ff;font-size:12px;font-weight:800}
+.withdraw-balance-left strong{display:block;color:#fff;font-size:14px}
+.withdraw-balance-left small{display:block;color:#9CA3AF;font-size:11px;margin-top:5px}
+.withdraw-balance-value{text-align:right;white-space:nowrap}
+.withdraw-balance-value small{display:block;color:#9CA3AF;font-size:11px;margin-bottom:3px}
+.withdraw-balance-value strong{font-size:23px;color:#fff;letter-spacing:-.5px}
+.withdraw-method-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.withdraw-method{min-height:54px;border:1px solid #273244;border-radius:10px;background:#111827;color:#9CA3AF;display:flex;align-items:center;justify-content:center;gap:9px;font-size:12px;font-weight:800}
+.withdraw-method.active{background:#EF4147;border-color:#EF4147;color:#fff}
+.withdraw-method-icon{font-size:18px;line-height:1}
+.withdraw-form-card{padding:20px}
+.withdraw-form-card [hidden]{display:none!important}
+.withdraw-label{display:block;color:#c7cfda;font-size:10px;font-weight:800;letter-spacing:.8px;margin:0 0 8px}
+.withdraw-readonly-field,.withdraw-amount-field{min-height:49px;border:1px solid #273244;border-radius:9px;background:#0B1220;color:#fff;display:flex;align-items:center;padding:0 14px}
+.withdraw-readonly-field{font-size:14px;font-weight:600}
+.withdraw-help{font-size:11px;color:#9CA3AF;margin:8px 0 4px}
+.withdraw-text-link{display:inline-block;border:0;background:transparent;color:#EF6469;padding:4px 0 18px;font-size:11px;font-weight:700}
+.withdraw-amount-field{gap:10px}
+.withdraw-amount-field span{font-size:13px;font-weight:800;color:#9CA3AF}
+.withdraw-amount-field input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:17px;font-weight:700}
+.withdraw-limits{display:flex;justify-content:space-between;gap:8px;color:#9CA3AF;font-size:10px;margin:9px 0 18px}
+.withdraw-submit{width:100%;min-height:50px;border:0;border-radius:9px;background:#EF4147;color:#fff;font-size:13px;font-weight:800}
+.withdraw-submit:disabled{opacity:.62;cursor:not-allowed}
+.withdraw-unavailable-note{color:#f2a0a3;background:rgba(239,65,71,.09);border:1px solid rgba(239,65,71,.2);border-radius:8px;padding:11px 12px;font-size:11px;line-height:1.55;margin:13px 0 0}
+.withdraw-processing-copy{color:#9CA3AF;font-size:11px;line-height:1.65;margin:12px 0 0}
+@media(min-width:651px){.withdraw-page-shell{gap:18px}.withdraw-form-card{padding:26px}.withdraw-balance-card{padding:24px}}
+@media(max-width:650px){.main-shell{padding:20px 14px calc(88px + env(safe-area-inset-bottom))}.subpage-head{margin-bottom:16px}.subpage-head h1{font-size:25px}.withdraw-balance-card{padding:16px}.withdraw-balance-value strong{font-size:21px}.withdraw-form-card{padding:17px}}
