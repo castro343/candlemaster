@@ -86,7 +86,7 @@ async function showSession(s){
  const email=String(s?.user?.email||'').trim().toLowerCase();
  const isDesignatedAdmin=email==='candlemaster.admin@gmail.com';
  document.body.classList.toggle('auth-required',!s);
- $('open-login').classList.toggle('hidden',!!s);$('open-register').classList.toggle('hidden',!!s);$('logout').classList.toggle('hidden',!s);
+ $('open-login').classList.toggle('hidden',!!s);$('open-register').classList.toggle('hidden',!!s);$('logout').classList.toggle('hidden',!s);$('drawer-logout')?.classList.toggle('hidden',!s);
  if(!s){
   document.body.classList.remove('admin-mode');$('admin-nav')?.classList.add('hidden');
   $('drawer-name').textContent='Guest account';$('drawer-email').textContent='Sign in to access your account';updateDrawerAccount();
