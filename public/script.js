@@ -146,9 +146,9 @@ $('auth-form').onsubmit=async e=>{
   const email=$('email').value.trim(),password=$('password').value;
   if(authMode==='register'){
    const fullName=$('display-name').value.trim();
-   const digits=$('phone-number').value.replace(/\\D/g,'');
+   const digits=$('phone-number').value.replace(/\D/g,'');
    if(!fullName)throw Error('Enter your full name.');
-   if(!/^[17]\\d{8}$/.test(digits))throw Error('Enter a valid Kenyan phone number after +254.');
+   if(!/^[17]\d{8}$/.test(digits))throw Error('Enter a valid Kenyan phone number after +254.');
    if(password.length<6)throw Error('Password must contain at least 6 characters.');
    if(password!==$('confirm-password').value)throw Error('Your passwords do not match.');
    if(!$('terms-accepted').checked)throw Error('Please agree to the Terms & Community Rules.');
