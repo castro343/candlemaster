@@ -324,7 +324,7 @@ function initDepositPage(){
 function renderWithdrawalPage(){
  const meta=session?.user?.user_metadata||{};
  const rawPhone=String(meta.phone_e164||meta.phone||'');
- const digits=rawPhone.replace(/\\D/g,'');
+ const digits=rawPhone.replace(/\D/g,'');
  const localPhone=digits.startsWith('254')?'0'+digits.slice(3):digits.startsWith('0')?digits:'0'+digits;
  const maskedPhone=localPhone.length>=10?localPhone.slice(0,4)+'***'+localPhone.slice(-3):'No M-Pesa number on file';
  return `<div class="withdraw-page-shell">
@@ -381,8 +381,8 @@ function initWithdrawalPage(){
  });
  const bankName=$('bank-name'),holder=$('bank-account-holder'),account=$('bank-account-number'),save=$('bank-save-details'),status=$('bank-save-status');
  const valid=()=>{
-  const accountDigits=String(account?.value||'').replace(/[\\s-]/g,'');
-  const ok=String(bankName?.value||'').trim().length>=2&&String(holder?.value||'').trim().length>=2&&/^\\d{6,24}$/.test(accountDigits);
+  const accountDigits=String(account?.value||'').replace(/[\s-]/g,'');
+  const ok=String(bankName?.value||'').trim().length>=2&&String(holder?.value||'').trim().length>=2&&/^\d{6,24}$/.test(accountDigits);
   if(save)save.disabled=!ok||save.dataset.saving==='true';
   return ok;
  };
@@ -398,7 +398,7 @@ function initWithdrawalPage(){
  save?.addEventListener('click',async()=>{
   if(!valid()||!session?.user?.id)return;
   save.dataset.saving='true';save.disabled=true;save.textContent='Saving…';if(status)status.textContent='';
-  const accountNumber=String(account.value).replace(/[\\s-]/g,'');
+  const accountNumber=String(account.value).replace(/[\s-]/g,'');
   try{
    const {error}=await supabase.from('bank_payout_details').upsert({
     user_id:session.user.id,
@@ -430,8 +430,8 @@ function initProfilePhoneUpdate(){
  const input=$('profile-phone-number'),button=$('profile-phone-save'),status=$('profile-phone-status');
  if(!input||!button)return;
  button.addEventListener('click',async()=>{
-  const digits=String(input.value||'').replace(/\\D/g,'');
-  if(!/^[17]\\d{8}$/.test(digits)){if(status)status.textContent='Enter a valid Kenyan number with 9 digits after +254.';return;}
+  const digits=String(input.value||'').replace(/\D/g,'');
+  if(!/^[17]\d{8}$/.test(digits)){if(status)status.textContent='Enter a valid Kenyan number with 9 digits after +254.';return;}
   if(button.dataset.saving==='true')return;
   button.dataset.saving='true';button.disabled=true;button.textContent='Updating…';
   try{
@@ -445,7 +445,7 @@ function initProfilePhoneUpdate(){
 }
 
 function pageContent(id){
- if(id==='profile')return session?'<div class="info-grid"><article class="info-card"><small>DISPLAY NAME</small><strong>'+safe(session.user.user_metadata?.display_name||'Member')+'</strong></article><article class="info-card"><small>EMAIL ADDRESS</small><strong>'+safe(session.user.email)+'</strong></article><article class="info-card"><small>ACCOUNT BALANCE</small><strong>'+money(accountMode==='live'?0:walletUsd)+'</strong></article></div><section class="withdraw-form-card profile-phone-card"><h3>Registered M-Pesa number</h3><p class="withdraw-help">Update the phone number used for account payment details.</p><label class="withdraw-label" for="profile-phone-number">PHONE NUMBER</label><div class="auth-phone-wrap"><span>+254</span><input id="profile-phone-number" type="tel" inputmode="numeric" maxlength="9" placeholder="7XX XXX XXX" value="'+safe(String(session.user.user_metadata?.phone_e164||'').replace(/^\\+254/,''))+'"></div><button id="profile-phone-save" class="withdraw-submit" type="button">Update phone number</button><p id="profile-phone-status" class="bank-save-status" role="status" aria-live="polite"></p></section>':'<div class="status-note">Sign in to view your account details.</div>';
+ if(id==='profile')return session?'<div class="info-grid"><article class="info-card"><small>DISPLAY NAME</small><strong>'+safe(session.user.user_metadata?.display_name||'Member')+'</strong></article><article class="info-card"><small>EMAIL ADDRESS</small><strong>'+safe(session.user.email)+'</strong></article><article class="info-card"><small>ACCOUNT BALANCE</small><strong>'+money(accountMode==='live'?0:walletUsd)+'</strong></article></div><section class="withdraw-form-card profile-phone-card"><h3>Registered M-Pesa number</h3><p class="withdraw-help">Update the phone number used for account payment details.</p><label class="withdraw-label" for="profile-phone-number">PHONE NUMBER</label><div class="auth-phone-wrap"><span>+254</span><input id="profile-phone-number" type="tel" inputmode="numeric" maxlength="9" placeholder="7XX XXX XXX" value="'+safe(String(session.user.user_metadata?.phone_e164||'').replace(/^\+254/,''))+'"></div><button id="profile-phone-save" class="withdraw-submit" type="button">Update phone number</button><p id="profile-phone-status" class="bank-save-status" role="status" aria-live="polite"></p></section>':'<div class="status-note">Sign in to view your account details.</div>';
  if(id==='withdraw')return renderWithdrawalPage();
  if(id==='history')return '<div id="history-list" class="page-copy">Loading trade history…</div>';
  if(id==='deposit')return renderDepositPage();
