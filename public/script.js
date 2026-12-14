@@ -271,7 +271,7 @@ $('menu-open').onclick=()=>showDrawer(true);$('menu-close').onclick=()=>showDraw
 function showLiveDepositModal(){openPage('deposit')}
 function setAccountMode(m){const previous=accountMode;accountMode=m;const live=m==='live';$('demo-mode').classList.toggle('active',!live);$('live-mode').classList.toggle('active',live);$('demo-mode').setAttribute('aria-pressed',String(!live));$('live-mode').setAttribute('aria-pressed',String(live));$('account-mode-label').textContent=live?'LIVE':'DEMO';$('account-description').textContent='Market access and account activity.';$('market-status').classList.toggle('live-unavailable',live);$('market-status').textContent=live?'Live account':'Demo account';renderWallet();syncTradeButton();if(live&&previous!=='live')openPage('deposit');}
 $('demo-mode').onclick=()=>setAccountMode('demo');$('live-mode').onclick=()=>setAccountMode('live');$('header-deposit').onclick=()=>openPage('deposit');
-const pages={profile:['Profile','Account details and preferences.'],deposit:['Deposit','Funding options and account availability.'],withdraw:['Withdraw','Customer withdrawals are not available. Only the platform administrator can withdraw merchant funds after production payout approval and verified settlement.'],admin:['CANDLEMASTER ADMIN','Merchant payments, balances and security activity.'],history:['History','Review your previous trades and results.'],referrals:['Referrals','Referral programme information.'],support:['Support','Help and account assistance.'],bonus:['Bonus','Available offers and programme status.'],'how-to-trade':['How to trade','Order types, position sizing and platform basics.']};
+const pages={profile:['Profile','Account details and preferences.'],deposit:['Deposit','Funding options and account availability.'],withdraw:['Withdraw Funds','Withdraw to M-Pesa or your linked bank account.'],admin:['CANDLEMASTER ADMIN','Merchant payments, balances and security activity.'],history:['History','Review your previous trades and results.'],referrals:['Referrals','Referral programme information.'],support:['Support','Help and account assistance.'],bonus:['Bonus','Available offers and programme status.'],'how-to-trade':['How to trade','Order types, position sizing and platform basics.']};
 function renderDepositPage(){
  return '<div class="deposit-page-shell">'+
  '<section class="deposit-balance-card"><span>Available Balance</span><strong> KSh 0.00</strong></section>'+
@@ -319,9 +319,36 @@ function initDepositPage(){
  });
  validate();
 }
-function pageContent(id){
+
+function renderWithdrawalPage(){
+ const meta=session?.user?.user_metadata||{};
+ const rawPhone=String(meta.phone_e164||meta.phone||'');
+ const digits=rawPhone.replace(/\\D/g,'');
+ const maskedPhone=digits.length>=7?digits.slice(0,4)+'***'+digits.slice(-3):'No M-Pesa number on file';
+ const bankName=String(meta.bank_name||'');
+ const accountName=String(meta.account_holder_name||meta.bank_account_name||'');
+ const rawAccount=String(meta.bank_account_number||'');
+ const maskedAccount=rawAccount.length>=4?'•••• '+rawAccount.slice(-4):'No bank account linked';
+ return '<div class="withdraw-page-shell">'+
+  '<section class="withdraw-balance-card"><div class="withdraw-balance-left"><span class="withdraw-currency-icon">KSh</span><div><strong>Available for Withdrawal</strong><small>Customer payouts are not enabled</small></div></div><div class="withdraw-balance-value"><small>KSh</small><strong>—</strong></div></section>'+
+  '<div class="withdraw-method-tabs" role="tablist" aria-label="Withdrawal method"><button type="button" class="withdraw-method active" data-withdraw-method="mpesa" role="tab" aria-selected="true"><span class="withdraw-method-icon">▣</span><b>M-Pesa</b></button><button type="button" class="withdraw-method" data-withdraw-method="bank" role="tab" aria-selected="false"><span class="withdraw-method-icon">▤</span><b>BANK WITHDRAW</b></button></div>'+
+  '<section class="withdraw-form-card" id="withdraw-form-card"><div id="withdraw-mpesa-form"><label class="withdraw-label" for="withdraw-phone">M-PESA PHONE NUMBER</label><div class="withdraw-readonly-field" id="withdraw-phone">'+safe(maskedPhone)+'</div><p class="withdraw-help">Payment destination on your account.</p><button class="withdraw-text-link" id="withdraw-update-phone" type="button">Update phone number</button><label class="withdraw-label" for="withdraw-amount">WITHDRAWAL AMOUNT (KES)</label><div class="withdraw-amount-field"><span>KSh</span><input id="withdraw-amount" type="number" inputmode="numeric" min="100" max="150000" step="1" placeholder="Enter amount"></div><div class="withdraw-limits"><span>Min: KSh 100</span><span>Max: KSh 150,000</span></div><button class="withdraw-submit" type="button" disabled>Withdraw to M-Pesa</button><p class="withdraw-unavailable-note">Customer withdrawals are not enabled yet. No money will be moved from this page.</p><p class="withdraw-processing-copy">When customer payouts are enabled, transfers will be processed only after the transaction is confirmed by the payment provider.</p></div>'+
+  '<div id="withdraw-bank-form" hidden><label class="withdraw-label">REGISTERED BANK</label><div class="withdraw-readonly-field">'+(bankName?safe(bankName):'No bank account linked')+'</div><label class="withdraw-label">ACCOUNT HOLDER</label><div class="withdraw-readonly-field">'+(accountName?safe(accountName):'Not provided')+'</div><label class="withdraw-label">BANK ACCOUNT NUMBER</label><div class="withdraw-readonly-field">'+safe(maskedAccount)+'</div><label class="withdraw-label" for="withdraw-bank-amount">WITHDRAWAL AMOUNT (KES)</label><div class="withdraw-amount-field"><span>KSh</span><input id="withdraw-bank-amount" type="number" inputmode="numeric" min="100" max="150000" step="1" placeholder="Enter amount"></div><div class="withdraw-limits"><span>Min: KSh 100</span><span>Max: KSh 150,000</span></div><button class="withdraw-submit" type="button" disabled>Withdraw to Bank</button><p class="withdraw-unavailable-note">Bank withdrawals are not enabled. No bank transfer can be initiated from this page.</p><p class="withdraw-processing-copy">Link and verify a bank account when bank payout management becomes available.</p></div></section>'+
+  '</div>';
+}
+function initWithdrawalPage(){
+ const root=$('withdraw-form-card');if(!root)return;
+ const mpesa=$('withdraw-mpesa-form'),bank=$('withdraw-bank-form');
+ root.querySelectorAll('[data-withdraw-method]').forEach(button=>button.addEventListener('click',()=>{
+  const isBank=button.dataset.withdrawMethod==='bank';
+  mpesa.hidden=isBank;bank.hidden=!isBank;
+  root.querySelectorAll('[data-withdraw-method]').forEach(tab=>{const active=tab===button;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));});
+ }));
+ $('withdraw-update-phone')?.addEventListener('click',()=>openPage('profile'));
+}
+\nfunction pageContent(id){
  if(id==='profile')return session?'<div class="info-grid"><article class="info-card"><small>DISPLAY NAME</small><strong>'+safe(session.user.user_metadata?.display_name||'Member')+'</strong></article><article class="info-card"><small>EMAIL ADDRESS</small><strong>'+safe(session.user.email)+'</strong></article><article class="info-card"><small>ACCOUNT BALANCE</small><strong>'+money(accountMode==='live'?0:walletUsd)+'</strong></article></div>':'<div class="status-note">Sign in to view your account details.</div>';
- if(id==='withdraw')return '<div class="status-note">Customer withdrawals are currently unavailable. No customer payout option is enabled. Merchant withdrawals remain restricted to the verified administrator.</div>';
+ if(id==='withdraw')return renderWithdrawalPage();
  if(id==='history')return '<div id="history-list" class="page-copy">Loading trade history…</div>';
  if(id==='deposit')return renderDepositPage();
  if(id==='admin')return '<div id="admin-dashboard" class="admin-dashboard"><div class="status-note">Loading administrator data…</div></div>';
@@ -414,7 +441,7 @@ async function openPage(id){
  if(document.body.classList.contains('admin-mode')&&id!=='admin')return;
  showDrawer(false);$('home-page').classList.remove('active');$('subpage').classList.add('active');
  $('back-home').classList.toggle('hidden',document.body.classList.contains('admin-mode'));
- $('subpage-title').textContent=document.body.classList.contains('admin-mode')?'Administration':pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?'Merchant payments, customer deposits and account security.':pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='deposit')initDepositPage();if(id==='admin'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
+ $('subpage-title').textContent=document.body.classList.contains('admin-mode')?'Administration':pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?'Merchant payments, customer deposits and account security.':pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='deposit')initDepositPage();if(id==='withdraw')initWithdrawalPage();if(id==='admin'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
  document.querySelectorAll('[data-home]').forEach(b=>b.classList.remove('active'));
  if(id==='history'){if(!session)$('history-list').textContent='Sign in to view trade history.';else try{await refreshHistory()}catch(e){$('history-list').textContent=e.message}}
