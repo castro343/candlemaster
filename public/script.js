@@ -77,7 +77,7 @@ function updateLiveCandle(){/* TradingView supplies and updates its own live can
 function connectQuoteStream(){if(quoteRetry)clearTimeout(quoteRetry);if(quoteSocket){const old=quoteSocket;quoteSocket=null;old.close()}const url=API_BASE.replace(/^http/,'ws')+'/ws/market?symbol='+encodeURIComponent(marketSymbol);try{quoteSocket=new WebSocket(url);quoteSocket.onopen=()=>setFeedState('CONNECTING','Connected to live quote gateway…');quoteSocket.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='status'){if(m.status==='MARKET CLOSED')setFeedState('MARKET CLOSED','Forex market closed · showing the latest available candles');else if(m.connected)setFeedState('CONNECTING','Connected to market feed · waiting for next tick');else setFeedState('UNAVAILABLE',m.lastError||'Waiting for a fresh provider quote')}if(m.type==='quote'&&m.quote?.symbol===marketSymbol){const q=m.quote;price=Number(q.price);lastQuoteAt=Date.now();$('market-price').textContent=price.toFixed(5);$('header-market-price').textContent=price.toFixed(5);$('header-market-symbol').textContent=marketSymbol;$('price-source').textContent='Twelve Data live quote · mid-price';$('updated').textContent='Live quote · '+new Date(q.timestamp*1000).toLocaleTimeString();updateLiveCandle(q);const quoteTimestamp=Number(q.timestamp);const quoteAge=Number.isFinite(quoteTimestamp)?Date.now()-quoteTimestamp*1000:Infinity;setFeedState(quoteAge>30000?'DELAYED':'LIVE',quoteAge>30000?'Delayed market quote':'Live quotes · 5-second demo settlement')}};quoteSocket.onerror=()=>setFeedState('RECONNECTING','Quote feed reconnecting…');quoteSocket.onclose=()=>{quoteSocket=null;setFeedState('RECONNECTING','Quote feed disconnected · retrying');quoteRetry=setTimeout(connectQuoteStream,4000)}}catch{setFeedState('UNAVAILABLE','Could not open live quote stream')}}
 window.setInterval(()=>{if(lastQuoteAt&&Date.now()-lastQuoteAt>30000)setFeedState('DELAYED','Last market quote is more than 30 seconds old')},5000);
 function loadMarket(){price=null;lastQuoteAt=0;syncTradeButton();loadCandlestickChart();connectQuoteStream()}
-function renderWallet(){const live=accountMode==='live';$('wallet').textContent=money(live?0:walletUsd);const label=document.querySelector('.balance-card-head>small');if(label)label.textContent='ACCOUNT BALANCE';const sub=document.querySelector('.header-balance-note');if(sub)sub.textContent=live?'Live balance':'Available balance';const note=$('currency-rate-note');if(note)note.textContent='All account amounts are displayed in Kenyan Shillings (KSh).'}
+function renderWallet(){const live=accountMode==='live';$('wallet').textContent=money(live?0:walletUsd);if($('drawer-balance'))$('drawer-balance').textContent=$('wallet').textContent;const label=document.querySelector('.balance-card-head>small');if(label)label.textContent='ACCOUNT BALANCE';const sub=document.querySelector('.header-balance-note');if(sub)sub.textContent=live?'Live balance':'Available balance';const note=$('currency-rate-note');if(note)note.textContent='All account amounts are displayed in Kenyan Shillings (KSh).'}
 async function loadWallet(){const d=await api('/api/me');walletUsd=Number(d.virtualWallet.balance_usd);renderWallet()}
 async function refreshPositions(){const p=$('positions-preview');if(!p||!session)return;try{const d=await api('/api/trades'),open=(d.trades||[]).filter(t=>t.status==='open');p.innerHTML=open.length?'<div class="positions-heading">OPEN POSITIONS <span>'+open.length+'</span></div>'+open.map(t=>'<article class="position-card"><div class="position-top"><b>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+'</b><strong class="'+(Number(t.floating_pnl_usd)>=0?'pnl-positive':'pnl-negative')+'">'+money(t.floating_pnl_usd)+'</strong></div><div class="position-meta"><span>Stake '+money(t.stake_usd)+'</span><span>Entry '+Number(t.entry_price).toFixed(5)+'</span><span>Now '+Number(t.current_price).toFixed(5)+'</span></div></article>').join(''):'<div class="positions-empty">No open demo positions.</div>'}catch(e){p.innerHTML='<div class="positions-empty">'+safe(e.message)+'</div>'}}
 async function refreshHistory(){const el=$('history-list');if(!el||!session)return;const d=await api('/api/trades');el.innerHTML=(d.trades||[]).length?d.trades.map(t=>{const pnl=Number(t.virtual_pnl_usd||0);return '<div class="history-row"><span>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+' · '+money(t.stake_usd)+'<small>'+safe(t.status.toUpperCase())+' · '+new Date(t.created_at).toLocaleString()+'</small></span><b class="'+(pnl>=0?'pnl-positive':'pnl-negative')+'">'+(pnl>0?'+':'')+money(pnl)+'</b></div>'}).join(''):'No orders yet.'}
@@ -89,13 +89,12 @@ async function showSession(s){
  $('open-login').classList.toggle('hidden',!!s);$('open-register').classList.toggle('hidden',!!s);$('logout').classList.toggle('hidden',!s);
  if(!s){
   document.body.classList.remove('admin-mode');$('admin-nav')?.classList.add('hidden');
-  $('drawer-name').textContent='Guest account';$('drawer-email').textContent='Sign in to access your account';
+  $('drawer-name').textContent='Guest account';$('drawer-email').textContent='Sign in to access your account';updateDrawerAccount();
   walletUsd=100000;renderWallet();if($('positions-preview'))$('positions-preview').innerHTML='';
   $('auth').classList.remove('hidden');setAuthMode('register');syncTradeButton();return;
  }
  $('auth').classList.add('hidden');
- $('drawer-name').textContent=s.user.user_metadata?.display_name||s.user.email.split('@')[0];
- $('drawer-email').textContent=s.user.email;
+ updateDrawerAccount();
  if(isDesignatedAdmin){
   document.body.classList.add('admin-mode');
   $('home-page').classList.remove('active');$('subpage').classList.add('active');
@@ -176,7 +175,9 @@ $('auth-form').onsubmit=async e=>{
  }catch(error){$('auth-message').textContent=error.message||'Authentication failed. Please try again.'}
  finally{button.disabled=false;button.textContent=authMode==='register'?'Create Account':'Log In'}
 };
-$('logout').onclick=async()=>{await supabase.auth.signOut()};
+async function performLogout(){if(!session)return;const ok=window.confirm('Are you sure you want to log out of CANDLEMASTER54?');if(!ok)return;const button=$('drawer-logout');if(button){button.disabled=true}try{const {error}=await supabase.auth.signOut();if(error)throw error;showDrawer(false)}catch(error){window.alert(error.message||'Could not sign out. Please try again.')}finally{if(button)button.disabled=false}}
+$('drawer-logout').onclick=performLogout;
+$('logout').onclick=performLogout;
 function setSide(v){side=v;$('buy').classList.toggle('active',v==='buy');$('sell').classList.toggle('active',v==='sell');$('buy').setAttribute('aria-pressed',String(v==='buy'));$('sell').setAttribute('aria-pressed',String(v==='sell'));}
 $('buy').onclick=()=>{setSide('buy');executeTrade('buy')};$('sell').onclick=()=>{setSide('sell');executeTrade('sell')};
 $('amount').oninput=()=>{};
@@ -266,7 +267,16 @@ async function executeTrade(requestedSide=side){
  }
 }
 
-function showDrawer(open){$('drawer').classList.toggle('open',open);$('drawer-backdrop').classList.toggle('hidden',!open)}
+function showDrawer(open){
+ const drawer=$('drawer'),backdrop=$('drawer-backdrop');
+ drawer.classList.toggle('open',open);backdrop.classList.toggle('hidden',!open);
+ drawer.setAttribute('aria-hidden',String(!open));backdrop.setAttribute('aria-hidden',String(!open));
+ document.body.classList.toggle('drawer-open',open);
+ if(open){$('menu-close').focus()}else{$('menu-open')?.focus()}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classList.contains('open'))showDrawer(false)});
+$('drawer').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b&&b.dataset.page)showDrawer(false)});
+
 $('menu-open').onclick=()=>showDrawer(true);$('menu-close').onclick=()=>showDrawer(false);$('drawer-backdrop').onclick=()=>showDrawer(false);$('mobile-more')?.addEventListener('click',()=>showDrawer(true));
 $('withdraw-support-float')?.addEventListener('click',()=>openPage('support'));
 function showLiveDepositModal(){openPage('deposit')}
@@ -615,5 +625,19 @@ async function openPage(id){
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));
 $('back-home').onclick=()=>{document.body.classList.remove('profile-page-active');if(document.body.classList.contains('admin-mode'))return;$('subpage').classList.remove('active');$('home-page').classList.add('active');document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('[data-home]').forEach(b=>b.classList.add('active'));};document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('back-home').click()}));
-$('theme-toggle').onclick=()=>{const light=document.body.classList.toggle('light');$('theme-toggle').classList.toggle('on',!light);$('theme-toggle').setAttribute('aria-pressed',String(!light));};
+function applyTheme(light){document.body.classList.toggle('light',light);const toggle=$('theme-toggle');toggle.classList.toggle('on',!light);toggle.setAttribute('aria-pressed',String(!light));try{localStorage.setItem('candlemaster-theme',light?'light':'dark')}catch{}}
+let savedTheme='dark';try{savedTheme=localStorage.getItem('candlemaster-theme')||'dark'}catch{}
+applyTheme(savedTheme==='light');
+$('theme-toggle').onclick=()=>applyTheme(!document.body.classList.contains('light'));
+function maskDrawerName(value){const raw=String(value||'').trim();if(!raw)return'Guest account';const clean=raw.split('@')[0].replace(/[^a-z0-9]/gi,'');if(clean.length<3)return clean?clean[0]+'**':raw;return clean.slice(0,2)+'****'+clean.slice(-2)}
+function updateDrawerAccount(){
+ const user=session?.user,meta=user?.user_metadata||{},name=meta.display_name||user?.email?.split('@')[0]||'Guest account';
+ $('drawer-name').textContent=maskDrawerName(name);
+ $('drawer-email').textContent=user?.email||'Sign in to access your account';
+ $('drawer-balance').textContent=session?($('wallet')?.textContent||'KSh —'):'Sign in to view balance';
+ const avatar=$('drawer-avatar'),photo=meta.avatar_url||meta.picture||'';
+ if(photo){avatar.innerHTML='<img src="'+safe(photo)+'" alt="">'}else{avatar.textContent=(String(name).trim()[0]||'C').toUpperCase()}
+}
+function updateDrawerClock(){const d=new Date();$('drawer-clock').textContent=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')+' '+[d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()].map(x=>String(x).padStart(2,'0')).join(':')+' GMT'}
+updateDrawerClock();window.setInterval(updateDrawerClock,1000);
 setAccountMode('demo');setSide('buy');refreshCurrencyLabels();renderWallet();loadExchangeRate();loadMarket();supabase.auth.onAuthStateChange((event,nextSession)=>{session=nextSession;if(['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT'].includes(event)){queueMicrotask(()=>showSession(nextSession).catch(error=>{console.error('[auth UI]',error);$('auth-message').textContent=error.message||'Could not load your account.';const button=$('auth-form')?.querySelector('button[type="submit"]');if(button){button.disabled=false;button.textContent='Sign in'}}))}});window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.contains('active'))refreshPositions()},5000);
