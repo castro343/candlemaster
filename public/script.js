@@ -475,13 +475,48 @@ function renderProfilePage(){
   '<section class="profile-edit-card"><div class="profile-edit-heading"><h3>Phone number management</h3><p>Keep your registered M-Pesa number up to date.</p></div><label class="withdraw-label" for="profile-phone-number">KENYAN PHONE NUMBER</label><div class="auth-phone-wrap"><span>+254</span><input id="profile-phone-number" type="tel" inputmode="numeric" maxlength="9" placeholder="7XX XXX XXX" value="'+safe(phoneDigits)+'"></div><button id="profile-phone-save" class="withdraw-submit" type="button">Update phone number</button><p id="profile-phone-status" class="bank-save-status" role="status" aria-live="polite"></p></section>'+
  '</div>';
 }
+function renderReferralPage(){
+ const user=session?.user;
+ const meta=user?.app_metadata||{};
+ const code=String(meta.referral_code||meta.referralCode||'').trim();
+ const referralUrl=code?window.location.origin+'/register?ref='+encodeURIComponent(code):'Referral link not yet assigned';
+ const phoneMeta=user?.user_metadata||{};
+ const phone=String(phoneMeta.phone_e164||phoneMeta.phone||'');
+ return '<div class="affiliate-page-shell">'+
+  '<header class="affiliate-page-heading"><h1>Affiliate Program</h1><p>Earn up to 15% commission on every trade your referrals make</p></header>'+
+  '<section class="affiliate-stats-grid">'+
+   '<article class="affiliate-stat-card"><span class="affiliate-stat-icon blue"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/></svg></span><small>Total Referred</small><strong>—</strong></article>'+
+   '<article class="affiliate-stat-card"><span class="affiliate-stat-icon green"><svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-9M15 6h6v6"/></svg></span><small>Total Earned</small><strong> KSh —</strong></article>'+
+   '<article class="affiliate-stat-card"><span class="affiliate-stat-icon gold"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><small>Available</small><strong>KSh —</strong></article>'+
+   '<article class="affiliate-stat-card"><span class="affiliate-stat-icon purple"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.7-.8-1.8-1.2-3.1-1.2-1.7 0-2.9.8-2.9 2s1 1.8 2.8 2.2l.8.2c1.8.4 2.8 1 2.8 2.3 0 1.4-1.3 2.4-3.2 2.4-1.4 0-2.7-.5-3.5-1.5M12 5.5v13"/></svg></span><small>Paid Out</small><strong>KSh —</strong></article>'+
+  '</section>'+
+  '<section class="affiliate-panel affiliate-link-panel"><h2>Your Referral Link</h2><p>Share this link and earn commissions automatically on every trade</p><div class="affiliate-link-row"><input id="affiliate-link-value" type="text" readonly value="'+safe(referralUrl)+'" aria-label="Your referral link"><button id="affiliate-copy-link" type="button" aria-label="Copy referral link" '+(code?'':'disabled')+'><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button></div><p id="affiliate-copy-status" class="affiliate-inline-status" role="status" aria-live="polite">'+(code?'Your personal referral link is ready.':'Referral tracking is not configured for this account yet.')+'</p>'+
+   '<div class="affiliate-levels"><article><strong>15%</strong><small>L1 · DIRECT</small></article><article><strong>10%</strong><small>L2 · 2ND LEVEL</small></article><article><strong>5%</strong><small>L3 · 3RD LEVEL</small></article></div>'+
+   '<p class="affiliate-terms-note">Displayed commission levels are the programme reference; commission accrual is not active until verified referral and trading records are connected.</p>'+
+  '</section>'+
+  '<section class="affiliate-panel affiliate-withdraw-panel"><div class="affiliate-withdraw-title"><div><h2>Withdraw Earnings</h2><p>Available: <b>KSh —</b> · Withdrawals via M-Pesa · Min: KSh 100</p></div><span>➜</span></div><input type="number" min="100" step="1" placeholder="Amount (min KSh 100)" disabled aria-label="Withdrawal amount"><input type="tel" inputmode="tel" placeholder="M-Pesa phone e.g. 0712345678" value="'+safe(phone)+'" disabled aria-label="M-Pesa phone number"><button class="affiliate-withdraw-button" type="button" disabled>Withdraw</button><p class="affiliate-disabled-note">Affiliate withdrawals are not available yet. No funds can be requested or deducted until a verified commission wallet and secure payout service are connected.</p></section>'+
+  '<section class="affiliate-panel affiliate-referrals-panel"><h2>Your Referrals <span>(—)</span></h2><div class="affiliate-empty-state"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/></svg><strong>Referral records unavailable</strong><p>Referral tracking will appear here once the affiliate system is connected.</p></div></section>'+
+  '<section class="affiliate-panel affiliate-how-panel"><h2>How It Works</h2>'+
+   '<article><span>1</span><div><h3>Share your link</h3><p>Send your unique referral link to friends via WhatsApp, social media, or SMS.</p></div></article>'+
+   '<article><span>2</span><div><h3>They sign up &amp; trade</h3><p>Your referral creates an account and starts trading on the platform.</p></div></article>'+
+   '<article><span>3</span><div><h3>You earn commission</h3><p>Earn 15% (L1), 10% (L2), and 5% (L3) of eligible trading activity once the programme is enabled.</p></div></article>'+
+  '</section></div>';
+}
+function initReferralPage(){
+ const copy=$('affiliate-copy-link'),field=$('affiliate-link-value'),status=$('affiliate-copy-status');
+ copy?.addEventListener('click',async()=>{
+  if(copy.disabled||!field?.value||field.value==='Referral link not yet assigned')return;
+  try{await navigator.clipboard.writeText(field.value);if(status)status.textContent='Referral link copied.';}
+  catch(e){field.focus();field.select();if(status)status.textContent='Select and copy the referral link manually.';}
+ });
+}
 function pageContent(id){
  if(id==='profile')return renderProfilePage();
  if(id==='withdraw')return renderWithdrawalPage();
  if(id==='history')return '<div id="history-list" class="page-copy">Loading trade history…</div>';
  if(id==='deposit')return renderDepositPage();
  if(id==='admin')return '<div id="admin-dashboard" class="admin-dashboard"><div class="status-note">Loading administrator data…</div></div>';
- if(id==='referrals')return '<div class="page-copy"><h3>Referral programme</h3><p>Referral tracking is not currently available.</p></div>';
+ if(id==='referrals')return renderReferralPage();
  if(id==='support')return '<div class="page-copy"><h3>Account support</h3><p>Support messaging is not connected in this release.</p></div>';
  if(id==='bonus')return '<div class="page-copy"><h3>Promotions</h3><p>There are no active promotions on this account.</p></div>';
  if(id==='how-to-trade')return '<div class="page-copy"><h3>Order workflow</h3><p>Select an instrument and timeframe, choose BUY or SELL, then enter a stake within the displayed limits. Demo orders settle after six seconds using the existing simulated reward engine.</p><p>Market prices are reference data. Live-money order execution is not enabled.</p></div>';
@@ -568,11 +603,12 @@ async function loadAdminDashboard(){
 async function openPage(id){
  if(!pages[id])return;
  document.body.classList.toggle('profile-page-active',id==='profile');
+ document.body.classList.toggle('affiliate-page-active',id==='referrals');
  if(document.body.classList.contains('admin-mode')&&id!=='admin')return;
  showDrawer(false);$('home-page').classList.remove('active');$('subpage').classList.add('active');
  $('back-home').classList.toggle('hidden',document.body.classList.contains('admin-mode'));
- $('subpage-title').textContent=document.body.classList.contains('admin-mode')?'Administration':pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?'Merchant payments, customer deposits and account security.':pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='profile'){initProfilePhoneUpdate();$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>$('back-home').click());}if(id==='deposit')initDepositPage();if(id==='withdraw')initWithdrawalPage();if(id==='admin'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
- $('withdraw-support-float')?.classList.toggle('hidden',!['withdraw','profile'].includes(id));
+ $('subpage-title').textContent=document.body.classList.contains('admin-mode')?'Administration':pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?'Merchant payments, customer deposits and account security.':pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='profile'){initProfilePhoneUpdate();$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>$('back-home').click());}if(id==='deposit')initDepositPage();if(id==='withdraw')initWithdrawalPage();if(id==='referrals')initReferralPage();if(id==='admin'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
+ $('withdraw-support-float')?.classList.toggle('hidden',!['withdraw','profile','referrals'].includes(id));
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
  document.querySelectorAll('[data-home]').forEach(b=>b.classList.remove('active'));
  if(id==='history'){if(!session)$('history-list').textContent='Sign in to view trade history.';else try{await refreshHistory()}catch(e){$('history-list').textContent=e.message}}
