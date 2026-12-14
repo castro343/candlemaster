@@ -1928,3 +1928,26 @@ body.light .drawer-footer{color:#64748B}
  .terminal-header-financial .terminal-market-state .market-indicator{font-size:11px!important}
  .terminal-header-financial .terminal-currency{font-size:13px!important}
 }
+
+
+/* Fine-tune dashboard typography to prevent header items from overflowing. */
+.trading-terminal-header .brand{font-size:13px!important;letter-spacing:.2px}
+.trading-terminal-header .mode-btn{font-size:10px!important;padding:7px 9px!important}
+.trading-terminal-header .header-deposit{font-size:11px!important;padding:9px 12px!important}
+.terminal-header-financial .terminal-metric>small,
+.terminal-header-financial .terminal-market-state>small{font-size:9px!important}
+.terminal-header-financial .terminal-balance>strong{font-size:18px!important}
+.terminal-header-financial .terminal-price>strong{font-size:17px!important}
+.terminal-header-financial .header-balance-note{font-size:10px!important}
+.terminal-header-financial #header-market-symbol{font-size:11px!important}
+.terminal-header-financial .terminal-market-state .market-indicator{font-size:10px!important}
+.terminal-header-financial .terminal-currency{font-size:12px!important}
+@media(max-width:650px){
+ .trading-terminal-header .brand{font-size:11px!important;letter-spacing:0!important}
+ .trading-terminal-header .mode-btn{font-size:9px!important;padding:6px 7px!important}
+ .trading-terminal-header .header-deposit{font-size:10px!important;padding:8px 9px!important}
+ .terminal-header-financial .terminal-balance>strong{font-size:16px!important}
+ .terminal-header-financial .terminal-price>strong{font-size:15px!important}
+ .terminal-header-financial .terminal-market-state .market-indicator{font-size:9px!important}
+ .terminal-header-financial .terminal-currency{font-size:11px!important}
+}
