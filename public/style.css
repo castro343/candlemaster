@@ -1951,3 +1951,73 @@ body.light .drawer-footer{color:#64748B}
  .terminal-header-financial .terminal-market-state .market-indicator{font-size:9px!important}
  .terminal-header-financial .terminal-currency{font-size:11px!important}
 }
+
+
+/* CANDLEMASTER54 transaction history */
+body.history-page-active .trading-terminal-header,
+body.history-page-active .primary-nav{display:none!important}
+body.history-page-active .main-shell{width:100%;max-width:100%;padding:0 0 calc(100px + env(safe-area-inset-bottom))}
+body.history-page-active #subpage{display:block;min-height:100vh}
+body.history-page-active #subpage .subpage-head{display:none}
+body.history-page-active #subpage-content{padding:0}
+.history-page-shell{width:100%;max-width:1100px;margin:0 auto;padding:0 22px 28px;color:#F8FAFC}
+.history-topbar{height:64px;margin:0 -22px;padding:0 18px;display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:12px;background:#111827;border-bottom:1px solid #273244}
+.history-menu-button{width:38px;height:38px;display:grid;place-items:center;border:1px solid #344256;border-radius:9px;background:#0B1220;color:#9CA3AF}
+.history-menu-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.history-brand{justify-self:center;color:#2563EB;font-size:15px;font-weight:900;letter-spacing:.7px;white-space:nowrap}
+.history-trading-link{display:flex;align-items:center;gap:3px;padding:8px 0 8px 8px;border:0;background:transparent;color:#E2E8F0;font-size:11px;font-weight:800;letter-spacing:.35px}
+.history-trading-link svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.history-page-heading{padding:30px 0 22px}
+.history-page-heading h1{margin:0 0 9px;color:#F8FAFC;font-size:clamp(30px,5vw,34px);line-height:1.12;font-weight:850;letter-spacing:-.8px}
+.history-page-heading p{margin:0;color:#9CA3AF;font-size:16px;line-height:1.5}
+.history-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;margin:0 0 18px;background:#0B1220;border:1px solid #263244;border-radius:13px}
+.history-tabs button{min-width:0;min-height:43px;padding:9px 5px;border:0;border-radius:9px;background:transparent;color:#9CA3AF;font-size:13px;font-weight:700;transition:background .18s ease,color .18s ease}
+.history-tabs button.active{background:#20C76A;color:#06130B}
+.history-table-card{min-width:0;min-height:250px;overflow:hidden;background:#111827;border:1px solid #273244;border-radius:20px}
+.history-table-scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.history-table{width:100%;min-width:690px;border-collapse:collapse;text-align:left;color:#E5E7EB;font-size:12px}
+.trades-history-table{min-width:760px}
+.history-table th{padding:17px 14px;background:#111827;border-bottom:1px solid #273244;color:#9CA3AF;font-size:10px;font-weight:800;letter-spacing:.65px;white-space:nowrap}
+.history-table td{padding:16px 14px;border-bottom:1px solid #202B3B;white-space:nowrap;vertical-align:middle}
+.history-table tbody tr:last-child td{border-bottom:0}
+.history-pair{font-weight:750;color:#F8FAFC}
+.history-pill{display:inline-flex;align-items:center;justify-content:center;min-height:23px;padding:4px 8px;border-radius:999px;font-size:9px;font-weight:850;letter-spacing:.35px}
+.history-pill.success{background:#123B2B;color:#20C76A}
+.history-pill.danger{background:#3C1D25;color:#EF4444}
+.history-pill.warning{background:#3B2D12;color:#F59E0B}
+.history-pill.info{background:#172F4D;color:#60A5FA}
+.history-reference{max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.history-empty{min-height:255px;padding:35px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;color:#9CA3AF}
+.history-empty-icon{width:58px;height:58px;display:grid;place-items:center;color:#64748B;font-size:42px;line-height:1}
+.history-empty-icon svg{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.history-empty strong{color:#CBD5E1;font-size:16px;font-weight:750}
+.history-empty p{max-width:340px;margin:0;color:#8793A5;font-size:12px;line-height:1.55}
+.history-loading{min-height:255px;display:flex;align-items:center;justify-content:center;gap:10px;color:#9CA3AF;font-size:13px}
+.history-loader{width:17px;height:17px;border:2px solid #475569;border-right-color:#20C76A;border-radius:50%;animation:historySpin .75s linear infinite}
+@keyframes historySpin{to{transform:rotate(360deg)}}
+.history-error{min-height:220px;padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#FCA5A5;text-align:center;font-size:13px}
+.history-error button{padding:9px 15px;border:1px solid #3B82F6;border-radius:8px;background:#1D4ED8;color:white;font-weight:700}
+body.history-page-active .mobile-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr));height:68px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(17,24,39,.98);border-top:1px solid #273244}
+body.history-page-active .mobile-bottom-nav button{min-width:0;color:#9CA3AF}
+body.history-page-active .mobile-bottom-nav button.active{color:#2563EB}
+body.history-page-active .mobile-bottom-nav button.active svg{stroke:#2563EB}
+body.history-page-active .mobile-bottom-nav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.history-page-active .mobile-bottom-nav small{font-size:10px;color:inherit}
+body.history-page-active .withdraw-support-float{right:18px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:34;box-shadow:0 5px 22px #20C76A55}
+body.history-page-active .withdraw-support-float svg{width:23px;height:23px}
+@media(min-width:700px){
+ .history-page-shell{padding-left:30px;padding-right:30px}
+ .history-topbar{margin-left:-30px;margin-right:-30px;padding-left:25px;padding-right:25px}
+ .history-page-heading{padding-top:38px}
+ .history-table{font-size:13px}
+}
+@media(max-width:420px){
+ .history-page-shell{padding-left:16px;padding-right:16px}
+ .history-topbar{margin-left:-16px;margin-right:-16px;padding:0 12px;gap:8px}
+ .history-brand{font-size:13px;letter-spacing:.3px}
+ .history-trading-link{font-size:10px}
+ .history-page-heading{padding-top:26px}
+ .history-page-heading h1{font-size:30px}
+ .history-page-heading p{font-size:15px}
+ .history-tabs button{font-size:12px}
+}
