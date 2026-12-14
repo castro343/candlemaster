@@ -1554,3 +1554,16 @@ body.admin-mode .admin-live-dot{display:inline-block;width:7px;height:7px;margin
 #header-market-status:not(.status-live){visibility:hidden!important}
 #header-market-status.status-live{visibility:visible!important;color:#0ECB81!important}
 #header-market-status.status-live i{background:#0ECB81!important}
+
+
+/* Compact text-first account menu with clear right-side navigation arrows */
+.drawer-section-label{padding:18px 10px 4px;color:#8f9daa;font-size:10px;font-weight:800;letter-spacing:1.3px}
+.drawer-nav{display:grid;gap:2px;padding:8px 0 14px}
+.drawer-nav button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:44px;padding:10px 12px;border:0;border-bottom:1px solid rgba(145,160,174,.13);border-radius:0;background:transparent;color:#dce3e9;text-align:left;font-size:14px;font-weight:600}
+.drawer-nav button span{font-size:14px}
+.drawer-nav button i{font-style:normal;font-size:23px;line-height:1;color:#8d9ba7;font-weight:400}
+.drawer-nav button:hover,.drawer-nav button.selected{background:rgba(130,150,170,.10);color:#fff}
+body.light .drawer-nav button{color:#24313b}
+body.light .drawer-nav button i{color:#657581}
+.drawer-bottom{padding-top:12px}
+.theme-row{margin-top:0;font-size:13px;font-weight:600}
