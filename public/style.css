@@ -1881,3 +1881,6 @@ body.light .drawer-user-copy small{color:#2563EB}
 body.light .drawer-footer{color:#64748B}
 @media(min-width:651px){.drawer{width:340px;max-width:340px}.drawer-user .avatar{width:62px;height:62px;flex-basis:62px}}
 @media(max-height:700px){.drawer-user{min-height:88px}.drawer-user .avatar{width:56px;height:56px;flex-basis:56px}.drawer-nav button{min-height:42px}.drawer-nav button.drawer-special{min-height:44px}.drawer-theme-row{min-height:46px}.drawer-support-nav button{min-height:40px}}
+
+.forgot-password-link{justify-self:end;padding:2px 0;border:0;background:transparent;color:#8db8ff;font-size:12px;font-weight:800;text-align:right;cursor:pointer}
+.forgot-password-link:disabled{opacity:.55;cursor:wait}
