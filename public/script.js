@@ -237,8 +237,8 @@ function initDepositPage(){
 function pageContent(id){
  if(id==='profile')return session?'<div class="info-grid"><article class="info-card"><small>DISPLAY NAME</small><strong>'+safe(session.user.user_metadata?.display_name||'Member')+'</strong></article><article class="info-card"><small>EMAIL ADDRESS</small><strong>'+safe(session.user.email)+'</strong></article><article class="info-card"><small>ACCOUNT BALANCE</small><strong>'+money(accountMode==='live'?0:walletUsd)+'</strong></article></div>':'<div class="status-note">Sign in to view your account details.</div>';
  if(id==='history')return '<div id="history-list" class="page-copy">Loading trade history…</div>';
- if(id==='deposit')return renderDepositPage();\n if(id==='admin')return '<div id="admin-dashboard" class="admin-dashboard"><div class="status-note">Loading administrator data…</div></div>';
- if(id==='withdraw')return '<div class="page-copy"><h3>Withdrawals unavailable</h3><p>Withdrawals are not enabled. Simulated practice balances have no cash value and cannot be withdrawn.</p></div>';
+ if(id==='deposit')return renderDepositPage();
+ if(id==='admin')return '<div id="admin-dashboard" class="admin-dashboard"><div class="status-note">Loading administrator data…</div></div>';
  if(id==='referrals')return '<div class="page-copy"><h3>Referral programme</h3><p>Referral tracking is not currently available.</p></div>';
  if(id==='support')return '<div class="page-copy"><h3>Account support</h3><p>Support messaging is not connected in this release.</p></div>';
  if(id==='bonus')return '<div class="page-copy"><h3>Promotions</h3><p>There are no active promotions on this account.</p></div>';
