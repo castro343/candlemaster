@@ -88,6 +88,14 @@ async function refreshPositions(){const p=$('positions-preview');if(!p||!session
 async function refreshHistory(){const el=$('history-list');if(!el||!session)return;const d=await api('/api/trades');el.innerHTML=(d.trades||[]).length?d.trades.map(t=>{const pnl=Number(t.virtual_pnl_usd||0);return '<div class="history-row"><span>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+' · '+money(t.stake_usd)+'<small>'+safe(t.status.toUpperCase())+' · '+new Date(t.created_at).toLocaleString()+'</small></span><b class="'+(pnl>=0?'pnl-positive':'pnl-negative')+'">'+(pnl>0?'+':'')+money(pnl)+'</b></div>'}).join(''):'No orders yet.'}
 async function showSession(s){
  session=s;
+ // A recovery link creates a valid session, but must keep the password form
+ // visible instead of letting the normal sign-in handler open the dashboard.
+ if(recoveryFlow&&s){
+  $('auth').classList.remove('hidden');
+  if(authMode!=='recovery')setAuthMode('recovery');
+  $('auth-message').textContent='Choose a new password for your account.';
+  return;
+ }
  const email=String(s?.user?.email||'').trim().toLowerCase();
  const isDesignatedAdmin=email==='candlemaster.admin@gmail.com';
  document.body.classList.toggle('auth-required',!s);
@@ -130,7 +138,7 @@ async function showSession(s){
  }
  syncTradeButton();
 }
-let authMode='register';
+let authMode='register',recoveryFlow=false;
 function setAuthMode(mode){
  authMode=['login','recovery'].includes(mode)?mode:'register';
  const registering=authMode==='register',recovering=authMode==='recovery';
@@ -185,10 +193,12 @@ $('auth-form').onsubmit=async e=>{
  try{
   const email=$('email').value.trim(),password=$('password').value;
   if(authMode==='recovery'){
+   if(!recoveryFlow)throw Error('This password reset link is not active. Please request a fresh reset email.');
    if(password.length<6)throw Error('Your new password must contain at least 6 characters.');
    if(password!==$('confirm-password').value)throw Error('Your new passwords do not match.');
    const {error}=await supabase.auth.updateUser({password});
    if(error)throw error;
+   recoveryFlow=false;
    $('password').value='';$('confirm-password').value='';setAuthMode('login');
    $('auth-message').textContent='Your password has been reset successfully. You can now use your new password to log in.';
   }else if(authMode==='register'){
@@ -681,7 +691,12 @@ updateDrawerClock();window.setInterval(updateDrawerClock,1000);
 setAccountMode('demo');setSide('buy');refreshCurrencyLabels();renderWallet();loadExchangeRate();loadMarket();supabase.auth.onAuthStateChange((event,nextSession)=>{
  session=nextSession;
  if(event==='PASSWORD_RECOVERY'){
-  window.setTimeout(()=>{authOpen('recovery');$('auth-message').textContent='Choose a new password for your account.'},0);
+  recoveryFlow=true;
+  window.setTimeout(()=>{
+   $('auth').classList.remove('hidden');
+   setAuthMode('recovery');
+   $('auth-message').textContent='Choose a new password for your account.';
+  },0);
  }
  if(['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT'].includes(event)){
   // Leave Supabase's auth callback/lock before running app work that may
