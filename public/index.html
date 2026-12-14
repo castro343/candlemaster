@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" href="/branding/logo/logo.png"><link rel="stylesheet" href="style.css?v=admin-payout-panel-01">
+<link rel="icon" type="image/png" href="/branding/logo/logo.png"><link rel="stylesheet" href="style.css?v=auth-portal-admin-isolation-01">
 </head>
-<body>
+<body class="auth-required">
 <header class="topbar trading-terminal-header">
   <div class="terminal-header-row terminal-header-primary">
     <a class="brand" href="#" data-home aria-label="CANDLEMASTER54 home"><img class="brand-logo-image" src="/branding/logo/logo.png" alt=""><span>candlemaster54</span></a>
@@ -152,24 +152,28 @@
 <button data-page="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><small>Account</small></button>
 </nav>
 
-<section id="auth" class="auth-overlay hidden" aria-modal="true" role="dialog">
-  <div class="auth-card">
-    <button id="close-auth" class="close-auth">×</button>
+<section id="auth" class="auth-overlay" aria-modal="true" role="dialog">
+  <div class="auth-card auth-card-wide">
     <div class="auth-brand"><img class="auth-brand-logo" src="/branding/logo/logo.png" alt=""> CANDLEMASTER54</div>
-    <p class="eyebrow">MEMBER ACCESS</p><h2 id="auth-title">Welcome back</h2>
+    <p class="eyebrow">WELCOME TO CANDLEMASTER</p><h2 id="auth-title">Create your account</h2>
+    <div class="auth-mode-switch"><button id="auth-mode-register" class="active" type="button">Create account</button><button id="auth-mode-login" type="button">Log in</button></div>
     <form id="auth-form">
-      <label for="email">Email address</label><input id="email" type="email" placeholder="you@example.com" required>
-      <label for="password">Password</label>
-      <div class="password-wrap"><input id="password" type="password" minlength="6" placeholder="At least 6 characters" required><button id="toggle-password" type="button">Show</button></div>
-      <input id="display-name" class="hidden" placeholder="Display name">
-      <button id="signin" class="submit-trade" type="submit">Sign in</button>
-      <button id="signup" class="create-account" type="button">Create account</button>
-      <p id="auth-message" class="notice"></p>
+      <div id="register-fields">
+        <label for="display-name">Full Name</label><input id="display-name" autocomplete="name" placeholder="Enter your full name">
+        <label for="phone-number">Phone Number</label><div class="auth-phone-wrap"><span>+254</span><input id="phone-number" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="7XX XXX XXX"></div>
+        <label for="referral-source">How did you hear about us?</label><select id="referral-source"><option value="">Select an option</option><option>WhatsApp</option><option>Instagram</option><option>TikTok</option><option>Friend</option><option>Other</option></select>
+      </div>
+      <label for="email">Email Address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <label for="password">Password</label><div class="password-wrap"><input id="password" type="password" minlength="6" autocomplete="new-password" placeholder="At least 6 characters" required><button id="toggle-password" type="button">Show</button></div>
+      <div id="confirm-password-field"><label for="confirm-password">Confirm Password</label><div class="password-wrap"><input id="confirm-password" type="password" minlength="6" autocomplete="new-password" placeholder="Re-enter your password"><button id="toggle-confirm-password" type="button">Show</button></div></div>
+      <label id="terms-row" class="auth-terms"><input id="terms-accepted" type="checkbox"><span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms &amp; Community Rules</a></span></label>
+      <button id="auth-submit" class="submit-trade" type="submit">Create Account</button>
+      <p id="auth-message" class="notice" role="status" aria-live="polite"></p>
     </form>
-    
+    <p class="auth-switch-copy"><span id="auth-switch-prompt">Already have an account?</span> <button id="auth-switch-action" type="button">Log In</button></p>
   </div>
 </section>
 <footer><span>© CANDLEMASTER54</span><span></span></footer>
-<script type="module" src="script.js?v=admin-dashboard-depositors-01"></script>
+<script type="module" src="script.js?v=auth-portal-admin-isolation-01"></script>
 </body>
 </html>
