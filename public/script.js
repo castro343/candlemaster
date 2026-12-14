@@ -367,7 +367,7 @@ function renderWithdrawalPage(){
 function initWithdrawalPage(){
  const root=$('withdraw-form-card');if(!root)return;
  const mpesa=$('withdraw-mpesa-form'),bank=$('withdraw-bank-form');
- root.querySelectorAll('[data-withdraw-method]').forEach(button=>button.addEventListener('click',()=>{
+ document.querySelectorAll('[data-withdraw-method]').forEach(button=>button.addEventListener('click',()=>{
   const isBank=button.dataset.withdrawMethod==='bank';
   mpesa.hidden=isBank;bank.hidden=!isBank;
   root.querySelectorAll('[data-withdraw-method]').forEach(tab=>{const active=tab===button;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));});
