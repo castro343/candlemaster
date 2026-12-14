@@ -1650,7 +1650,7 @@ body.light .drawer-nav button i{color:#657581}
 
 
 /* Bank withdrawal visual refresh */
-.withdraw-method.active{background:#0864B9;border-color:#0864B9;color:#fff}
+.withdraw-method.active{background:#EF4147;border-color:#EF4147;color:#fff}
 .withdraw-method.active .withdraw-method-icon{color:#fff}
 .withdraw-method:not(.active){background:#111827;border-color:#273244;color:#9CA3AF}
 .bank-card-heading{display:flex;align-items:center;gap:11px;margin:0 0 15px}
@@ -1669,7 +1669,7 @@ body.light .drawer-nav button i{color:#657581}
 .bank-save-status{min-height:18px;margin:11px 0 0;color:#9CA3AF;font-size:12px;line-height:1.5}
 .bank-save-status:not(:empty){padding:9px 11px;border-radius:8px;background:#0B1220;border:1px solid #273244}
 .bank-amount-card{padding:21px}
-.bank-withdraw-submit{background:#0864B9;color:#fff;min-height:54px}
+.bank-withdraw-submit{background:#EF4147;color:#fff;min-height:54px}
 .bank-withdraw-submit:disabled{background:#18324B;color:#8290A2;opacity:.85}
 .bank-amount-card .withdraw-processing-copy{font-size:12px;line-height:1.65;margin-top:13px}
 .withdraw-balance-left small{max-width:180px}
@@ -1680,3 +1680,11 @@ body.light .drawer-nav button i{color:#657581}
  .bank-input{height:54px;font-size:14px}
  .bank-amount-card{padding:18px}
 }
+
+/* Withdrawal methods stay side-by-side; the selected method uses the primary red. */
+.withdraw-method{min-height:48px}
+.withdraw-method-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.withdraw-method b{font-size:12px;letter-spacing:.25px}
+#withdraw-bank-form[hidden],#withdraw-mpesa-form[hidden]{display:none!important}
+#withdraw-mpesa-form .withdraw-text-link{display:inline-block;margin:0 0 20px}
+#withdraw-mpesa-form .withdraw-submit{margin-top:0}
