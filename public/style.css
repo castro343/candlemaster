@@ -2893,3 +2893,69 @@ body.light .avatar{color:#fff}
 /* Make the corner S.M badge more discreet */
 .demo-winner-demo-label{font-size:5px!important;letter-spacing:.35px!important;padding:1px 3px!important;line-height:1!important;top:5px!important;right:6px!important}
 @media(max-width:520px){.demo-winner-demo-label{font-size:4.5px!important;padding:1px 2px!important}}
+
+
+/* CANDLEMASTER54 Bonus Center — MarketSignal-inspired mobile-first layout */
+body.bonus-page-active .main-shell{padding-bottom:112px}
+body.bonus-page-active .subpage-head{margin:0 0 18px;padding:0 19px}
+body.bonus-page-active .subpage-head .eyebrow{display:none}
+body.bonus-page-active .subpage-head .back-btn{margin:0 0 15px;color:#8da2c1;font-size:12px}
+body.bonus-page-active .subpage-head h1{font-size:clamp(30px,8vw,32px);line-height:1.12;letter-spacing:-.8px;color:#f8fafc;margin:0 0 9px;font-weight:800}
+body.bonus-page-active .subpage-head .subheading{font-size:16px;line-height:1.5;color:#9ca3af;margin:0}
+body.bonus-page-active .subpage-content{background:transparent!important;border:0!important;padding:0!important;min-height:0;overflow:visible}
+.bonus-center-layout{width:100%;max-width:760px;margin:0 auto;padding:0 19px 28px;display:grid;gap:17px;color:#f8fafc;box-sizing:border-box}
+.bonus-center-layout *{box-sizing:border-box}
+.bonus-redeem-card,.bonus-offer-card{width:100%;background:#121a2b;border:1px solid #263244;border-radius:22px;padding:22px 20px;min-width:0}
+.bonus-redeem-card h2{margin:0 0 8px;font-size:20px;line-height:1.25;font-weight:800;color:#f8fafc}
+.bonus-redeem-card>p:not(.bonus-promo-message){margin:0 0 17px;color:#9ca3af;font-size:15px;line-height:1.5}
+.bonus-code-row{display:flex;align-items:stretch;gap:10px;width:100%;min-width:0}
+.bonus-code-row input{flex:1 1 auto;width:0;min-width:0;height:52px;padding:0 14px;background:#080f1c;border:1px solid #344258;border-radius:11px;color:#f8fafc;font-size:13px;font-weight:700;letter-spacing:1.2px;outline:none;text-transform:uppercase}
+.bonus-code-row input::placeholder{color:#7d899a;opacity:1;font-size:11px;letter-spacing:1px}
+.bonus-code-row input:focus{border-color:#22c55e;box-shadow:0 0 0 2px #22c55e20}
+.bonus-code-row button{flex:0 0 118px;min-width:94px;height:52px;border:0;border-radius:11px;background:#19834c;color:#06140b;font-size:15px;font-weight:800}
+.bonus-code-row button:active{transform:translateY(1px)}
+.bonus-promo-message{min-height:0;margin:10px 0 0;color:#f2c879;font-size:12px;line-height:1.45}
+.bonus-section-title{margin:7px 0 0;font-size:21px;line-height:1.25;font-weight:800;color:#f8fafc}
+.bonus-offer-card{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:15px;padding:21px 18px}
+.bonus-offer-icon{width:54px;height:54px;display:grid;place-items:center;border-radius:15px;flex:0 0 auto}
+.bonus-offer-icon svg{width:31px;height:31px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bonus-lightning-icon{background:#123a2a;color:#22c55e}
+.bonus-lightning-icon svg{fill:#22c55e;stroke:#22c55e}
+.bonus-offer-copy{min-width:0}
+.bonus-offer-copy h3{margin:0 0 6px;font-size:18px;line-height:1.25;font-weight:800;color:#f8fafc}
+.bonus-offer-copy p{margin:0;color:#9ca3af;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.bonus-offer-copy small{display:block;margin-top:8px;color:#8291a5;font-size:10px;line-height:1.45}
+.bonus-offer-value{align-self:center;white-space:nowrap;color:#22c55e;font-size:clamp(25px,7vw,34px);line-height:1;font-weight:800;letter-spacing:-1px}
+.bonus-welcome-offer{grid-template-columns:58px minmax(0,1fr);background:#0d2417;border-color:#1d5635;padding:22px 19px}
+.bonus-gift-icon{background:transparent;color:#22c55e;border:1px solid #25834b}
+.bonus-gift-icon svg{width:34px;height:34px}
+.bonus-welcome-offer .bonus-offer-copy h3{color:#4ade80}
+body.bonus-page-active .withdraw-support-float{z-index:24;bottom:calc(78px + env(safe-area-inset-bottom))}
+body.bonus-page-active .mobile-bottom-nav{z-index:23}
+@media(max-width:520px){
+ body.bonus-page-active .main-shell{padding:12px 10px 108px}
+ body.bonus-page-active .subpage-head{padding:0 19px;margin-bottom:17px}
+ .bonus-center-layout{padding-left:19px;padding-right:19px;gap:16px}
+ .bonus-redeem-card{padding:21px 17px;border-radius:22px}
+ .bonus-code-row{gap:8px}
+ .bonus-code-row input{height:50px;padding:0 11px;font-size:12px}
+ .bonus-code-row button{flex-basis:108px;min-width:90px;height:50px}
+ .bonus-section-title{font-size:21px;margin-top:5px}
+ .bonus-offer-card{grid-template-columns:48px minmax(0,1fr) auto;gap:11px;padding:19px 14px;border-radius:22px}
+ .bonus-offer-icon{width:46px;height:46px;border-radius:13px}
+ .bonus-offer-icon svg{width:28px;height:28px}
+ .bonus-offer-copy h3{font-size:16px}
+ .bonus-offer-copy p{font-size:13px;line-height:1.5}
+ .bonus-offer-copy small{font-size:9px}
+ .bonus-offer-value{font-size:27px}
+ .bonus-welcome-offer{grid-template-columns:48px minmax(0,1fr);padding:20px 15px}
+}
+@media(max-width:360px){
+ .bonus-center-layout{padding-left:15px;padding-right:15px}
+ .bonus-offer-card{grid-template-columns:42px minmax(0,1fr) auto;gap:9px;padding:17px 11px}
+ .bonus-offer-icon{width:40px;height:40px}
+ .bonus-offer-copy p{font-size:12px}
+ .bonus-offer-value{font-size:24px}
+ .bonus-welcome-offer{grid-template-columns:42px minmax(0,1fr)}
+ .bonus-code-row button{flex-basis:88px;min-width:82px}
+}
