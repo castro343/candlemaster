@@ -935,3 +935,83 @@ window.addEventListener('load',()=>{
     window.setTimeout(()=>loadingScreen.remove(),400);
   },350);
 },{once:true});
+
+
+// Rotating social-proof style cards. Amounts are illustrative demo values, not verified payouts.
+(function initDemoWinnerPopups(){
+  const winnerNames=["Wanjiru Kamau","Achieng Otieno","Wekesa Nekesa","Kipchoge Chebet","Mutiso Mwikali","Nyambura Maina","Atieno Omondi","Barasa Nafula","Kiprop Jepchirchir","Muthoni Mwangi","Adhiambo Onyango","Wafula Nasimiyu","Kiprono Chepkoech","Mumo Nzioka","Wambui Karanja","Awino Okello","Simiyu Khaemba","Kibet Cherono","Musyoka Kamene","Njeri Kimani","Anyango Ochieng","Wanyonyi Kibet","Chepkemoi Ndung'u","Moraa Nyaboke","Koech Wanjala","Kamau Wanjiru","Otieno Achieng","Nekesa Wekesa","Chebet Kipchoge","Mwikali Mutiso","Maina Nyambura","Omondi Atieno","Nafula Barasa","Jepchirchir Kiprop","Mwangi Muthoni","Onyango Adhiambo","Nasimiyu Wafula","Chepkoech Kiprono","Nzioka Mumo","Karanja Wambui","Okello Awino","Khaemba Simiyu","Cherono Kibet","Kamene Musyoka","Kimani Njeri","Ochieng Anyango","Kibet Wanyonyi","Ndung'u Chepkemoi","Nyaboke Moraa","Wanjala Koech"];
+  let queue=[];
+  let lastName='';
+  let popupTimer=null;
+  let nextPopupTimer=null;
+  const randomBetween=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+  function shuffleNames(){
+    queue=winnerNames.slice();
+    for(let i=queue.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [queue[i],queue[j]]=[queue[j],queue[i]];
+    }
+    if(queue.length>1&&queue[queue.length-1]===lastName){
+      [queue[0],queue[queue.length-1]]=[queue[queue.length-1],queue[0]];
+    }
+  }
+  function ensurePopup(){
+    let el=document.getElementById('demo-winner-popup');
+    if(el)return el;
+    el=document.createElement('aside');
+    el.id='demo-winner-popup';
+    el.className='demo-winner-popup';
+    el.setAttribute('role','status');
+    el.setAttribute('aria-live','polite');
+    el.setAttribute('aria-atomic','true');
+    el.innerHTML='<span class="demo-winner-coin" aria-hidden="true">$</span><div class="demo-winner-copy"><div class="demo-winner-line"><strong class="demo-winner-name"></strong><span class="demo-winner-won">won</span></div><b class="demo-winner-amount"></b><span class="demo-winner-source">✦ Activity on CANDLEMASTER54</span></div><span class="demo-winner-sparkle" aria-hidden="true">✦</span><span class="demo-winner-demo-label">SIMULATED</span>';
+    document.body.appendChild(el);
+    return el;
+  }
+  function canShow(){
+    const auth=document.getElementById('auth');
+    const home=document.getElementById('home-page');
+    return document.visibilityState==='visible'
+      && home?.classList.contains('active')
+      && (!auth||auth.classList.contains('hidden'));
+  }
+  function scheduleNext(){
+    window.clearTimeout(nextPopupTimer);
+    nextPopupTimer=window.setTimeout(showNext,randomBetween(13000,21000));
+  }
+  function showNext(){
+    if(!canShow()){scheduleNext();return;}
+    if(!queue.length)shuffleNames();
+    const name=queue.pop();
+    if(!name){scheduleNext();return;}
+    lastName=name;
+    const popup=ensurePopup();
+    popup.querySelector('.demo-winner-name').textContent=name;
+    popup.querySelector('.demo-winner-amount').textContent='+KSh '+randomBetween(180,4850).toLocaleString('en-KE');
+    popup.classList.remove('is-visible','is-hiding');
+    void popup.offsetWidth;
+    popup.classList.add('is-visible');
+    window.clearTimeout(popupTimer);
+    popupTimer=window.setTimeout(()=>{
+      popup.classList.remove('is-visible');
+      popup.classList.add('is-hiding');
+      window.setTimeout(()=>popup.classList.remove('is-hiding'),380);
+      scheduleNext();
+    },5600);
+  }
+  function start(){
+    if(nextPopupTimer)return;
+    nextPopupTimer=window.setTimeout(showNext,9000);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='hidden'){
+      window.clearTimeout(popupTimer);
+      window.clearTimeout(nextPopupTimer);
+      nextPopupTimer=null;
+      const popup=document.getElementById('demo-winner-popup');
+      popup?.classList.remove('is-visible');
+    }else if(!nextPopupTimer)nextPopupTimer=window.setTimeout(showNext,3500);
+  });
+})();
