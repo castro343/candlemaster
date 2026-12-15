@@ -835,3 +835,14 @@ setAccountMode('demo');setSide('buy');refreshCurrencyLabels();renderWallet();loa
   }),0);
  }
 });window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.contains('active'))refreshPositions()},5000);
+
+
+// Hide the branded loading screen after the document and module scripts finish loading.
+window.addEventListener('load',()=>{
+  const loadingScreen=document.getElementById('brand-loading-screen');
+  if(!loadingScreen)return;
+  window.setTimeout(()=>{
+    loadingScreen.classList.add('is-hidden');
+    window.setTimeout(()=>loadingScreen.remove(),400);
+  },350);
+},{once:true});
