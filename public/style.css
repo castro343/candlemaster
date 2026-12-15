@@ -2585,3 +2585,123 @@ body.ai-scanner-open .main-shell,body.ai-scanner-open .topbar,body.ai-scanner-op
  .ai-scanner-modal:has(.ai-scanner-select-view:not([hidden])){width:90vw;padding:12px 11px 10px}
  .ai-scanner-modal:has(.ai-scanner-select-view:not([hidden])) .ai-scan-choice{height:54px}
 }
+
+
+/* MarketSignal-style AI scanner results layout */
+.ai-scanner-modal:has(.ai-scanner-result-view:not([hidden])){
+  width:min(94vw,560px);
+  max-height:92dvh;
+  padding:28px 30px 24px;
+  border:1px solid #263244;
+  border-radius:28px;
+  background:#111A29;
+  display:flex;
+  flex-direction:column;
+}
+.ai-scanner-modal:has(.ai-scanner-result-view:not([hidden])) .ai-scanner-header{flex:0 0 auto;margin-bottom:18px}
+.ai-scanner-modal:has(.ai-scanner-result-view:not([hidden])) .ai-scanner-eyebrow{display:none}
+.ai-scanner-modal:has(.ai-scanner-result-view:not([hidden])) .ai-scanner-header h2{
+  max-width:330px;color:#f8fafc;font-size:26px;line-height:1.13;
+  letter-spacing:1.2px;font-weight:900;text-transform:uppercase;
+}
+.ai-scanner-modal:has(.ai-scanner-result-view:not([hidden])) .ai-scanner-close{
+  color:#8993a2;width:34px;height:34px;font-size:25px;flex:0 0 34px;
+}
+.ai-scanner-modal:has(.ai-scanner-result-view:not([hidden])) .ai-scanner-result-view{
+  display:flex;flex-direction:column;gap:15px;overflow-y:auto;min-height:0;
+  padding:0 3px 8px;overscroll-behavior:contain;
+}
+.ai-result-signal{
+  display:flex;align-items:center;gap:20px;padding:3px 0;
+  border:0;border-radius:0;background:transparent!important;
+}
+.ai-result-direction-icon{
+  width:85px;height:85px;flex:0 0 85px;border-radius:50%;
+  display:grid;place-items:center;font-size:43px;font-weight:800;
+  background:#351c2a;color:#ef555d;border:0;
+}
+.ai-result-signal.sell .ai-result-direction-icon{background:#351c2a;color:#ef555d}
+.ai-result-signal.buy .ai-result-direction-icon{background:#15382e;color:#39d18a}
+.ai-result-signal-copy{display:flex;flex-direction:column;gap:5px}
+.ai-result-signal-copy h3{margin:0;font-size:34px;line-height:1;font-weight:900;letter-spacing:.5px}
+.ai-result-signal.sell h3{color:#ef555d}
+.ai-result-signal.buy h3{color:#39d18a}
+.ai-result-signal-copy strong{font-size:14px;letter-spacing:.7px;color:#a1a8b5}
+.ai-result-alignment-track{
+  height:12px;background:#252F40;border-radius:20px;overflow:hidden;margin:0;
+}
+.ai-result-alignment-track i{height:100%;display:block;border-radius:20px;background:#aeb6c2}
+.ai-result-explanation{
+  margin:0;color:#a1a8b5;font-size:18px;line-height:1.5;font-weight:400;
+}
+.ai-result-indicators{
+  display:flex;flex-direction:column;gap:0;padding:0;border:0;background:transparent;
+}
+.ai-result-indicator{
+  display:grid;grid-template-columns:9px minmax(112px,auto) minmax(0,1fr);
+  align-items:start;gap:10px;padding:9px 0;border:0;
+}
+.ai-result-indicator strong{font-size:13px;line-height:1.45;color:#9aa5b5;font-weight:700}
+.ai-result-indicator-copy{font-size:13px;line-height:1.45;color:#c0c7d2}
+.ai-result-dot{width:8px;height:8px;flex:0 0 8px;margin-top:5px;border-radius:50%;box-shadow:none}
+.ai-result-dot.bullish{background:#31c77a}
+.ai-result-dot.bearish{background:#ed4f5c}
+.ai-result-dot.neutral{background:#7d8797}
+.ai-result-risk{
+  margin:0;padding:0;border:0;border-radius:0;background:transparent;
+  color:#7f8999;font-size:11px;line-height:1.55;
+}
+.ai-result-divider{height:1px;width:100%;background:#303b4b;margin:1px 0 0}
+.ai-result-alignment{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;padding:0;border:0;border-radius:0;background:transparent;
+}
+.ai-result-alignment span{font-size:12px;letter-spacing:1px;color:#687384;font-weight:900}
+.ai-result-alignment strong{font-size:19px;color:#d1d5de;font-weight:900}
+.ai-result-stake{padding:0;border:0;border-radius:0;background:transparent}
+.ai-result-stake>label{display:block;margin:0 0 9px;color:#8994a5;font-size:12px;letter-spacing:1px}
+.ai-result-stake-field{
+  height:74px;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:0 14px;border:1px solid #35445a;border-radius:12px;background:#202B3C;
+}
+.ai-result-stake-field span{font-size:15px;color:#d1d5de;font-weight:800}
+.ai-result-stake-field input{
+  width:150px;max-width:70%;text-align:center;font-size:25px;font-weight:900;
+  color:#fff;background:transparent;border:0;outline:0;
+}
+.ai-result-stake small{display:block;margin-top:8px;text-align:center;color:#7f8999;font-size:11px}
+.ai-result-execute{
+  width:100%;min-height:88px;border-radius:13px;padding:16px;
+  font-size:18px;font-weight:900;letter-spacing:.2px;
+}
+.ai-result-execute.sell{background:#301B2B;border:1px solid #873B49;color:#EF555D}
+.ai-result-execute.buy{background:#153528;border:1px solid #26764f;color:#39d18a}
+.ai-result-refresh{
+  align-self:center;min-height:30px;padding:4px 12px;border:0;
+  background:transparent;color:#8994a5;font-size:11px;text-decoration:underline;
+}
+.ai-result-refresh-status{font-size:11px}
+@media(max-width:650px){
+ .ai-scanner-modal:has(.ai-scanner-result-view:not([hidden])){
+  width:calc(100vw - 24px);max-height:92dvh;padding:22px 19px 18px;border-radius:25px;
+ }
+ .ai-scanner-modal:has(.ai-scanner-result-view:not([hidden])) .ai-scanner-header{margin-bottom:15px}
+ .ai-scanner-modal:has(.ai-scanner-result-view:not([hidden])) .ai-scanner-header h2{font-size:23px;max-width:270px;letter-spacing:1px}
+ .ai-scanner-modal:has(.ai-scanner-result-view:not([hidden])) .ai-scanner-result-view{gap:13px}
+ .ai-result-signal{gap:15px}
+ .ai-result-direction-icon{width:72px;height:72px;flex-basis:72px;font-size:36px}
+ .ai-result-signal-copy h3{font-size:30px}
+ .ai-result-signal-copy strong{font-size:12px}
+ .ai-result-explanation{font-size:16px;line-height:1.48}
+ .ai-result-indicator{grid-template-columns:8px minmax(102px,auto) minmax(0,1fr);gap:8px;padding:8px 0}
+ .ai-result-indicator strong,.ai-result-indicator-copy{font-size:12px}
+ .ai-result-stake-field{height:66px}
+ .ai-result-execute{min-height:76px;font-size:17px}
+}
+@media(max-width:380px){
+ .ai-scanner-modal:has(.ai-scanner-result-view:not([hidden])){width:calc(100vw - 16px);padding:18px 14px 15px}
+ .ai-scanner-modal:has(.ai-scanner-result-view:not([hidden])) .ai-scanner-header h2{font-size:21px}
+ .ai-result-indicator{grid-template-columns:8px minmax(90px,auto) minmax(0,1fr);gap:7px}
+ .ai-result-indicator strong,.ai-result-indicator-copy{font-size:11px}
+ .ai-result-explanation{font-size:15px}
+}
