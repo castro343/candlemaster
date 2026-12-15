@@ -7,8 +7,10 @@ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let pendingReferralCode='';
 try{
- pendingReferralCode=String(new URLSearchParams(window.location.search).get('ref')||sessionStorage.getItem('cm_referral_code')||'').trim().toUpperCase();
- if(pendingReferralCode)sessionStorage.setItem('cm_referral_code',pendingReferralCode);
+ const queryReferral=String(new URLSearchParams(window.location.search).get('ref')||'').trim().toUpperCase();
+ pendingReferralCode=queryReferral||String(sessionStorage.getItem('cm_referral_code')||'').trim().toUpperCase();
+ if(queryReferral)sessionStorage.setItem('cm_referral_code',queryReferral);
+ if(queryReferral)history.replaceState(null,'',window.location.pathname+window.location.hash);
 }catch(e){}
 
 let refreshInFlight=null;
@@ -262,6 +264,7 @@ $('auth-form').onsubmit=async e=>{
     display_name:fullName,phone_e164:'+254'+digits,referral_source:$('referral-source').value||null,referral_code:pendingReferralCode||null
    }}});
    if(error)throw error;
+   pendingReferralCode='';try{sessionStorage.removeItem('cm_referral_code')}catch(e){}
    if(data.session){$('auth-message').textContent='';}
    else{$('auth-message').textContent='Account created. Please check your email to confirm your account, then log in.';setAuthMode('login')}
   }else{
