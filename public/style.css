@@ -2517,10 +2517,12 @@ body.ai-scanner-open .main-shell,body.ai-scanner-open .topbar,body.ai-scanner-op
 .ai-result-indicator-head{display:flex;align-items:center;gap:8px;min-width:0}
 .ai-result-indicator-head strong{font-size:11px;color:#f1f5f9;flex:1}
 .ai-result-indicator-head em{font-size:8px;font-style:normal;font-weight:900;letter-spacing:.5px}
-.ai-result-indicator-head em.aligned{color:#4ade80}.ai-result-indicator-head em.not-aligned{color:#fb7185}
+.ai-result-indicator-head em.bullish{color:#4ade80}.ai-result-indicator-head em.bearish{color:#fb7185}.ai-result-indicator-head em.neutral{color:#94a3b8}
 .ai-result-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#64748b}
-.ai-result-dot.aligned{background:#22c55e;box-shadow:0 0 8px #22c55e66}
-.ai-result-dot.not-aligned{background:#ef4444;box-shadow:0 0 8px #ef444466}
+.ai-result-dot.bullish{background:#22c55e;box-shadow:0 0 8px #22c55e66}
+.ai-result-dot.bearish{background:#ef4444;box-shadow:0 0 8px #ef444466}
+.ai-result-dot.neutral{background:#94a3b8;box-shadow:0 0 7px #94a3b866}
+.ai-scanner-result-view[hidden]{display:none!important}
 .ai-result-indicator p{margin:4px 0 0 16px;color:#9aa9ba;font-size:10px;line-height:1.45}
 .ai-result-risk{margin:0;padding:10px 12px;border-left:3px solid #e0a33b;background:#2a251b;color:#e8d8b8;font-size:10px;line-height:1.5;border-radius:0 8px 8px 0}
 .ai-result-data{display:flex;flex-wrap:wrap;gap:5px 12px;color:#8392a5;font-size:9px}
