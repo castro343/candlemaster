@@ -2882,3 +2882,9 @@ body.light .avatar{color:#fff}
 @media(max-width:360px){
  .demo-winner-popup{width:210px!important;max-width:calc(100vw - 24px)!important}
 }
+
+
+/* Compact verified activity disclosure and smaller S.M.A abbreviation */
+.demo-winner-source{font-size:7px;line-height:1.15;letter-spacing:.05px}
+.demo-winner-abbr{font-size:5px;line-height:1;letter-spacing:.25px;font-weight:800;vertical-align:1px;opacity:.88}
+@media(max-width:520px){.demo-winner-source{font-size:6.5px}.demo-winner-abbr{font-size:4.8px}}
