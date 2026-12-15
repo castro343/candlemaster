@@ -164,14 +164,14 @@ function loadCandlestickChart(){
  const token=++chartLoadToken;
  const symbol=tvSymbols[chartSymbol]||'BINANCE:BTCUSDT';
  const interval=tvIntervals[marketInterval]||'1';
- const params=new URLSearchParams({symbol,interval,theme:'dark',style:'1',timezone:'Africa/Nairobi',locale:'en',withdateranges:'0',hide_top_toolbar:'1',hide_side_toolbar:'1',hide_bottom_toolbar:'1',hide_legend:'1',allow_symbol_change:'0',save_image:'0',calendar:'0',hideideas:'1',details:'0',hotlist:'0',news:'0',studies:JSON.stringify([]),toolbarbg:'0b0e11',backgroundColor:'#0b0e11',overrides:JSON.stringify({"mainSeriesProperties.candleStyle.upColor":"#26A65B","mainSeriesProperties.candleStyle.downColor":"#E53935","mainSeriesProperties.candleStyle.borderUpColor":"#26A65B","mainSeriesProperties.candleStyle.borderDownColor":"#E53935","mainSeriesProperties.candleStyle.wickUpColor":"#26A65B","mainSeriesProperties.candleStyle.wickDownColor":"#E53935"}),enable_publishing:'0'});
+ const lightTheme=document.body.classList.contains('light');const chartBackground=lightTheme?'#f1f3f5':'#0b0e11';const params=new URLSearchParams({symbol,interval,theme:lightTheme?'light':'dark',style:'1',timezone:'Africa/Nairobi',locale:'en',withdateranges:'0',hide_top_toolbar:'1',hide_side_toolbar:'1',hide_bottom_toolbar:'1',hide_legend:'1',allow_symbol_change:'0',save_image:'0',calendar:'0',hideideas:'1',details:'0',hotlist:'0',news:'0',studies:JSON.stringify([]),toolbarbg:lightTheme?'f1f3f5':'0b0e11',backgroundColor:chartBackground,overrides:JSON.stringify({"mainSeriesProperties.candleStyle.upColor":"#26A65B","mainSeriesProperties.candleStyle.downColor":"#E53935","mainSeriesProperties.candleStyle.borderUpColor":"#26A65B","mainSeriesProperties.candleStyle.borderDownColor":"#E53935","mainSeriesProperties.candleStyle.wickUpColor":"#26A65B","mainSeriesProperties.candleStyle.wickDownColor":"#E53935"}),enable_publishing:'0'});
  const frame=document.createElement('iframe');
  frame.title='TradingView 24/7 cryptocurrency candlestick chart';
  frame.loading='eager';
  frame.referrerPolicy='origin';
  frame.allowFullscreen=true;
  frame.src='https://s.tradingview.com/widgetembed/?'+params.toString();
- frame.style.cssText='display:block;width:100%;height:100%;min-height:280px;border:0;background:#0b0e11';
+ frame.style.cssText='display:block;width:100%;height:100%;min-height:280px;border:0;background:'+chartBackground;
  mount.replaceChildren(frame);
  $('market-symbol').textContent=marketSymbol;
  $('updated').textContent='TradingView streams market data independently.';
@@ -1223,10 +1223,18 @@ async function openPage(id){
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));
 $('back-home').onclick=()=>{document.body.classList.remove('profile-page-active','history-page-active');$('ai-scanner-float')?.classList.remove('hidden');if(document.body.classList.contains('admin-mode'))return;$('subpage').classList.remove('active');$('home-page').classList.add('active');document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('[data-home]').forEach(b=>b.classList.add('active'));};document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('back-home').click()}));
-function applyTheme(light){document.body.classList.toggle('light',light);const toggle=$('theme-toggle');toggle.classList.toggle('on',!light);toggle.setAttribute('aria-pressed',String(!light));try{localStorage.setItem('candlemaster-theme',light?'light':'dark')}catch{}}
+function applyTheme(light){
+ document.documentElement.classList.toggle('light',light);
+ document.body.classList.toggle('light',light);
+ const toggle=$('theme-toggle');
+ if(toggle){toggle.classList.toggle('on',!light);toggle.setAttribute('aria-pressed',String(!light));toggle.setAttribute('aria-label',light?'Switch to dark theme':'Switch to light theme');}
+ document.querySelector('meta[name="theme-color"]')?.setAttribute('content',light?'#f1f3f5':'#0F1522');
+ try{localStorage.setItem('candlemaster-theme',light?'light':'dark')}catch{}
+ if(typeof loadCandlestickChart==='function'&&$('tv-chart-container'))loadCandlestickChart();
+}
 let savedTheme='dark';try{savedTheme=localStorage.getItem('candlemaster-theme')||'dark'}catch{}
 applyTheme(savedTheme==='light');
-$('theme-toggle').onclick=()=>applyTheme(!document.body.classList.contains('light'));
+if($('theme-toggle'))$('theme-toggle').onclick=()=>applyTheme(!document.body.classList.contains('light'));
 function maskDrawerName(value){const raw=String(value||'').trim();if(!raw)return'Guest account';const clean=raw.split('@')[0].replace(/[^a-z0-9]/gi,'');if(clean.length<3)return clean?clean[0]+'**':raw;return clean.slice(0,2)+'****'+clean.slice(-2)}
 function updateDrawerAccount(){
  const user=session?.user,meta=user?.user_metadata||{},name=meta.display_name||user?.email?.split('@')[0]||'Guest account';
