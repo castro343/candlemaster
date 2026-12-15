@@ -1355,7 +1355,7 @@ window.addEventListener('load',()=>{
 
   function showNext(){
     showTimer=null;
-    if(!canShow()){schedule(3000);return;}
+    if(!canShow()){schedule(3500);return;}
     const sample=nextSample();
     const popup=ensurePopup();
     popup.querySelector('.demo-winner-name').textContent=sample.name;
@@ -1365,15 +1365,15 @@ window.addEventListener('load',()=>{
     popup.classList.add('is-visible');
     window.clearTimeout(hideTimer);
     hideTimer=window.setTimeout(hidePopup,2400);
-    // New sample begins every 3 seconds.
-    schedule(3000);
+    // New sample begins every 3.5 seconds.
+    schedule(3500);
   }
 
   function start(){
     if(!canShow()){started=false;return;}
     if(started)return;
     started=true;
-    schedule(3000);
+    schedule(3500);
   }
 
   function pause(){
