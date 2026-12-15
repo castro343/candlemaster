@@ -2836,3 +2836,23 @@ body.light .drawer-backdrop{background:rgba(25,35,48,.35)}
 body.light .brand{color:#2560e0}
 body.light .brandmark,
 body.light .avatar{color:#fff}
+
+
+/* Clearly visible disclosure for rotating illustrative sample-activity popups. */
+.demo-winner-popup{
+ width:248px!important;max-width:calc(100vw - 24px)!important;
+ height:92px!important;min-height:92px!important;
+}
+.demo-winner-demo-label{
+ top:5px!important;right:6px!important;
+ font-size:8px!important;letter-spacing:.55px!important;
+ padding:3px 5px!important;color:#fff!important;
+ background:#31527d!important;border-color:#7898c2!important;
+}
+.demo-winner-copy{padding-top:7px!important;gap:4px!important}
+.demo-winner-source{font-size:8px!important;line-height:1.2!important;max-width:100%}
+.demo-winner-won{font-size:9px!important}
+@media(max-width:520px){
+ .demo-winner-popup{width:248px!important;height:92px!important;min-height:92px!important}
+ .demo-winner-source{font-size:7.7px!important}
+}
