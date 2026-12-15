@@ -845,13 +845,33 @@ function initHistoryPage(){
  $('history-back-trading')?.addEventListener('click',()=>$('back-home').click());
  root.querySelectorAll('[data-history-tab]').forEach(tab=>{const active=tab.dataset.historyTab===historyTab;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));});
  loadHistoryTab(historyTab,true);
+ loadRecentDemoWins();
+}
+function renderRecentDemoWins(wins,error=''){
+ const el=$('history-recent-wins-list');if(!el)return;
+ if(error){el.innerHTML='<div class="history-recent-wins-empty">'+safe(error)+'</div>';return;}
+ if(!wins.length){el.innerHTML='<div class="history-recent-wins-empty">No completed demo profits recorded yet.</div>';return;}
+ el.innerHTML='<div class="history-recent-wins-list">'+wins.map(win=>{
+  const amount=Number(win.amount);
+  return '<div class="history-recent-win-row"><div class="history-recent-win-person"><strong>'+safe(win.name||'Member')+'</strong><small>Completed demo trade</small></div><strong class="history-recent-win-amount">+'+safe(money(amount))+'</strong></div>';
+ }).join('')+'</div>';
+}
+async function loadRecentDemoWins(){
+ try{
+  const response=await fetch(API_BASE+'/api/activity/recent-wins',{cache:'no-store'});
+  if(!response.ok)throw Error('Recent demo activity is temporarily unavailable.');
+  const data=await response.json();
+  const wins=(data.wins||[]).filter(win=>Number.isFinite(Number(win.amount))&&Number(win.amount)>0);
+  renderRecentDemoWins(wins);
+ }catch(error){renderRecentDemoWins([],error.message||'Could not load recent demo activity.');}
 }
 function renderHistoryPage(){
  return '<section id="history-page" class="history-page-shell">'+
  '<header class="history-topbar"><button type="button" id="history-menu-open" class="history-menu-button" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><strong class="history-brand">CANDLEMASTER54</strong><button type="button" id="history-back-trading" class="history-trading-link"><svg viewBox="0 0 24 24"><path d="m14 18-6-6 6-6"/></svg><span>TRADING</span></button></header>'+
  '<div class="history-page-heading"><h1>Transaction History</h1><p>Your trades, deposits, and withdrawals</p></div>'+
  '<div class="history-tabs" role="tablist" aria-label="Transaction category"><button type="button" data-history-tab="trades" class="active" role="tab" aria-selected="true">Trades</button><button type="button" data-history-tab="deposits" role="tab" aria-selected="false">Deposits</button><button type="button" data-history-tab="withdrawals" role="tab" aria-selected="false">Withdrawals</button></div>'+
- '<section class="history-table-card" aria-live="polite"><div id="history-table-content">'+historyEmpty('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>','Loading history…')+'</div></section></section>';
+ '<section class="history-table-card" aria-live="polite"><div id="history-table-content">'+historyEmpty('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>','Loading history…')+'</div></section>'+
+ '<section class="history-recent-wins-card"><div class="history-recent-wins-head"><div><h2>Recent demo profits</h2><p>Completed simulated trades</p></div><span>SIMULATED</span></div><div id="history-recent-wins-list"><div class="history-recent-wins-empty">Loading recent activity…</div></div></section></section>';
 }
 
 function pageContent(id){
@@ -1009,20 +1029,29 @@ window.addEventListener('load',()=>{
 },{once:true});
 
 
-// Rotate clearly labelled S.M. demo-win examples using the names supplied for the notification design.
+// Show the same recorded simulated wins in the small notification and History page.
 (function initVerifiedTradeWinPopups(){
-  const names=["Wanjiru Kamau","Achieng Otieno","Wekesa Nekesa","Kipchoge Chebet","Mutiso Mwikali","Nyambura Maina","Atieno Omondi","Barasa Nafula","Kiprop Jepchirchir","Muthoni Mwangi","Adhiambo Onyango","Wafula Nasimiyu","Kiprono Chepkoech","Mumo Nzioka","Wambui Karanja","Awino Okello","Simiyu Khaemba","Kibet Cherono","Musyoka Kamene","Njeri Kimani","Anyango Ochieng","Wanyonyi Kibet","Chepkemoi Ndung'u","Moraa Nyaboke","Koech Wanjala","Kamau Wanjiru","Otieno Achieng","Nekesa Wekesa","Chebet Kipchoge","Mwikali Mutiso","Maina Nyambura","Omondi Atieno","Nafula Barasa","Jepchirchir Kiprop","Mwangi Muthoni","Onyango Adhiambo","Nasimiyu Wafula","Chepkoech Kiprono","Nzioka Mumo","Karanja Wambui","Okello Awino","Khaemba Simiyu","Cherono Kibet","Kamene Musyoka","Kimani Njeri","Ochieng Anyango","Kibet Wanyonyi","Ndung'u Chepkemoi","Nyaboke Moraa","Wanjala Koech"];
+  let wins=[];
   let queue=[];
   let popupTimer=null;
   let nextPopupTimer=null;
-  let lastName='';
-  const randomBetween=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
   function canShow(){
     const auth=document.getElementById('auth');
     const home=document.getElementById('home-page');
     return document.visibilityState==='visible'
       && home?.classList.contains('active')
       && (!auth||auth.classList.contains('hidden'));
+  }
+  async function refreshWins(){
+    const response=await fetch(API_BASE+'/api/activity/recent-wins',{cache:'no-store'});
+    if(!response.ok)throw Error('Recent demo activity unavailable.');
+    const data=await response.json();
+    wins=(data.wins||[]).filter(win=>win&&win.name&&Number.isFinite(Number(win.amount))&&Number(win.amount)>0);
+    queue=wins.slice();
+    for(let i=queue.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [queue[i],queue[j]]=[queue[j],queue[i]];
+    }
   }
   function ensurePopup(){
     let el=document.getElementById('demo-winner-popup');
@@ -1033,19 +1062,9 @@ window.addEventListener('load',()=>{
     el.setAttribute('role','status');
     el.setAttribute('aria-live','polite');
     el.setAttribute('aria-atomic','true');
-    el.innerHTML='<span class="demo-winner-coin" aria-hidden="true">$</span><div class="demo-winner-copy"><div class="demo-winner-line"><strong class="demo-winner-name"></strong><span class="demo-winner-won">won</span></div><b class="demo-winner-amount"></b><span class="demo-winner-source">Demo activity · CandleMaster54</span></div><span class="demo-winner-demo-label" aria-label="S.M. demo">S.M</span>';
+    el.innerHTML='<span class="demo-winner-coin" aria-hidden="true">$</span><div class="demo-winner-copy"><div class="demo-winner-line"><strong class="demo-winner-name"></strong><span class="demo-winner-won">profit</span></div><b class="demo-winner-amount"></b><span class="demo-winner-source">Simulated demo profit · CandleMaster54</span></div><span class="demo-winner-demo-label" aria-label="S.M. demo">S.M</span>';
     document.body.appendChild(el);
     return el;
-  }
-  function refillQueue(){
-    queue=names.slice();
-    for(let i=queue.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1));
-      [queue[i],queue[j]]=[queue[j],queue[i]];
-    }
-    if(queue.length>1&&queue[queue.length-1]===lastName){
-      [queue[0],queue[queue.length-1]]=[queue[queue.length-1],queue[0]];
-    }
   }
   function scheduleNext(delay){
     window.clearTimeout(nextPopupTimer);
@@ -1053,14 +1072,14 @@ window.addEventListener('load',()=>{
   }
   function showNext(){
     if(!canShow()){scheduleNext(15000);return;}
-    if(!queue.length)refillQueue();
-    const name=queue.pop();
-    if(!name){scheduleNext(30000);return;}
-    lastName=name;
-    const amount=(randomBetween(500,25000)/100).toFixed(2);
+    if(!queue.length){
+      refreshWins().then(()=>scheduleNext(queue.length?4000:30000)).catch(()=>scheduleNext(30000));
+      return;
+    }
+    const win=queue.pop();
     const popup=ensurePopup();
-    popup.querySelector('.demo-winner-name').textContent=name;
-    popup.querySelector('.demo-winner-amount').textContent='+$'+amount;
+    popup.querySelector('.demo-winner-name').textContent=win.name;
+    popup.querySelector('.demo-winner-amount').textContent='+$'+Number(win.amount).toFixed(2);
     popup.classList.remove('is-visible','is-hiding');
     void popup.offsetWidth;
     popup.classList.add('is-visible');
@@ -1072,9 +1091,10 @@ window.addEventListener('load',()=>{
       scheduleNext(4000);
     },3500);
   }
-  function start(){
+  async function start(){
     if(nextPopupTimer)return;
-    scheduleNext(4000);
+    try{await refreshWins()}catch{wins=[];queue=[];}
+    scheduleNext(wins.length?4000:30000);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
   else start();
@@ -1086,4 +1106,4 @@ window.addEventListener('load',()=>{
       document.getElementById('demo-winner-popup')?.classList.remove('is-visible');
     }else if(!nextPopupTimer)start();
   });
-})();
+})();;
