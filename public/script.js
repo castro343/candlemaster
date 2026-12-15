@@ -440,8 +440,10 @@ function renderWithdrawalPage(){
     <p class="withdraw-help">Payment goes to the number on your account.</p><button class="withdraw-text-link" id="withdraw-update-phone" type="button">Update phone number</button>
     <label class="withdraw-label" for="withdraw-amount">WITHDRAWAL AMOUNT (KES)</label><div class="withdraw-amount-field"><span>KSh</span><input id="withdraw-amount" type="number" inputmode="numeric" min="100" max="150000" step="1" placeholder="Enter amount"></div>
     <div class="withdraw-limits"><span>Min: KSh 100</span><span>Max: KSh 150,000</span></div>
+    <div class="withdraw-receive-preview" id="withdraw-mpesa-preview" hidden aria-live="polite">You will receive via M-Pesa <strong id="withdraw-mpesa-preview-amount">KES 0</strong><span class="withdraw-preview-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
     <button class="withdraw-submit" id="withdraw-mpesa-submit" type="button" disabled>Withdraw to M-Pesa</button>
-    <p class="withdraw-processing-copy">M-Pesa customer payouts are not currently available. No money will be deducted or sent from this page.</p>
+    <p class="withdraw-unavailable-note" id="withdraw-mpesa-feedback" role="status" aria-live="polite" hidden>Withdrawals are currently unavailable. No money has been deducted or sent.</p>
+    <p class="withdraw-processing-copy">This is an amount preview only. M-Pesa withdrawals are not enabled, so no payout will be processed.</p>
    </div>
    <div id="withdraw-bank-form" hidden>
     <div class="bank-card-heading"><span class="bank-link-icon" aria-hidden="true">↗</span><h3>Bank payout details</h3></div>
@@ -459,7 +461,8 @@ function renderWithdrawalPage(){
      <div class="withdraw-amount-field"><span>KSh</span><input id="withdraw-bank-amount" type="number" inputmode="numeric" min="100" max="150000" step="1" placeholder="100"></div>
      <div class="withdraw-limits"><span>Min: KSh 100</span><span>Max: KSh 150,000</span></div>
      <button class="withdraw-submit bank-withdraw-submit" id="withdraw-bank-submit" type="button" disabled>Withdraw to Bank</button>
-     <p class="withdraw-processing-copy">Funds will be sent to your linked bank account once bank payouts are enabled. Saving your bank details does not initiate a transfer.</p>
+     <p class="withdraw-unavailable-note" id="withdraw-bank-feedback" role="status" aria-live="polite" hidden>Bank withdrawals are currently unavailable. No money has been deducted or sent.</p>
+     <p class="withdraw-processing-copy">Bank withdrawals are not enabled. Saving your bank details does not initiate a transfer.</p>
     </section>
    </div>
   </section>
@@ -474,11 +477,22 @@ function initWithdrawalPage(){
   root.querySelectorAll('[data-withdraw-method]').forEach(tab=>{const active=tab===button;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));});
  }));
  $('withdraw-update-phone')?.addEventListener('click',()=>openPage('profile'));
- const mpesaAmount=$('withdraw-amount');
- mpesaAmount?.addEventListener('input',()=>{
-  const n=Number(mpesaAmount.value);
-  const valid=Number.isInteger(n)&&n>=100&&n<=150000;
-  mpesaAmount.setCustomValidity(mpesaAmount.value&&!valid?'Enter an amount between KSh 100 and KSh 150,000.':'');
+ const mpesaAmount=$('withdraw-amount'),mpesaSubmit=$('withdraw-mpesa-submit');
+ const mpesaPreview=$('withdraw-mpesa-preview'),mpesaPreviewAmount=$('withdraw-mpesa-preview-amount'),mpesaFeedback=$('withdraw-mpesa-feedback');
+ const validateMpesaAmount=()=>{
+  const raw=String(mpesaAmount?.value||'').trim(),n=Number(raw);
+  const ok=raw!==''&&Number.isInteger(n)&&n>=100&&n<=150000;
+  if(mpesaAmount)mpesaAmount.setCustomValidity(raw&&!ok?'Enter an amount between KSh 100 and KSh 150,000.':'');
+  if(mpesaSubmit)mpesaSubmit.disabled=!ok;
+  if(mpesaPreview)mpesaPreview.hidden=!ok;
+  if(mpesaPreviewAmount&&ok)mpesaPreviewAmount.textContent='KES '+n.toLocaleString('en-KE');
+  if(mpesaFeedback)mpesaFeedback.hidden=true;
+  return ok;
+ };
+ mpesaAmount?.addEventListener('input',validateMpesaAmount);
+ mpesaSubmit?.addEventListener('click',()=>{
+  if(!validateMpesaAmount())return;
+  if(mpesaFeedback){mpesaFeedback.hidden=false;mpesaFeedback.scrollIntoView({behavior:'smooth',block:'nearest'});}
  });
  const bankName=$('bank-name'),holder=$('bank-account-holder'),account=$('bank-account-number'),save=$('bank-save-details'),status=$('bank-save-status');
  const valid=()=>{
@@ -517,12 +531,19 @@ function initWithdrawalPage(){
    delete save.dataset.saving;save.textContent='Save bank details';valid();
   }
  });
- const amount=$('withdraw-bank-amount');
- amount?.addEventListener('input',()=>{
-  const n=Number(amount.value);
-  const isValid=Number.isInteger(n)&&n>=100&&n<=150000;
-  const submit=$('withdraw-bank-submit');if(submit)submit.disabled=true;
-  amount.setCustomValidity(amount.value&&!isValid?'Enter an amount between KSh 100 and KSh 150,000.':'');
+ const amount=$('withdraw-bank-amount'),bankSubmit=$('withdraw-bank-submit'),bankFeedback=$('withdraw-bank-feedback');
+ const validateBankAmount=()=>{
+  const raw=String(amount?.value||'').trim(),n=Number(raw);
+  const ok=raw!==''&&Number.isInteger(n)&&n>=100&&n<=150000;
+  if(amount)amount.setCustomValidity(raw&&!ok?'Enter an amount between KSh 100 and KSh 150,000.':'');
+  if(bankSubmit)bankSubmit.disabled=!ok;
+  if(bankFeedback)bankFeedback.hidden=true;
+  return ok;
+ };
+ amount?.addEventListener('input',validateBankAmount);
+ bankSubmit?.addEventListener('click',()=>{
+  if(!validateBankAmount())return;
+  if(bankFeedback){bankFeedback.hidden=false;bankFeedback.scrollIntoView({behavior:'smooth',block:'nearest'});}
  });
 }
 
