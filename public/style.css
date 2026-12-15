@@ -2143,3 +2143,9 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
 .demo-winner-demo-label{position:absolute;top:5px;right:8px;font-size:6px;letter-spacing:.7px;font-weight:900;color:#a9b5c8;opacity:.8}
 @media(max-width:520px){.demo-winner-popup{left:12px;right:auto;bottom:calc(106px + env(safe-area-inset-bottom));width:270px;max-width:calc(100vw - 24px);min-height:72px;padding:9px 10px;border-radius:17px;gap:7px}.demo-winner-coin{width:41px;height:41px;flex-basis:41px;font-size:24px}.demo-winner-name{font-size:11px}.demo-winner-amount{font-size:16px}.demo-winner-source{font-size:8px}.demo-winner-sparkle{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.demo-winner-popup{transition:none}}
+
+
+/* Slightly shorter trading chart while preserving a comfortable mobile view. */
+.tv-chart-wrap{height:350px!important;min-height:300px!important}
+#tv-chart-container,#tv-chart-container>div,#tv-chart-container iframe{min-height:300px!important}
+@media(max-width:650px){.tv-chart-wrap{height:330px!important;min-height:290px!important}#tv-chart-container,#tv-chart-container>div,#tv-chart-container iframe{min-height:290px!important}}
