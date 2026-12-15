@@ -470,8 +470,10 @@ $('amount-minus').onclick=()=>setAmountUsd(amountUsdFromField()-(displayCurrency
   const trendBias=ema9>ema21?'bullish':ema9<ema21?'bearish':'neutral';
   const trend={bias:trendBias,value:'EMA 9 '+fmtPrice(ema9)+' · EMA 21 '+fmtPrice(ema21),explain:trendBias==='bullish'?'EMA 9 is above EMA 21.':trendBias==='bearish'?'EMA 9 is below EMA 21.':'The short and medium EMAs are level.'};
   const momentumPct=(last.close/candles.at(-6).close-1)*100;
-  const momentumBias=momentumPct>0.015?'bullish':momentumPct< -0.015?'bearish':'neutral';
-  const momentum={bias:momentumBias,value:(momentumPct>=0?'+':'')+momentumPct.toFixed(3)+'%',explain:momentumBias==='bullish'?'Price has advanced over the last five closed candles.':momentumBias==='bearish'?'Price has declined over the last five closed candles.':'Five-candle movement is relatively flat.'};
+  const priorMomentumPct=(candles.at(-6).close/candles.at(-11).close-1)*100;
+  const momentumAcceleration=momentumPct-priorMomentumPct;
+  const momentumBias=momentumPct>0.015&&momentumAcceleration>0?'bullish':momentumPct< -0.015&&momentumAcceleration<0?'bearish':'neutral';
+  const momentum={bias:momentumBias,value:(momentumPct>=0?'+':'')+momentumPct.toFixed(3)+'% · acceleration '+(momentumAcceleration>=0?'+':'')+momentumAcceleration.toFixed(3)+'%',explain:momentumBias==='bullish'?'Upward price momentum is positive and accelerating.':momentumBias==='bearish'?'Downward price momentum is negative and accelerating.':'Momentum is flat or losing directional acceleration.'};
   const rsiValue=rsi(closes),rsiBias=rsiValue>55&&rsiValue<70?'bullish':rsiValue<45&&rsiValue>30?'bearish':'neutral';
   const rsiItem={bias:rsiBias,value:'RSI '+rsiValue.toFixed(1),explain:rsiValue>=70?'RSI is overbought; fresh upside confirmation is limited.':rsiValue<=30?'RSI is oversold; fresh downside confirmation is limited.':rsiBias==='bullish'?'RSI is above its neutral zone.':rsiBias==='bearish'?'RSI is below its neutral zone.':'RSI is near its neutral zone.'};
   const macdLine=ema(closes,12),ema26=ema(closes,26);
@@ -505,13 +507,14 @@ $('amount-minus').onclick=()=>setAmountUsd(amountUsdFromField()-(displayCurrency
   if(!result||!modal)return;
   lastAnalysis=result;lastResultAt=Date.now();confirming=false;
   const rows=result.items.map(item=>{
-   const aligned=item.bias===result.direction.toLowerCase(),dot=aligned?'aligned':'not-aligned';
-   const label=item.bias==='bullish'?'BULLISH':item.bias==='bearish'?'BEARISH':'NEUTRAL';
-   return '<article class="ai-result-indicator"><div class="ai-result-indicator-head"><span class="ai-result-dot '+dot+'"></span><strong>'+safe(item.name)+'</strong><em class="'+dot+'">'+label+'</em></div><p>'+safe(item.value)+' · '+safe(item.explain)+'</p></article>';
+   const bias=item.bias==='bullish'?'bullish':item.bias==='bearish'?'bearish':'neutral';
+   const label=bias==='bullish'?'BULLISH':bias==='bearish'?'BEARISH':'NEUTRAL';
+   const alignment=item.bias===result.direction.toLowerCase()?' · ALIGNS':' · DOES NOT ALIGN';
+   return '<article class="ai-result-indicator"><div class="ai-result-indicator-head"><span class="ai-result-dot '+bias+'"></span><strong>'+safe(item.name)+'</strong><em class="'+bias+'">'+label+safe(alignment)+'</em></div><p>'+safe(item.value)+' · '+safe(item.explain)+'</p></article>';
   }).join('');
   const amount=Number($('amount')?.value||100),min=100,max=100000;
   const view=modal.querySelector('.ai-scanner-result-view');
-  view.innerHTML='<div class="ai-result-signal '+result.direction.toLowerCase()+'"><div class="ai-result-direction-icon">'+(result.direction==='BUY'?'↗':'↘')+'</div><div class="ai-result-signal-copy"><small>SCANNED DIRECTION</small><h3>'+result.direction+'</h3><strong>'+result.strength+' · '+result.score+'%</strong></div><span class="ai-result-candle-state">'+(result.formingCandle?'LIVE CANDLE FORMING':'CLOSED CANDLE')+'</span></div>'+
+  view.innerHTML='<div class="ai-result-signal '+result.direction.toLowerCase()+'"><div class="ai-result-direction-icon">'+(result.direction==='BUY'?'↗':'↘')+'</div><div class="ai-result-signal-copy"><small>SCANNED DIRECTION</small><h3>'+result.direction+'</h3><strong>'+result.strength+' · '+result.score+'%</strong></div><span class="ai-result-candle-state">'+(result.formingCandle?'LIVE CANDLE FORMING · USING LAST CLOSED':'CLOSED CANDLE')+'</span></div>'+
    '<section class="ai-result-alignment"><div><span>SIGNAL ALIGNMENT</span><strong>'+result.score+'%</strong></div><div class="ai-result-alignment-track"><i style="width:'+result.score+'%"></i></div><small>'+result.items.filter(x=>x.bias===result.direction.toLowerCase()).length+' of 6 indicators agree with '+result.direction+'.</small></section>'+
    '<section class="ai-result-explanation"><h4>MARKET ANALYSIS</h4><p>'+safe(result.explanation)+'</p></section>'+
    '<section class="ai-result-indicators"><h4>TECHNICAL INDICATORS</h4>'+rows+'</section>'+
