@@ -2553,3 +2553,6 @@ body.ai-scanner-open .main-shell,body.ai-scanner-open .topbar,body.ai-scanner-op
  .ai-result-actions{grid-template-columns:1fr}
  .ai-result-actions button{min-height:43px}
 }
+
+.ai-result-refresh-status{padding:9px 11px;border:1px solid #b7791f;border-radius:9px;background:#302716;color:#f6d28b;font-size:10px;line-height:1.45}
+.ai-result-refresh-status[hidden]{display:none!important}
