@@ -2361,3 +2361,27 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
 #home-page .market-sentiment{flex:0 0 30px!important;margin-left:0!important;}
 @media(max-width:650px){#home-page .market-sentiment{flex-basis:26px!important;}}
 @media(max-width:360px){#home-page .market-sentiment{flex-basis:24px!important;}}
+
+
+/* Full-bleed chart: align the graph's left edge with the mobile screen wall. */
+@media(max-width:650px){
+ #home-page .chart-panel{
+  width:calc(100% + 20px)!important;
+  max-width:none!important;
+  margin-left:-10px!important;
+  margin-right:0!important;
+  padding:0!important;
+ }
+ #home-page .chart-wrap.tv-chart-wrap{
+  width:100%!important;
+  margin-left:0!important;
+  padding:0!important;
+  border-left:0!important;
+ }
+ #home-page #tv-chart-container{
+  position:relative!important;
+  left:0!important;
+  margin-left:0!important;
+  transform:none!important;
+ }
+}
