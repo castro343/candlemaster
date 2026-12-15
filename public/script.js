@@ -5,6 +5,12 @@ let tradeInProgress=false,session=null,walletUsd=1000,side='buy',accountMode='de
 const money=n=>{if(!Number.isFinite(kesPerUsd)||kesPerUsd<=0)return'KSh —';const v=Number(n||0)*kesPerUsd;return'KSh '+v.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let pendingReferralCode='';
+try{
+ pendingReferralCode=String(new URLSearchParams(window.location.search).get('ref')||sessionStorage.getItem('cm_referral_code')||'').trim().toUpperCase();
+ if(pendingReferralCode)sessionStorage.setItem('cm_referral_code',pendingReferralCode);
+}catch(e){}
+
 let refreshInFlight=null;
 async function getValidSession(forceRefresh=false){
   // Prefer the session supplied by onAuthStateChange. Calling getSession()
@@ -253,7 +259,7 @@ $('auth-form').onsubmit=async e=>{
    if(password!==$('confirm-password').value)throw Error('Your passwords do not match.');
    if(!$('terms-accepted').checked)throw Error('Please agree to the Terms & Community Rules.');
    const {data,error}=await supabase.auth.signUp({email,password,options:{data:{
-    display_name:fullName,phone_e164:'+254'+digits,referral_source:$('referral-source').value||null
+    display_name:fullName,phone_e164:'+254'+digits,referral_source:$('referral-source').value||null,referral_code:pendingReferralCode||null
    }}});
    if(error)throw error;
    if(data.session){$('auth-message').textContent='';}
@@ -607,38 +613,78 @@ function renderProfilePage(){
 }
 function renderReferralPage(){
  const user=session?.user;
- const meta=user?.app_metadata||{};
- const code=String(meta.referral_code||meta.referralCode||'').trim();
- const referralUrl=code?window.location.origin+'/register?ref='+encodeURIComponent(code):'Referral link not yet assigned';
  const phoneMeta=user?.user_metadata||{};
  const phone=String(phoneMeta.phone_e164||phoneMeta.phone||'');
  return '<div class="affiliate-page-shell">'+
-  '<header class="affiliate-page-heading"><h1>Affiliate Program</h1><p>Earn up to 15% commission on every trade your referrals make</p></header>'+
+  '<header class="affiliate-page-heading"><h1>Refer &amp; Earn</h1><p>Invite friends to join CANDLEMASTER54 using your personal link.</p></header>'+
   '<section class="affiliate-stats-grid">'+
-   '<article class="affiliate-stat-card"><span class="affiliate-stat-icon blue"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/></svg></span><small>Total Referred</small><strong>—</strong></article>'+
-   '<article class="affiliate-stat-card"><span class="affiliate-stat-icon green"><svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-9M15 6h6v6"/></svg></span><small>Total Earned</small><strong> KSh —</strong></article>'+
+   '<article class="affiliate-stat-card"><span class="affiliate-stat-icon blue"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/></svg></span><small>People Invited</small><strong id="affiliate-total-referred">—</strong></article>'+
+   '<article class="affiliate-stat-card"><span class="affiliate-stat-icon green"><svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-9M15 6h6v6"/></svg></span><small>Total Earned</small><strong>KSh —</strong></article>'+
    '<article class="affiliate-stat-card"><span class="affiliate-stat-icon gold"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><small>Available</small><strong>KSh —</strong></article>'+
-   '<article class="affiliate-stat-card"><span class="affiliate-stat-icon purple"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.7-.8-1.8-1.2-3.1-1.2-1.7 0-2.9.8-2.9 2s1 1.8 2.8 2.2l.8.2c1.8.4 2.8 1 2.8 2.3 0 1.4-1.3 2.4-3.2 2.4-1.4 0-2.7-.5-3.5-1.5M12 5.5v13"/></svg></span><small>Paid Out</small><strong>KSh —</strong></article>'+
+   '<article class="affiliate-stat-card"><span class="affiliate-stat-icon purple"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M8.5 10h7"/></svg></span><small>Paid Out</small><strong>KSh —</strong></article>'+
   '</section>'+
-  '<section class="affiliate-panel affiliate-link-panel"><h2>Your Referral Link</h2><p>Share this link and earn commissions automatically on every trade</p><div class="affiliate-link-row"><input id="affiliate-link-value" type="text" readonly value="'+safe(referralUrl)+'" aria-label="Your referral link"><button id="affiliate-copy-link" type="button" aria-label="Copy referral link" '+(code?'':'disabled')+'><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button></div><p id="affiliate-copy-status" class="affiliate-inline-status" role="status" aria-live="polite">'+(code?'Your personal referral link is ready.':'Referral tracking is not configured for this account yet.')+'</p>'+
-   '<div class="affiliate-levels"><article><strong>15%</strong><small>L1 · DIRECT</small></article><article><strong>10%</strong><small>L2 · 2ND LEVEL</small></article><article><strong>5%</strong><small>L3 · 3RD LEVEL</small></article></div>'+
-   '<p class="affiliate-terms-note">Displayed commission levels are the programme reference; commission accrual is not active until verified referral and trading records are connected.</p>'+
+  '<section class="affiliate-panel affiliate-link-panel"><h2>Your Referral Link</h2><p>Share this link with friends so their new account is connected to your invite.</p><div class="affiliate-link-row"><input id="affiliate-link-value" type="text" readonly value="Generating your personal link…" aria-label="Your referral link"><button id="affiliate-copy-link" type="button" aria-label="Copy referral link" disabled><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button></div><div class="affiliate-share-actions"><button id="affiliate-share-link" type="button" disabled><span>↗</span> Share invite</button><button id="affiliate-whatsapp-link" type="button" disabled><span>◉</span> WhatsApp</button></div><p id="affiliate-copy-status" class="affiliate-inline-status" role="status" aria-live="polite">Preparing your secure referral link…</p>'+
+   '<p class="affiliate-terms-note">Referral sign-ups are tracked. Commission balances and payouts are not active yet, so no earnings are being credited or withdrawn.</p>'+
   '</section>'+
-  '<section class="affiliate-panel affiliate-withdraw-panel"><div class="affiliate-withdraw-title"><div><h2>Withdraw Earnings</h2><p>Available: <b>KSh —</b> · Withdrawals via M-Pesa · Min: KSh 100</p></div><span>➜</span></div><input type="number" min="100" step="1" placeholder="Amount (min KSh 100)" disabled aria-label="Withdrawal amount"><input type="tel" inputmode="tel" placeholder="M-Pesa phone e.g. 0712345678" value="'+safe(phone)+'" disabled aria-label="M-Pesa phone number"><button class="affiliate-withdraw-button" type="button" disabled>Withdraw</button><p class="affiliate-disabled-note">Affiliate withdrawals are not available yet. No funds can be requested or deducted until a verified commission wallet and secure payout service are connected.</p></section>'+
-  '<section class="affiliate-panel affiliate-referrals-panel"><h2>Your Referrals <span>(—)</span></h2><div class="affiliate-empty-state"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/></svg><strong>Referral records unavailable</strong><p>Referral tracking will appear here once the affiliate system is connected.</p></div></section>'+
+  '<section class="affiliate-panel affiliate-referrals-panel"><h2>Your Invites <span id="affiliate-referral-count">(0)</span></h2><div id="affiliate-referral-list" class="affiliate-referral-list"><div class="affiliate-empty-state"><strong>Loading your invites…</strong></div></div></section>'+
   '<section class="affiliate-panel affiliate-how-panel"><h2>How It Works</h2>'+
-   '<article><span>1</span><div><h3>Share your link</h3><p>Send your unique referral link to friends via WhatsApp, social media, or SMS.</p></div></article>'+
-   '<article><span>2</span><div><h3>They sign up &amp; trade</h3><p>Your referral creates an account and starts trading on the platform.</p></div></article>'+
-   '<article><span>3</span><div><h3>You earn commission</h3><p>Earn 15% (L1), 10% (L2), and 5% (L3) of eligible trading activity once the programme is enabled.</p></div></article>'+
-  '</section></div>';
+   '<article><span>1</span><div><h3>Share your link</h3><p>Send your personal invite through WhatsApp or any app you use.</p></div></article>'+
+   '<article><span>2</span><div><h3>Your friend signs up</h3><p>When they create a new account through your link, the referral is recorded.</p></div></article>'+
+   '<article><span>3</span><div><h3>Track your invites</h3><p>Your successful sign-ups will appear in the invites list. Commission rewards are not enabled yet.</p></div></article>'+
+  '</section>'+
+  '<section class="affiliate-panel affiliate-withdraw-panel"><div class="affiliate-withdraw-title"><div><h2>Referral Earnings</h2><p>Commission balance: <b>KSh 0.00</b></p></div><span>➜</span></div><p class="affiliate-disabled-note">Cash rewards and withdrawals are not enabled. This referral feature currently tracks new sign-ups only; it does not promise or pay commissions.</p></section>'+
+ '</div>';
 }
-function initReferralPage(){
+async function initReferralPage(){
  const copy=$('affiliate-copy-link'),field=$('affiliate-link-value'),status=$('affiliate-copy-status');
- copy?.addEventListener('click',async()=>{
-  if(copy.disabled||!field?.value||field.value==='Referral link not yet assigned')return;
-  try{await navigator.clipboard.writeText(field.value);if(status)status.textContent='Referral link copied.';}
-  catch(e){field.focus();field.select();if(status)status.textContent='Select and copy the referral link manually.';}
- });
+ const share=$('affiliate-share-link'),whatsapp=$('affiliate-whatsapp-link');
+ const count=$('affiliate-total-referred'),countLabel=$('affiliate-referral-count'),list=$('affiliate-referral-list');
+ const userId=session?.user?.id;
+ if(!userId){if(status)status.textContent='Sign in to generate your referral link.';return;}
+ const makeCode=()=>{
+  const bytes=new Uint8Array(7);crypto.getRandomValues(bytes);
+  return 'CM54-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+ };
+ try{
+  let {data:link,error}=await supabase.from('referral_links').select('code').eq('user_id',userId).maybeSingle();
+  if(error)throw error;
+  if(!link){
+   const {data:created,error:createError}=await supabase.from('referral_links').insert({user_id:userId,code:makeCode()}).select('code').single();
+   if(createError){
+    if(createError.code==='23505'){
+     const retry=await supabase.from('referral_links').select('code').eq('user_id',userId).single();
+     if(retry.error)throw retry.error;
+     link=retry.data;
+    }else throw createError;
+   }else link=created;
+  }
+  const referralUrl=window.location.origin+'/?ref='+encodeURIComponent(link.code);
+  if(field)field.value=referralUrl;
+  [copy,share,whatsapp].forEach(button=>{if(button)button.disabled=false;});
+  if(status)status.textContent='Your personal referral link is ready. Share it with friends.';
+  copy?.addEventListener('click',async()=>{
+   try{await navigator.clipboard.writeText(referralUrl);if(status)status.textContent='Referral link copied. Ready to share!';}
+   catch(e){field?.focus();field?.select();if(status)status.textContent='Select and copy your referral link.';}
+  });
+  const shareText='Join me on CANDLEMASTER54. Create your account using my invite link: '+referralUrl;
+  share?.addEventListener('click',async()=>{
+   if(navigator.share){try{await navigator.share({title:'Join CANDLEMASTER54',text:shareText,url:referralUrl});if(status)status.textContent='Invite shared.';}catch(e){if(e.name!=='AbortError'&&status)status.textContent='Sharing was cancelled or unavailable. You can copy the link instead.';}}
+   else{try{await navigator.clipboard.writeText(shareText);if(status)status.textContent='Invite message copied. Paste it into your favourite app.';}catch(e){if(status)status.textContent='Use Copy Link to share your invite.';}}
+  });
+  whatsapp?.addEventListener('click',()=>{window.open('https://wa.me/?text='+encodeURIComponent(shareText),'_blank','noopener,noreferrer');});
+  const {data:invites,error:inviteError,count:total}=await supabase.from('referral_signups').select('id,created_at',{count:'exact'}).eq('referrer_user_id',userId).order('created_at',{ascending:false}).limit(50);
+  if(inviteError)throw inviteError;
+  if(count)count.textContent=String(total||0);
+  if(countLabel)countLabel.textContent='('+(total||0)+')';
+  if(list){
+   const rows=Array.isArray(invites)?invites:[];
+   list.innerHTML=rows.length?'<div class="affiliate-invite-rows">'+rows.map((invite,index)=>'<div class="affiliate-invite-row"><span class="affiliate-invite-avatar">'+(index+1)+'</span><div><strong>New member joined</strong><small>'+safe(new Date(invite.created_at).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'}))+'</small></div><span class="affiliate-invite-status">SIGNED UP</span></div>').join('')+'</div>':'<div class="affiliate-empty-state"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/></svg><strong>No invites yet</strong><p>Share your link. New members who sign up through it will appear here.</p></div>';
+  }
+ }catch(error){
+  console.error('[referrals]',error);
+  if(status)status.textContent='Could not load your referral link. Please reopen this page and try again.';
+  if(list)list.innerHTML='<div class="affiliate-empty-state"><strong>Referral data unavailable</strong><p>Please try again later.</p></div>';
+ }
 }
 
 let historyTab='trades';
