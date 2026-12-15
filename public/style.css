@@ -2888,3 +2888,8 @@ body.light .avatar{color:#fff}
 .demo-winner-source{font-size:7px;line-height:1.15;letter-spacing:.05px}
 .demo-winner-abbr{font-size:5px;line-height:1;letter-spacing:.25px;font-weight:800;vertical-align:1px;opacity:.88}
 @media(max-width:520px){.demo-winner-source{font-size:6.5px}.demo-winner-abbr{font-size:4.8px}}
+
+
+/* Make the corner S.M badge more discreet */
+.demo-winner-demo-label{font-size:5px!important;letter-spacing:.35px!important;padding:1px 3px!important;line-height:1!important;top:5px!important;right:6px!important}
+@media(max-width:520px){.demo-winner-demo-label{font-size:4.5px!important;padding:1px 2px!important}}
