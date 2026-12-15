@@ -1326,7 +1326,7 @@ window.addEventListener('load',()=>{
     el.setAttribute('role','status');
     el.setAttribute('aria-live','polite');
     el.setAttribute('aria-atomic','true');
-    el.innerHTML='<span class="demo-winner-coin" aria-hidden="true">$</span><div class="demo-winner-copy"><div class="demo-winner-line"><strong class="demo-winner-name"></strong><span class="demo-winner-won">won</span></div><b class="demo-winner-amount"></b><span class="demo-winner-source">Verified by CANDLEMASTER54 · S.M activity</span></div><span class="demo-winner-demo-label" aria-label="S.M. — simulated activity">S.M</span>';
+    el.innerHTML='<span class="demo-winner-coin" aria-hidden="true">$</span><div class="demo-winner-copy"><div class="demo-winner-line"><strong class="demo-winner-name"></strong><span class="demo-winner-won">won</span></div><b class="demo-winner-amount"></b><span class="demo-winner-source">verified by candlemaster54 . <span class="demo-winner-abbr">s.m.a</span></span></div><span class="demo-winner-demo-label" aria-label="S.M. — simulated activity">S.M</span>';
     document.body.appendChild(el);
     return el;
   }
