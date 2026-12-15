@@ -357,135 +357,216 @@ refreshCurrencyLabels();
 document.querySelectorAll('[data-amount]').forEach(b=>b.onclick=()=>setAmountKes(Number(b.dataset.amount)));
 $('amount-minus').onclick=()=>setAmountUsd(amountUsdFromField()-(displayCurrency==='KES'?100/(kesPerUsd||1):100));$('amount-plus').onclick=()=>setAmountUsd(amountUsdFromField()+(displayCurrency==='KES'?100/(kesPerUsd||1):100));$('amount-min').onclick=()=>setAmountUsd(minStakeUsd());$('amount-max').onclick=()=>setAmountUsd(maxStakeUsd());
 
-// AI Scanner: uses the active forex instrument, current timeframe and Twelve Data candles.
+// AI Scanner: six-indicator analysis from the active instrument's real Twelve Data OHLC candles.
 (function initCandleMasterAIScanner(){
  const launcher=$('ai-scanner-float');
  if(!launcher)return;
- let scanToken=0;
- let modal=null;
+ let scanToken=0,modal=null,resultRefreshTimer=null,lastDirection='BUY',lastResultAt=0,lastAnalysis=null,confirming=false;
+ const intervalMs={'1m':60000,'5m':300000,'15m':900000,'30m':1800000,'1h':3600000,'4h':14400000,'1d':86400000};
  const fmtPrice=value=>{
   const n=Number(value);
   if(!Number.isFinite(n))return'—';
   return n.toLocaleString('en-US',{minimumFractionDigits:n<1?5:n<100?4:2,maximumFractionDigits:n<1?5:n<100?4:2});
  };
- const makeModal=()=>{
+ const title=()=> 'AI SCANNER · '+marketSymbol;
+ function makeModal(){
   if(modal)return modal;
-  modal=document.createElement('div');
-  modal.id='ai-scanner-overlay';
-  modal.className='ai-scanner-overlay';
-  modal.innerHTML='<section class="ai-scanner-modal" role="dialog" aria-modal="true" aria-labelledby="ai-scanner-title" tabindex="-1">'+
-   '<header class="ai-scanner-header"><div><p class="ai-scanner-eyebrow">CANDLEMASTER54 MARKET INTELLIGENCE</p><h2 id="ai-scanner-title">AI SCANNER · '+safe(marketSymbol)+'</h2></div><button type="button" class="ai-scanner-close" aria-label="Close AI Scanner">×</button></header>'+
+  modal=document.createElement('div');modal.id='ai-scanner-overlay';modal.className='ai-scanner-overlay';
+  modal.innerHTML='<section class="ai-scanner-modal ai-scanner-modal-results" role="dialog" aria-modal="true" aria-labelledby="ai-scanner-title" tabindex="-1">'+
+   '<header class="ai-scanner-header"><div><p class="ai-scanner-eyebrow">CANDLEMASTER54 · MARKET INTELLIGENCE</p><h2 id="ai-scanner-title">'+safe(title())+'</h2></div><button type="button" class="ai-scanner-close" aria-label="Close AI Scanner">×</button></header>'+
    '<div class="ai-scanner-select-view"><p class="ai-scanner-question">Which market do you want to scan?</p>'+
    '<button type="button" class="ai-scan-choice ai-scan-buy" data-scan-direction="BUY"><span class="ai-scan-arrow">↗</span><span>Scan BUY Market</span></button>'+
    '<button type="button" class="ai-scan-choice ai-scan-sell" data-scan-direction="SELL"><span class="ai-scan-arrow">↘</span><span>Scan SELL Market</span></button>'+
    '<p class="ai-scanner-market-meta"><span class="ai-scanner-live-dot"></span><span class="ai-scanner-market-name">'+safe(marketSymbol)+'</span><span>·</span><span class="ai-scanner-timeframe">'+safe(marketInterval)+'</span></p></div>'+
-   '<div class="ai-scanner-progress-view" hidden><div class="ai-scanner-radar"><i></i><b></b></div><h3>Analyzing market conditions...</h3><p>Reviewing price action, momentum and volatility</p><div class="ai-scanner-progress-track"><i></i></div></div>'+
+   '<div class="ai-scanner-progress-view" hidden><div class="ai-scanner-radar"><i></i><b></b></div><h3 class="ai-scanner-progress-title">Scanning BUY Market</h3><p>Analysing candles, trend &amp; momentum...</p><div class="ai-scanner-progress-track"><i></i></div></div>'+
    '<div class="ai-scanner-result-view" hidden></div></section>';
   document.body.appendChild(modal);
-  modal.addEventListener('click',event=>{
-   if(event.target===modal||event.target.closest('.ai-scanner-close'))close();
+  modal.addEventListener('click',async event=>{
+   if(event.target===modal||event.target.closest('.ai-scanner-close')){close();return;}
    const choice=event.target.closest('[data-scan-direction]');
-   if(choice)runScan(choice.dataset.scanDirection);
-   if(event.target.closest('[data-scan-back]')){scanToken++;showSelection();}
+   if(choice){runScan(choice.dataset.scanDirection);return;}
+   if(event.target.closest('[data-scan-back]')){scanToken++;confirming=false;clearInterval(resultRefreshTimer);showSelection();return;}
+   if(event.target.closest('[data-scan-refresh]')){runScan(lastDirection);return;}
+   if(event.target.closest('[data-scan-execute]')){showConfirmation();return;}
+   if(event.target.closest('[data-scan-cancel-confirm]')){confirming=false;renderResult(lastAnalysis);return;}
+   if(event.target.closest('[data-scan-confirm]')){await confirmTrade();}
+  });
+  modal.addEventListener('input',event=>{
+   if(event.target.matches('[data-scan-amount]')){
+    const value=Number(event.target.value);
+    const main=$('amount');
+    if(Number.isFinite(value)&&value>0&&main){
+     setAmountKes(value);
+     event.target.value=main.value;
+     updateAmountRangeNote();
+    }
+   }
   });
   return modal;
- };
+ }
  function close(){
-  scanToken++;
+  scanToken++;clearInterval(resultRefreshTimer);confirming=false;
   if(!modal)return;
-  modal.classList.remove('is-open');
-  document.body.classList.remove('ai-scanner-open');
+  modal.classList.remove('is-open');document.body.classList.remove('ai-scanner-open');
   ['.main-shell','.topbar','.primary-nav','.mobile-bottom-nav','#withdraw-support-float','#ai-scanner-float'].forEach(selector=>{const el=document.querySelector(selector);if(el)el.inert=false;});
   launcher.focus({preventScroll:true});
  }
  function open(){
   const view=makeModal();
-  view.querySelector('#ai-scanner-title').textContent='AI SCANNER · '+marketSymbol;
+  view.querySelector('#ai-scanner-title').textContent=title();
   view.querySelector('.ai-scanner-market-name').textContent=marketSymbol;
   view.querySelector('.ai-scanner-timeframe').textContent=marketInterval;
-  showSelection();
-  view.classList.add('is-open');
-  document.body.classList.add('ai-scanner-open');
+  clearInterval(resultRefreshTimer);confirming=false;showSelection();
+  view.classList.add('is-open');document.body.classList.add('ai-scanner-open');
   ['.main-shell','.topbar','.primary-nav','.mobile-bottom-nav','#withdraw-support-float','#ai-scanner-float'].forEach(selector=>{const el=document.querySelector(selector);if(el)el.inert=true;});
   view.querySelector('.ai-scanner-modal').focus({preventScroll:true});
  }
- function showSelection(){
-  if(!modal)return;
-  modal.querySelector('.ai-scanner-select-view').hidden=false;
-  modal.querySelector('.ai-scanner-progress-view').hidden=true;
-  modal.querySelector('.ai-scanner-result-view').hidden=true;
- }
- function showProgress(){
+ function showSelection(){if(!modal)return;modal.querySelector('.ai-scanner-select-view').hidden=false;modal.querySelector('.ai-scanner-progress-view').hidden=true;modal.querySelector('.ai-scanner-result-view').hidden=true;}
+ function showProgress(direction){
   modal.querySelector('.ai-scanner-select-view').hidden=true;
-  modal.querySelector('.ai-scanner-progress-view').hidden=false;
+  const progress=modal.querySelector('.ai-scanner-progress-view');progress.hidden=false;
+  progress.querySelector('.ai-scanner-progress-title').textContent='Scanning '+direction+' Market';
+  progress.querySelector('.ai-scanner-progress-title').className='ai-scanner-progress-title '+direction.toLowerCase();
   modal.querySelector('.ai-scanner-result-view').hidden=true;
  }
- function mean(values){return values.length?values.reduce((a,b)=>a+b,0)/values.length:null}
+ const mean=values=>values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
+ function ema(values,period){
+  if(values.length<period)return [];
+  const k=2/(period+1),out=[];
+  let current=mean(values.slice(0,period));out[period-1]=current;
+  for(let i=period;i<values.length;i++){current=values[i]*k+current*(1-k);out[i]=current;}
+  return out;
+ }
  function rsi(values,period=14){
   if(values.length<=period)return null;
-  let gains=0,losses=0;
-  for(let i=values.length-period;i<values.length;i++){
-   const change=values[i]-values[i-1];
-   if(change>0)gains+=change;else losses-=change;
-  }
-  if(losses===0)return gains===0?50:100;
-  const rs=(gains/period)/(losses/period);
-  return 100-(100/(1+rs));
+  let gain=0,loss=0;
+  for(let i=values.length-period;i<values.length;i++){const d=values[i]-values[i-1];if(d>0)gain+=d;else loss-=d;}
+  if(loss===0)return gain===0?50:100;
+  const rs=(gain/period)/(loss/period);return 100-100/(1+rs);
  }
- function analyze(candles,direction,quote){
-  const valid=candles.filter(c=>[c.open,c.high,c.low,c.close].every(v=>Number.isFinite(Number(v)))).map(c=>({open:Number(c.open),high:Number(c.high),low:Number(c.low),close:Number(c.close),time:c.time}));
-  if(valid.length<20)throw Error('At least 20 valid candles are required for a reliable technical scan.');
-  const closes=valid.map(c=>c.close),latest=valid[valid.length-1],sma20=mean(closes.slice(-20)),sma50=closes.length>=50?mean(closes.slice(-50)):null;
-  const rsiValue=rsi(closes),recent=valid.slice(-15);
-  const trueRanges=recent.slice(1).map((c,i)=>Math.max(c.high-c.low,Math.abs(c.high-recent[i].close),Math.abs(c.low-recent[i].close)));
-  const atr=mean(trueRanges),atrPct=atr&&latest.close?atr/latest.close*100:null;
-  const momentum=closes.length>=6?(latest.close/closes[closes.length-6]-1)*100:null;
-  const trendUp=latest.close>sma20&&(sma50===null||sma20>sma50);
-  const trendDown=latest.close<sma20&&(sma50===null||sma20<sma50);
-  const checks=[
-   {name:'Price vs SMA 20',value:latest.close>sma20?'Above':'Below',buy:latest.close>sma20},
-   {name:'Trend structure',value:sma50===null?'20-candle view':sma20>sma50?'Bullish':'Bearish',buy:sma50===null?latest.close>sma20:sma20>sma50},
-   {name:'RSI (14)',value:rsiValue===null?'Unavailable':rsiValue.toFixed(1),buy:rsiValue!==null&&rsiValue>=50&&rsiValue<70},
-   {name:'5-candle momentum',value:momentum===null?'Unavailable':(momentum>=0?'+':'')+momentum.toFixed(3)+'%',buy:momentum!==null&&momentum>0}
+ function marketStructure(candles){
+  const highs=[],lows=[];
+  for(let i=1;i<candles.length-1;i++){
+   if(candles[i].high>candles[i-1].high&&candles[i].high>=candles[i+1].high)highs.push(candles[i].high);
+   if(candles[i].low<candles[i-1].low&&candles[i].low<=candles[i+1].low)lows.push(candles[i].low);
+  }
+  if(highs.length<2||lows.length<2)return{bias:'neutral',text:'Not enough confirmed swing points'};
+  const hh=highs.at(-1)>highs.at(-2),lh=highs.at(-1)<highs.at(-2),hl=lows.at(-1)>lows.at(-2),ll=lows.at(-1)<lows.at(-2);
+  if(hh&&hl)return{bias:'bullish',text:'Higher highs and higher lows'};
+  if(lh&&ll)return{bias:'bearish',text:'Lower highs and lower lows'};
+  return{bias:'neutral',text:'Mixed swing structure'};
+ }
+ function analyze(rawCandles,direction,source){
+  const valid=rawCandles.filter(c=>[c.open,c.high,c.low,c.close].every(v=>Number.isFinite(Number(v)))&&Number(c.time)>0)
+   .map(c=>({time:Number(c.time),open:Number(c.open),high:Number(c.high),low:Number(c.low),close:Number(c.close)}))
+   .sort((a,b)=>a.time-b.time);
+  if(valid.length<35)throw Error('At least 35 valid candles are required for EMA, MACD and structure analysis.');
+  const duration=intervalMs[marketInterval]||60000,now=Date.now();
+  const closed=valid.filter(c=>c.time*1000+duration<=now);
+  const forming=valid.filter(c=>c.time*1000+duration>now);
+  if(closed.length<35)throw Error('Waiting for enough fully closed candles. Please try again shortly.');
+  const candles=closed.slice(-120),closes=candles.map(c=>c.close),last=candles.at(-1),prev=candles.at(-2);
+  const e9=ema(closes,9),e21=ema(closes,21),ema9=e9.at(-1),ema21=e21.at(-1);
+  const trendBias=ema9>ema21?'bullish':ema9<ema21?'bearish':'neutral';
+  const trend={bias:trendBias,value:'EMA 9 '+fmtPrice(ema9)+' · EMA 21 '+fmtPrice(ema21),explain:trendBias==='bullish'?'EMA 9 is above EMA 21.':trendBias==='bearish'?'EMA 9 is below EMA 21.':'The short and medium EMAs are level.'};
+  const momentumPct=(last.close/candles.at(-6).close-1)*100;
+  const momentumBias=momentumPct>0.015?'bullish':momentumPct< -0.015?'bearish':'neutral';
+  const momentum={bias:momentumBias,value:(momentumPct>=0?'+':'')+momentumPct.toFixed(3)+'%',explain:momentumBias==='bullish'?'Price has advanced over the last five closed candles.':momentumBias==='bearish'?'Price has declined over the last five closed candles.':'Five-candle movement is relatively flat.'};
+  const rsiValue=rsi(closes),rsiBias=rsiValue>55&&rsiValue<70?'bullish':rsiValue<45&&rsiValue>30?'bearish':'neutral';
+  const rsiItem={bias:rsiBias,value:'RSI '+rsiValue.toFixed(1),explain:rsiValue>=70?'RSI is overbought; fresh upside confirmation is limited.':rsiValue<=30?'RSI is oversold; fresh downside confirmation is limited.':rsiBias==='bullish'?'RSI is above its neutral zone.':rsiBias==='bearish'?'RSI is below its neutral zone.':'RSI is near its neutral zone.'};
+  const macdLine=ema(closes,12),ema26=ema(closes,26);
+  const macdValues=closes.map((_,i)=>macdLine[i]!==undefined&&ema26[i]!==undefined?macdLine[i]-ema26[i]:null);
+  const macdSeries=macdValues.filter(v=>v!==null),signalSeries=ema(macdSeries,9);
+  const macd=macdSeries.at(-1),signal=signalSeries.at(-1),hist=macd-signal,prevHist=macdSeries.length>1?macdSeries.at(-2)-signalSeries.at(-2):hist;
+  const macdBias=hist>0&&hist>=prevHist?'bullish':hist<0&&hist<=prevHist?'bearish':'neutral';
+  const macdItem={bias:macdBias,value:'MACD '+macd.toFixed(6)+' · Signal '+signal.toFixed(6),explain:macdBias==='bullish'?'MACD histogram is positive and expanding.':macdBias==='bearish'?'MACD histogram is negative and expanding downward.':'MACD histogram is mixed or weakening.'};
+  const structure=marketStructure(candles.slice(-30));
+  const structureItem={...structure,name:'Market Structure',value:structure.text,explain:structure.text+'.'};
+  const range=Math.max(0,last.high-last.low),body=Math.abs(last.close-last.open),bodyRatio=range?body/range:0;
+  const candleBias=bodyRatio<0.15?'neutral':last.close>last.open?'bullish':last.close<last.open?'bearish':'neutral';
+  const candleItem={bias:candleBias,value:(last.close>last.open?'Bullish':last.close<last.open?'Bearish':'Doji')+' · '+Math.round(bodyRatio*100)+'% body',explain:candleBias==='bullish'?'The last closed candle has a meaningful green body.':candleBias==='bearish'?'The last closed candle has a meaningful red body.':'The last candle body is small relative to its range.'};
+  const items=[
+   {name:'Trend (EMA 9/21)',...trend},
+   {name:'Momentum',...momentum},
+   {name:'RSI (14)',...rsiItem},
+   {name:'MACD',...macdItem},
+   {name:'Market Structure',...structureItem},
+   {name:'Candle Body',...candleItem}
   ];
-  const matched=checks.filter(c=>direction==='BUY'?c.buy:!c.buy).length;
-  const score=Math.round(matched/checks.length*100);
-  const trend=trendUp?'Bullish':trendDown?'Bearish':'Mixed / consolidating';
-  const aligned=(direction==='BUY'&&trendUp)||(direction==='SELL'&&trendDown);
-  const marketPrice=quote&&Date.now()-lastQuoteAt<30000&&Number.isFinite(price)?price:latest.close;
-  const quoteIsLive=marketPrice===price&&quote;
-  const strength=score>=75?'High alignment':score>=50?'Moderate alignment':'Low alignment';
-  let summary=direction+' indicators show '+strength.toLowerCase()+'. ';
-  summary+=aligned?'The broader candle structure currently supports this direction. ':'The broader candle structure does not clearly support this direction. ';
-  summary+=rsiValue!==null&&rsiValue>=70?'RSI is elevated and may indicate overbought conditions. ':rsiValue!==null&&rsiValue<=30?'RSI is low and may indicate oversold conditions. ':'RSI is not at an extreme level. ';
-  summary+=atrPct!==null?'Recent ATR volatility is '+atrPct.toFixed(3)+'% of price.':'Volatility could not be calculated.';
-  return {direction,marketPrice,quoteIsLive,trend,rsiValue,sma20,sma50,atrPct,momentum,score,strength,summary,checks,source:'Twelve Data',count:valid.length};
+  const wanted=direction.toLowerCase(),matched=items.filter(item=>item.bias===wanted).length,score=Math.round(matched/6*100);
+  const strength=score>=75?'STRONG':score>=50?'MODERATE':'WEAK';
+  const matches=items.filter(item=>item.bias===wanted).map(item=>item.name);
+  const disagrees=items.filter(item=>item.bias!==wanted).map(item=>item.name);
+  const candleDirection=candleBias==='bullish'?'green/bullish':candleBias==='bearish'?'red/bearish':'neutral';
+  const explanation='Last confirmed candle is '+candleDirection+'. '+matched+'/6 indicators align with '+direction+'. '+(disagrees.length?'Caution: '+disagrees.join(', ')+' do not confirm this direction.':'All six indicators currently align; this is still not a guarantee.');
+  return {direction,score,strength,items,explanation,price:last.close,candleTime:last.time,closedCount:closed.length,source:source||'Twelve Data',formingCandle:forming.length>0,formingTime:forming.length?forming.at(-1).time:null,marketSymbol,marketInterval,analysisTime:Date.now()};
+ }
+ function renderResult(result){
+  if(!result||!modal)return;
+  lastAnalysis=result;lastResultAt=Date.now();confirming=false;
+  const rows=result.items.map(item=>{
+   const aligned=item.bias===result.direction.toLowerCase(),dot=aligned?'aligned':'not-aligned';
+   const label=item.bias==='bullish'?'BULLISH':item.bias==='bearish'?'BEARISH':'NEUTRAL';
+   return '<article class="ai-result-indicator"><div class="ai-result-indicator-head"><span class="ai-result-dot '+dot+'"></span><strong>'+safe(item.name)+'</strong><em class="'+dot+'">'+label+'</em></div><p>'+safe(item.value)+' · '+safe(item.explain)+'</p></article>';
+  }).join('');
+  const amount=Number($('amount')?.value||100),min=100,max=100000;
+  const view=modal.querySelector('.ai-scanner-result-view');
+  view.innerHTML='<div class="ai-result-signal '+result.direction.toLowerCase()+'"><div class="ai-result-direction-icon">'+(result.direction==='BUY'?'↗':'↘')+'</div><div class="ai-result-signal-copy"><small>SCANNED DIRECTION</small><h3>'+result.direction+'</h3><strong>'+result.strength+' · '+result.score+'%</strong></div><span class="ai-result-candle-state">'+(result.formingCandle?'LIVE CANDLE FORMING':'CLOSED CANDLE')+'</span></div>'+
+   '<section class="ai-result-alignment"><div><span>SIGNAL ALIGNMENT</span><strong>'+result.score+'%</strong></div><div class="ai-result-alignment-track"><i style="width:'+result.score+'%"></i></div><small>'+result.items.filter(x=>x.bias===result.direction.toLowerCase()).length+' of 6 indicators agree with '+result.direction+'.</small></section>'+
+   '<section class="ai-result-explanation"><h4>MARKET ANALYSIS</h4><p>'+safe(result.explanation)+'</p></section>'+
+   '<section class="ai-result-indicators"><h4>TECHNICAL INDICATORS</h4>'+rows+'</section>'+
+   '<p class="ai-result-risk">Technical analysis estimate, not financial advice. Markets can move against any signal.</p>'+
+   '<div class="ai-result-data"><span>'+safe(result.marketSymbol)+' · '+safe(result.marketInterval)+'</span><span>'+safe(result.source)+' · '+result.closedCount+' closed candles</span><span>Last closed candle: '+new Date(result.candleTime*1000).toLocaleString()+'</span></div>'+
+   '<section class="ai-result-stake"><label for="ai-scan-amount">TRADE AMOUNT</label><div class="ai-result-stake-field"><span>KSh</span><input id="ai-scan-amount" data-scan-amount type="number" inputmode="numeric" min="'+min+'" max="'+max+'" step="1" value="'+safe(String(amount))+'"></div><small>Permitted range: KSh 100 – KSh 100,000. Amount stays synced with the main trade selector.</small></section>'+
+   '<div class="ai-result-actions"><button type="button" class="ai-result-refresh" data-scan-refresh>Refresh analysis</button><button type="button" class="ai-result-execute '+result.direction.toLowerCase()+'" data-scan-execute>Execute '+result.direction+' Trade →</button></div>'+
+   '<div class="ai-result-confirm" hidden></div>';
+  view.hidden=false;modal.querySelector('.ai-scanner-progress-view').hidden=true;modal.querySelector('.ai-scanner-select-view').hidden=true;
+ }
+ function showConfirmation(){
+  if(!lastAnalysis)return;
+  const amount=Number($('amount')?.value||0),usd=amountUsdFromField(),min=minStakeUsd(),max=maxStakeUsd();
+  if(!Number.isFinite(amount)||amount<100||amount>100000||usd<min||usd>max){window.alert('Choose a trade amount between KSh 100 and KSh 100,000.');return;}
+  if(accountMode==='live'){window.alert('Live order execution is not connected. Switch to DEMO to place a practice trade.');return;}
+  const panel=modal.querySelector('.ai-result-confirm');
+  panel.innerHTML='<div><strong>Confirm '+lastAnalysis.direction+' demo trade?</strong><p>Instrument: '+safe(marketSymbol)+' · Amount: KSh '+amount.toLocaleString('en-KE')+'. This will use your existing demo trading engine.</p></div><div class="ai-result-confirm-actions"><button type="button" data-scan-cancel-confirm>Cancel</button><button type="button" data-scan-confirm>Confirm trade</button></div>';
+  panel.hidden=false;confirming=true;
+  modal.querySelector('[data-scan-execute]').disabled=true;
+  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+ }
+ async function confirmTrade(){
+  if(!lastAnalysis||!confirming)return;
+  if(Date.now()-lastResultAt>20000){
+   confirming=false;runScan(lastDirection);
+   window.alert('The analysis is older than 20 seconds. A fresh scan is required before confirming.');
+   return;
+  }
+  const button=modal.querySelector('[data-scan-confirm]');
+  if(button){button.disabled=true;button.textContent='Executing…';}
+  try{
+   const success=await executeTrade(lastAnalysis.direction.toLowerCase());
+   if(success){close();}
+   else{
+    if(button){button.disabled=false;button.textContent='Try again';}
+    const panel=modal.querySelector('.ai-result-confirm');panel.insertAdjacentHTML('beforeend','<p class="ai-result-confirm-error">The trade was not completed. Check the trading message and try again.</p>');
+   }
+  }catch(error){
+   if(button){button.disabled=false;button.textContent='Try again';}
+   const panel=modal.querySelector('.ai-result-confirm');panel.insertAdjacentHTML('beforeend','<p class="ai-result-confirm-error">'+safe(error.message)+'</p>');
+  }
  }
  async function runScan(direction){
-  const token=++scanToken;
-  showProgress();
+  lastDirection=direction;const token=++scanToken;confirming=false;clearInterval(resultRefreshTimer);showProgress(direction);
   try{
    const symbol=marketSymbol,interval=marketInterval;
-   const response=await fetch(API_BASE+'/api/market/candles?symbol='+encodeURIComponent(symbol)+'&interval='+encodeURIComponent(interval)+'&limit=100',{cache:'no-store'});
+   const response=await fetch(API_BASE+'/api/market/candles?symbol='+encodeURIComponent(symbol)+'&interval='+encodeURIComponent(interval)+'&limit=250',{cache:'no-store'});
    let data={};try{data=await response.json()}catch{}
    if(!response.ok)throw Error(data.error||'Live market candles are currently unavailable.');
-   const candles=Array.isArray(data.candles)?data.candles:[];
-   const result=analyze(candles,direction,price&&lastQuoteAt&&Date.now()-lastQuoteAt<30000?{price,lastQuoteAt}:null);
+   const result=analyze(Array.isArray(data.candles)?data.candles:[],direction,data.source);
    if(token!==scanToken||!modal?.classList.contains('is-open'))return;
-   const resultView=modal.querySelector('.ai-scanner-result-view');
-   const checkRows=result.checks.map(item=>'<div class="ai-scanner-indicator"><span>'+safe(item.name)+'</span><strong>'+safe(item.value)+'</strong></div>').join('');
-   resultView.innerHTML='<div class="ai-scanner-result-top"><span class="ai-scanner-direction '+(direction==='BUY'?'buy':'sell')+'">'+direction+' ANALYSIS</span><span class="ai-scanner-result-time">'+safe(symbol)+' · '+safe(interval)+'</span></div>'+
-    '<div class="ai-scanner-price-block"><small>'+ (result.quoteIsLive?'LIVE MARKET PRICE':'LATEST CANDLE CLOSE')+'</small><strong>'+fmtPrice(result.marketPrice)+'</strong><span>'+safe(symbol)+'</span></div>'+
-    '<div class="ai-scanner-trend-row"><span>Market trend</span><strong class="'+(result.trend==='Bullish'?'positive':result.trend==='Bearish'?'negative':'neutral')+'">'+safe(result.trend)+'</strong></div>'+
-    '<div class="ai-scanner-strength"><div><span>Indicator alignment</span><strong>'+result.score+'% · '+safe(result.strength)+'</strong></div><div class="ai-scanner-strength-track"><i style="width:'+result.score+'%"></i></div></div>'+
-    '<p class="ai-scanner-summary">'+safe(result.summary)+'</p><div class="ai-scanner-indicators">'+checkRows+
-    '<div class="ai-scanner-indicator"><span>ATR volatility (14)</span><strong>'+(result.atrPct===null?'—':result.atrPct.toFixed(3)+'%')+'</strong></div></div>'+
-    '<p class="ai-scanner-risk"><strong>Risk warning:</strong> This is a technical market analysis, not a guaranteed prediction or a trading instruction. Markets can move rapidly; indicators may lag or produce false signals.</p>'+
-    '<p class="ai-scanner-data-note">Source: '+safe(result.source)+' · '+result.count+' candles · '+(result.quoteIsLive?'Live quote':'Latest candle close')+'</p>'+
-    '<button type="button" class="ai-scanner-back" data-scan-back>← Back to scan choices</button>';
-   modal.querySelector('.ai-scanner-select-view').hidden=true;
-   modal.querySelector('.ai-scanner-progress-view').hidden=true;
-   resultView.hidden=false;
+   renderResult(result);
+   resultRefreshTimer=setInterval(()=>{
+    if(modal?.classList.contains('is-open')&&!confirming&&modal.querySelector('.ai-scanner-result-view')&&!modal.querySelector('.ai-scanner-result-view').hidden)runScan(lastDirection);
+   },12000);
   }catch(error){
    if(token!==scanToken||!modal?.classList.contains('is-open'))return;
    const progress=modal.querySelector('.ai-scanner-progress-view');
@@ -493,9 +574,8 @@ $('amount-minus').onclick=()=>setAmountUsd(amountUsdFromField()-(displayCurrency
   }
  }
  launcher.addEventListener('click',open);
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&modal?.classList.contains('is-open'))close()});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&modal?.classList.contains('is-open'))close();});
 })();
-
 function ensureTradeToast(){
  let toast=$('trade-toast');if(toast)return toast;
  toast=document.createElement('aside');toast.id='trade-toast';toast.className='trade-toast hidden';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');
@@ -530,14 +610,14 @@ function updateCurrentTradeCard({side,asset,stakeUsd,entryPrice,progress,profitU
  $('current-trade-state').textContent='PROCESSING TRADE (6S)';
 }
 async function executeTrade(requestedSide=side){
- if(tradeInProgress)return;
+ if(tradeInProgress)return false;
  side=requestedSide;setSide(side);
  if(accountMode==='live'){
   $('trade-message').textContent='Your live balance is '+money(0)+'. Deposit to proceed. Live order execution and deposits are not connected yet.';
-  showLiveDepositModal('Your live balance is '+money(0)+'. Deposit to proceed.');return;
+  showLiveDepositModal('Your live balance is '+money(0)+'. Deposit to proceed.');return false;
  }
- if(!session){authOpen();return}
- if(!Number.isFinite(kesPerUsd)||kesPerUsd<=0){$('trade-message').textContent='Preparing KSh conversion. Please wait before placing a demo trade.';loadExchangeRate();return}
+ if(!session){authOpen();return false}
+ if(!Number.isFinite(kesPerUsd)||kesPerUsd<=0){$('trade-message').textContent='Preparing KSh conversion. Please wait before placing a demo trade.';loadExchangeRate();return false}
  const amount=amountUsdFromField();
  if(!Number.isFinite(amount)||amount<minStakeUsd()||amount>maxStakeUsd()){$('trade-message').textContent='Choose an amount between '+money(minStakeUsd())+' and '+money(maxStakeUsd())+' (KES equivalent).';return}
  tradeInProgress=true;syncTradeButton();$('trade-message').textContent='';
@@ -569,11 +649,13 @@ async function executeTrade(requestedSide=side){
   $('current-trade-card').classList.add('hidden');
   showTradeToast('Trade closed — Profit',asset,'+'+money(pnl));
   $('trade-message').textContent='Trade closed successfully.';
+  return true;
  }catch(e){
   if(progressTimer)clearInterval(progressTimer);
   const card=$('current-trade-card');if(card)card.classList.add('hidden');
   showTradeToast('Trade needs attention','CANDLEMASTER demo order',e.message||'The order could not be completed.','error');
   $('trade-message').textContent=e.message;await refreshPositions();
+  return false;
  }finally{
   tradeInProgress=false;syncTradeButton();
  }
