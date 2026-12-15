@@ -84,6 +84,53 @@ function setFeedState(s,d){
  status.innerHTML='<i></i><b>'+label+'</b>';syncTradeButton();
 }
 async function loadCandles(){const r=await fetch(API_BASE+'/api/market/candles?symbol='+encodeURIComponent(marketSymbol)+'&interval='+encodeURIComponent(marketInterval)+'&limit=250',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||'Candle history unavailable.');return d.candles||[]}
+
+let sentimentRefreshTimer=null,sentimentRequestInFlight=false;
+async function refreshMarketSentiment(){
+ if(sentimentRequestInFlight)return;
+ const bullishLabel=$('sentiment-bullish-value'),bearishLabel=$('sentiment-bearish-value'),status=$('sentiment-data-source');
+ if(!bullishLabel||!bearishLabel||!status)return;
+ sentimentRequestInFlight=true;
+ try{
+  const url=API_BASE+'/api/market/crypto-candles?symbol='+encodeURIComponent(chartSymbol)+'&interval='+encodeURIComponent(marketInterval)+'&limit=30';
+  const response=await fetch(url,{cache:'no-store'});
+  const data=await response.json();
+  if(!response.ok)throw Error(data.error||'Sentiment data unavailable.');
+  let buy=Number(data.buyVolume)||0,sell=Number(data.sellVolume)||0,source='BINANCE TAKER VOLUME';
+  if(!(buy+sell>0)){
+   const candles=Array.isArray(data.candles)?data.candles:[];
+   let up=0,down=0;
+   for(let i=0;i<candles.length;i++){
+    const candle=candles[i],open=Number(candle.open),close=Number(candle.close),previous=i?Number(candles[i-1].close):open;
+    if(!Number.isFinite(open)||open<=0||!Number.isFinite(close)||!Number.isFinite(previous)||previous<=0)continue;
+    const body=Math.abs(close-open)/open,move=Math.abs(close-previous)/previous,weight=body+move*.5;
+    if(close>open)up+=weight;else if(close<open)down+=weight;
+   }
+   buy=up;sell=down;source='EST. PRICE MOMENTUM';
+  }
+  const total=buy+sell;
+  const bullish=total>0?Math.max(0,Math.min(100,Math.round(buy/total*100))):50;
+  const bearish=100-bullish;
+  bullishLabel.textContent=bullish+'%';
+  bearishLabel.textContent=bearish+'%';
+  const green=$('sentiment-bullish-fill'),red=$('sentiment-bearish-fill');
+  if(green)green.style.height=bullish+'%';
+  if(red)red.style.height=bearish+'%';
+  status.textContent=source;
+  const widget=$('market-sentiment');
+  if(widget){widget.setAttribute('aria-label','Estimated market sentiment for '+chartSymbol+': bullish '+bullish+' percent, bearish '+bearish+' percent. '+source+'.');widget.dataset.updatedAt=data.updatedAt||new Date().toISOString();}
+ }catch(error){
+  status.textContent='DATA UNAVAILABLE';
+  const widget=$('market-sentiment');
+  if(widget)widget.setAttribute('aria-label','Market sentiment is temporarily unavailable.');
+ }finally{sentimentRequestInFlight=false}
+}
+function startMarketSentiment(){
+ if(sentimentRefreshTimer)clearInterval(sentimentRefreshTimer);
+ refreshMarketSentiment();
+ sentimentRefreshTimer=setInterval(refreshMarketSentiment,10000);
+}
+
 let chartLoadToken=0;
 const tvIntervals={'1m':'1','5m':'5','15m':'15','30m':'30','1h':'60','4h':'240','1d':'1D'};
 const tvSymbols={'BTC/USDT':'BINANCE:BTCUSDT','ETH/USDT':'BINANCE:ETHUSDT','SOL/USDT':'BINANCE:SOLUSDT','BNB/USDT':'BINANCE:BNBUSDT','XRP/USDT':'BINANCE:XRPUSDT'};
@@ -107,7 +154,7 @@ function loadCandlestickChart(){
 function updateLiveCandle(){/* TradingView supplies and updates its own live candles. */}
 function connectQuoteStream(){if(quoteRetry)clearTimeout(quoteRetry);if(quoteSocket){const old=quoteSocket;quoteSocket=null;old.close()}const url=API_BASE.replace(/^http/,'ws')+'/ws/market?symbol='+encodeURIComponent(marketSymbol);try{quoteSocket=new WebSocket(url);quoteSocket.onopen=()=>setFeedState('CONNECTING','Connected to live quote gateway…');quoteSocket.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='status'){if(m.status==='MARKET CLOSED')setFeedState('MARKET CLOSED','Forex market closed · showing the latest available candles');else if(m.connected)setFeedState('CONNECTING','Connected to market feed · waiting for next tick');else setFeedState('UNAVAILABLE',m.lastError||'Waiting for a fresh provider quote')}if(m.type==='quote'&&m.quote?.symbol===marketSymbol){const q=m.quote;price=Number(q.price);lastQuoteAt=Date.now();$('market-price').textContent=price.toFixed(5);$('header-market-price').textContent=price.toFixed(5);$('header-market-symbol').textContent=marketSymbol;$('price-source').textContent='Twelve Data live quote · mid-price';$('updated').textContent='Live quote · '+new Date(q.timestamp*1000).toLocaleTimeString();updateLiveCandle(q);const quoteTimestamp=Number(q.timestamp);const quoteAge=Number.isFinite(quoteTimestamp)?Date.now()-quoteTimestamp*1000:Infinity;setFeedState(quoteAge>30000?'DELAYED':'LIVE',quoteAge>30000?'Delayed market quote':'Live quotes · 5-second demo settlement')}};quoteSocket.onerror=()=>setFeedState('RECONNECTING','Quote feed reconnecting…');quoteSocket.onclose=()=>{quoteSocket=null;setFeedState('RECONNECTING','Quote feed disconnected · retrying');quoteRetry=setTimeout(connectQuoteStream,4000)}}catch{setFeedState('UNAVAILABLE','Could not open live quote stream')}}
 window.setInterval(()=>{if(lastQuoteAt&&Date.now()-lastQuoteAt>30000)setFeedState('DELAYED','Last market quote is more than 30 seconds old')},5000);
-function loadMarket(){price=null;lastQuoteAt=0;syncTradeButton();loadCandlestickChart();connectQuoteStream()}
+function loadMarket(){price=null;lastQuoteAt=0;syncTradeButton();loadCandlestickChart();connectQuoteStream();startMarketSentiment()}
 $('header-currency-select')?.addEventListener('change',e=>{
  const next=String(e.target.value||'KES').toUpperCase();
  if(!['KES','USD','EUR','GBP'].includes(next)){e.target.value=headerCurrency;return}
