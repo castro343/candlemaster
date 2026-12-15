@@ -2705,3 +2705,134 @@ body.ai-scanner-open .main-shell,body.ai-scanner-open .topbar,body.ai-scanner-op
  .ai-result-indicator strong,.ai-result-indicator-copy{font-size:11px}
  .ai-result-explanation{font-size:15px}
 }
+
+
+/* Complete light-theme coverage: keep every app surface in the selected palette. */
+html.light,html.light body,body.light{color-scheme:light;background:#f1f3f5!important;color:#202833}
+html.light body{background:#f1f3f5!important}
+body.light .topbar,
+body.light .primary-nav,
+body.light .terminal-header-row,
+body.light .terminal-header-financial,
+body.light .main-shell,
+body.light .terminal-grid,
+body.light .page-view,
+body.light .chart-panel,
+body.light .trade-panel,
+body.light .market-strip,
+body.light .subpage-content,
+body.light .auth-card,
+body.light .drawer,
+body.light .drawer-head,
+body.light .drawer-user,
+body.light .drawer-theme-row,
+body.light .drawer-support-nav,
+body.light .drawer-logout-wrap,
+body.light .drawer-footer,
+body.light footer{
+ background:#fff!important;
+ color:#202833;
+ border-color:#d5dbe1!important;
+}
+body.light .primary-nav{border-bottom:1px solid #d5dbe1}
+body.light .primary-nav button{color:#586575}
+body.light .primary-nav button.active{color:#2560e0;border-color:#2560e0}
+body.light .terminal-metric,
+body.light .terminal-market-state,
+body.light .terminal-currency,
+body.light .drawer-nav button,
+body.light .drawer-support-nav button,
+body.light .drawer-logout-wrap button{
+ color:#202833;
+}
+body.light .terminal-metric small,
+body.light .terminal-metric span,
+body.light .terminal-market-state,
+body.light .eyebrow,
+body.light .subheading,
+body.light .chart-live,
+body.light .chart-foot,
+body.light .market-strip small,
+body.light .feed-state,
+body.light .stake-heading,
+body.light .stake-limits,
+body.light .risk-note,
+body.light .drawer-user-copy small,
+body.light .drawer-footer{color:#687482}
+body.light .terminal-metric strong,
+body.light .market-strip strong,
+body.light .stake-heading strong,
+body.light .stake-limits b,
+body.light .trade-summary b,
+body.light .drawer-user-copy strong,
+body.light .drawer-nav button span,
+body.light .drawer-support-nav button span{color:#202833}
+body.light .chart-wrap,
+body.light .tv-chart-wrap,
+body.light .amount-input,
+body.light .amount-stepper,
+body.light .amount-stepper input,
+body.light .amount-stepper>button,
+body.light .page-form input,
+body.light .page-form textarea,
+body.light .page-form select,
+body.light .currency-box select,
+body.light .auth-card input,
+body.light .chart-controls select,
+body.light .frame-btn,
+body.light .quick-amounts button,
+body.light .amount-range button,
+body.light .trade-summary,
+body.light .info-card,
+body.light .status-note,
+body.light .account-switcher,
+body.light .current-trade-card,
+body.light .page-card,
+body.light .profile-card,
+body.light .history-card,
+body.light .referral-card,
+body.light .bonus-card,
+body.light .support-card{
+ background:#f7f8fa!important;
+ color:#202833;
+ border-color:#d5dbe1!important;
+}
+body.light .amount-stepper span,
+body.light .amount-stepper input,
+body.light .chart-controls select,
+body.light .frame-btn,
+body.light .quick-amounts button,
+body.light .amount-range button{color:#202833}
+body.light .drawer-nav button:hover,
+body.light .drawer-nav button.selected,
+body.light .drawer-support-nav button:hover{background:#e8eef5!important;color:#172b45}
+body.light .drawer-nav button svg,
+body.light .drawer-support-nav button svg,
+body.light .drawer-head svg,
+body.light .drawer-theme-row svg{stroke:currentColor}
+body.light .menu-trigger,
+body.light .drawer-close,
+body.light .drawer-language{background:#edf1f5;color:#202833;border-color:#d5dbe1}
+body.light .toggle{background:#cbd4dd}
+body.light .toggle.on{background:#496b8a}
+body.light .register-btn,
+body.light .submit-trade,
+body.light .header-deposit{color:#fff!important}
+body.light .market-status,
+body.light .market-type-label,
+body.light .demo-chip,
+body.light .demo-label{background:#edf3fa;color:#345a84;border-color:#d1dfed}
+body.light .buy-btn{background:#287a57;color:#fff}
+body.light .sell-btn{background:#a94c4c;color:#fff}
+body.light .mode-btn{color:#687482}
+body.light .mode-btn.active{background:#2560e0;color:#fff}
+body.light .trade-result-modal,
+body.light .ai-scanner-modal,
+body.light .ai-scanner-overlay{color-scheme:dark}
+body.light .trade-result-card,
+body.light .ai-scanner-card{background:#111a29;color:#fff}
+body.light .notice{color:#8a5a13}
+body.light .drawer-backdrop{background:rgba(25,35,48,.35)}
+body.light .brand{color:#2560e0}
+body.light .brandmark,
+body.light .avatar{color:#fff}
