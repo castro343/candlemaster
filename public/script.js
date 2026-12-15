@@ -1280,7 +1280,7 @@ window.addEventListener('load',()=>{
 },{once:true});
 
 
-// Rotate recorded simulated wins continuously; never invent names or profit amounts.
+// Keep recorded simulated-win notifications cycling and recover after page visibility/navigation changes.
 (function initVerifiedTradeWinPopups(){
   let wins=[];
   let queue=[];
@@ -1288,6 +1288,7 @@ window.addEventListener('load',()=>{
   let popupTimer=null;
   let nextPopupTimer=null;
   let refreshTimer=null;
+  let refreshInFlight=null;
 
   function canShow(){
     const auth=document.getElementById('auth');
@@ -1303,7 +1304,6 @@ window.addEventListener('load',()=>{
       const j=Math.floor(Math.random()*(i+1));
       [queue[i],queue[j]]=[queue[j],queue[i]];
     }
-    // Avoid showing the same person twice at the boundary between cycles.
     if(queue.length>1&&queue[queue.length-1]?.name===lastShownName){
       const swapIndex=queue.findIndex((win,index)=>index<queue.length-1&&win.name!==lastShownName);
       if(swapIndex>=0)[queue[swapIndex],queue[queue.length-1]]=[queue[queue.length-1],queue[swapIndex]];
@@ -1311,17 +1311,29 @@ window.addEventListener('load',()=>{
   }
 
   async function refreshWins(){
-    const response=await fetch(API_BASE+'/api/activity/recent-wins',{cache:'no-store'});
-    if(!response.ok)throw Error('Recent demo activity unavailable.');
-    const data=await response.json();
-    const latest=(data.wins||[]).filter(win=>win&&win.name&&Number.isFinite(Number(win.amount))&&Number(win.amount)>0);
-    if(latest.length){
-      wins=latest;
-      if(!queue.length)refillQueue();
-    }else{
-      wins=[];
-      queue=[];
-    }
+    if(refreshInFlight)return refreshInFlight;
+    refreshInFlight=(async()=>{
+      const response=await fetch(API_BASE+'/api/activity/recent-wins',{cache:'no-store'});
+      if(!response.ok)throw Error('Recent demo activity unavailable.');
+      const data=await response.json();
+      const latest=(data.wins||[]).filter(win=>win&&win.name&&Number.isFinite(Number(win.amount))&&Number(win.amount)>0);
+      if(latest.length){
+        const previousIds=new Set(wins.map(win=>String(win.id??win.name)+'|'+String(win.amount)));
+        wins=latest;
+        if(!queue.length||!queue.some(win=>latest.some(item=>String(item.id??item.name)+'|'+String(item.amount)===String(win.id??win.name)+'|'+String(win.amount)))){
+          refillQueue();
+        }else{
+          // Keep the remaining queue but incorporate newly recorded wins next cycle.
+          const queued=new Set(queue.map(win=>String(win.id??win.name)+'|'+String(win.amount)));
+          const additions=latest.filter(win=>!queued.has(String(win.id??win.name)+'|'+String(win.amount))&&!previousIds.has(String(win.id??win.name)+'|'+String(win.amount)));
+          queue.push(...additions);
+        }
+      }else{
+        wins=[];
+        queue=[];
+      }
+    })();
+    try{return await refreshInFlight;}finally{refreshInFlight=null;}
   }
 
   function ensurePopup(){
@@ -1340,23 +1352,20 @@ window.addEventListener('load',()=>{
 
   function scheduleNext(delay){
     window.clearTimeout(nextPopupTimer);
-    nextPopupTimer=window.setTimeout(showNext,delay);
+    nextPopupTimer=window.setTimeout(()=>{
+      nextPopupTimer=null;
+      showNext();
+    },delay);
   }
 
-  function showNext(){
-    if(!canShow()){scheduleNext(15000);return;}
+  async function showNext(){
+    if(!canShow()){scheduleNext(5000);return;}
     if(!queue.length){
-      if(wins.length){
-        refillQueue();
-      }else{
-        refreshWins().then(()=>{
-          if(wins.length)refillQueue();
-          scheduleNext(wins.length?2500:30000);
-        }).catch(()=>scheduleNext(30000));
-        return;
-      }
+      try{await refreshWins();}catch(error){console.warn('[recent demo wins]',error);scheduleNext(30000);return;}
+      if(wins.length)refillQueue();
     }
     if(!queue.length){scheduleNext(30000);return;}
+
     const win=queue.pop();
     lastShownName=win.name;
     const popup=ensurePopup();
@@ -1365,8 +1374,10 @@ window.addEventListener('load',()=>{
     popup.classList.remove('is-visible','is-hiding');
     void popup.offsetWidth;
     popup.classList.add('is-visible');
+
     window.clearTimeout(popupTimer);
     popupTimer=window.setTimeout(()=>{
+      popupTimer=null;
       popup.classList.remove('is-visible');
       popup.classList.add('is-hiding');
       window.setTimeout(()=>popup.classList.remove('is-hiding'),380);
@@ -1375,25 +1386,41 @@ window.addEventListener('load',()=>{
   }
 
   async function start(){
-    if(nextPopupTimer)return;
-    try{await refreshWins()}catch(error){console.warn('[recent demo wins]',error);}
-    scheduleNext(wins.length?2500:30000);
+    if(document.visibilityState==='hidden')return;
     if(!refreshTimer){
       refreshTimer=window.setInterval(()=>{
         refreshWins().catch(error=>console.warn('[recent demo wins refresh]',error));
       },60000);
     }
+    if(!nextPopupTimer&&!popupTimer){
+      try{await refreshWins();}catch(error){console.warn('[recent demo wins startup]',error);}
+      scheduleNext(wins.length?1200:30000);
+    }
+  }
+
+  function pause(){
+    window.clearTimeout(popupTimer);
+    window.clearTimeout(nextPopupTimer);
+    popupTimer=null;
+    nextPopupTimer=null;
+    const popup=document.getElementById('demo-winner-popup');
+    popup?.classList.remove('is-visible','is-hiding');
   }
 
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
   else start();
 
   document.addEventListener('visibilitychange',()=>{
-    if(document.visibilityState==='hidden'){
-      window.clearTimeout(popupTimer);
-      window.clearTimeout(nextPopupTimer);
-      nextPopupTimer=null;
-      document.getElementById('demo-winner-popup')?.classList.remove('is-visible');
-    }else if(!nextPopupTimer)start();
+    if(document.visibilityState==='hidden')pause();
+    else start();
   });
+  window.addEventListener('pageshow',start);
+  window.addEventListener('focus',start);
+
+  const home=document.getElementById('home-page');
+  if(home&&typeof MutationObserver!=='undefined'){
+    new MutationObserver(()=>{
+      if(canShow()&&!nextPopupTimer&&!popupTimer)start();
+    }).observe(home,{attributes:true,attributeFilter:['class']});
+  }
 })();
