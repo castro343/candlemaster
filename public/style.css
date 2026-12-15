@@ -2105,3 +2105,19 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
 .withdraw-unavailable-note{margin-top:12px}
 #withdraw-mpesa-submit:disabled,#withdraw-bank-submit:disabled{opacity:.55;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){.withdraw-preview-dots i{animation:none;opacity:.8}}
+
+/* CANDLEMASTER54 referral sharing controls */
+.affiliate-share-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.affiliate-share-actions button{min-height:43px;padding:10px 12px;border:1px solid #31527c;border-radius:9px;background:#172b45;color:#dbeafe;font-size:12px;font-weight:800}
+.affiliate-share-actions button span{margin-right:5px;font-size:15px}
+.affiliate-share-actions button:disabled{opacity:.45;cursor:not-allowed}
+.affiliate-referral-list{min-height:120px}
+.affiliate-invite-rows{display:grid;gap:0}
+.affiliate-invite-row{display:flex;align-items:center;gap:11px;padding:13px 2px;border-bottom:1px solid #263244}
+.affiliate-invite-row:last-child{border-bottom:0}
+.affiliate-invite-avatar{width:31px;height:31px;display:grid;place-items:center;flex:0 0 31px;border-radius:50%;background:#172f4d;color:#93c5fd;font-size:12px;font-weight:850}
+.affiliate-invite-row>div{display:grid;gap:4px;min-width:0;flex:1}
+.affiliate-invite-row strong{color:#e5e7eb;font-size:12px}
+.affiliate-invite-row small{color:#94a3b8;font-size:10px}
+.affiliate-invite-status{color:#34d399;font-size:9px;font-weight:850;letter-spacing:.5px}
+@media(max-width:380px){.affiliate-share-actions{grid-template-columns:1fr}}
