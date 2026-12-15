@@ -2556,3 +2556,32 @@ body.ai-scanner-open .main-shell,body.ai-scanner-open .topbar,body.ai-scanner-op
 
 .ai-result-refresh-status{padding:9px 11px;border:1px solid #b7791f;border-radius:9px;background:#302716;color:#f6d28b;font-size:10px;line-height:1.45}
 .ai-result-refresh-status[hidden]{display:none!important}
+
+
+/* Compact AI Scanner market-selection popup only; analysis/results retain their full layout. */
+.ai-scanner-modal:has(.ai-scanner-select-view:not([hidden])){
+  width:min(86vw,390px);
+  max-height:min(76dvh,560px);
+  padding:16px 16px 14px;
+  border-radius:18px;
+}
+.ai-scanner-modal:has(.ai-scanner-select-view:not([hidden])) .ai-scanner-header{margin-bottom:13px;gap:8px}
+.ai-scanner-modal:has(.ai-scanner-select-view:not([hidden])) .ai-scanner-eyebrow{font-size:8px;margin-bottom:5px;letter-spacing:.9px}
+.ai-scanner-modal:has(.ai-scanner-select-view:not([hidden])) .ai-scanner-header h2{font-size:17px;line-height:1.2}
+.ai-scanner-modal:has(.ai-scanner-select-view:not([hidden])) .ai-scanner-close{width:27px;height:27px;flex-basis:27px;font-size:23px}
+.ai-scanner-modal:has(.ai-scanner-select-view:not([hidden])) .ai-scanner-question{font-size:14px;line-height:1.35;margin-bottom:12px}
+.ai-scanner-modal:has(.ai-scanner-select-view:not([hidden])) .ai-scan-choice{height:64px;margin-bottom:9px;border-radius:12px;font-size:14px;gap:9px}
+.ai-scanner-modal:has(.ai-scanner-select-view:not([hidden])) .ai-scan-arrow{font-size:20px}
+.ai-scanner-modal:has(.ai-scanner-select-view:not([hidden])) .ai-scanner-market-meta{margin-top:10px;font-size:10px}
+@media(max-width:650px){
+ .ai-scanner-modal:has(.ai-scanner-select-view:not([hidden])){width:min(88vw,360px);max-height:74dvh;padding:14px 13px 12px;border-radius:16px}
+ .ai-scanner-modal:has(.ai-scanner-select-view:not([hidden])) .ai-scanner-header{margin-bottom:11px}
+ .ai-scanner-modal:has(.ai-scanner-select-view:not([hidden])) .ai-scanner-header h2{font-size:16px}
+ .ai-scanner-modal:has(.ai-scanner-select-view:not([hidden])) .ai-scanner-question{font-size:13px;margin-bottom:10px}
+ .ai-scanner-modal:has(.ai-scanner-select-view:not([hidden])) .ai-scan-choice{height:58px;font-size:13px;margin-bottom:8px}
+ .ai-scanner-modal:has(.ai-scanner-select-view:not([hidden])) .ai-scanner-market-meta{margin-top:8px;font-size:9px}
+}
+@media(max-width:360px){
+ .ai-scanner-modal:has(.ai-scanner-select-view:not([hidden])){width:90vw;padding:12px 11px 10px}
+ .ai-scanner-modal:has(.ai-scanner-select-view:not([hidden])) .ai-scan-choice{height:54px}
+}
