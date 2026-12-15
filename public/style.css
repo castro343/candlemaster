@@ -2228,3 +2228,9 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
  .demo-winner-coin{width:41px!important;height:41px!important;flex-basis:41px!important}
  .demo-winner-source{font-size:7.5px!important}
 }
+
+
+/* Compact S.M. corner badge for the demo activity notification */
+.demo-winner-demo-label{display:block!important;position:absolute;top:6px;right:9px;font-size:8px;line-height:1;font-weight:900;letter-spacing:.7px;color:#a9b5c8;opacity:.9;padding:3px 5px;border:1px solid #53627a;border-radius:6px;background:#1a2639}
+.demo-winner-copy{padding-top:8px!important}
+.demo-winner-source{font-size:8px!important;line-height:1.2!important}
