@@ -2324,3 +2324,16 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
  .market-sentiment{flex-basis:48px;width:48px;min-width:48px;padding-left:3px;padding-right:3px}
  .sentiment-reading strong{font-size:11px}
 }
+
+
+/* Slimmer sentiment rail with bar-only proportions */
+.market-sentiment{flex-basis:40px;width:40px;min-width:40px;padding:9px 4px 7px;gap:7px}
+.sentiment-track{width:14px}
+@media(max-width:650px){
+ .market-sentiment{flex-basis:36px;width:36px;min-width:36px;padding:8px 3px 6px;gap:6px}
+ .sentiment-track{width:12px}
+}
+@media(max-width:360px){
+ .market-sentiment{flex-basis:34px;width:34px;min-width:34px;padding-left:2px;padding-right:2px}
+ .sentiment-track{width:11px}
+}
