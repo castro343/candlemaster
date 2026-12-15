@@ -2274,3 +2274,53 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
 #home-page #tv-chart-container,
 #home-page #tv-chart-container>div,
 #home-page #tv-chart-container iframe{height:100%!important;min-height:0!important}
+
+
+/* CANDLEMASTER54 live bullish / bearish sentiment rail */
+#home-page .chart-wrap.tv-chart-wrap{
+ display:flex!important;align-items:stretch!important;gap:0!important;
+}
+#home-page #tv-chart-container{
+ position:relative!important;inset:auto!important;flex:1 1 auto!important;
+ width:0!important;min-width:0!important;height:100%!important;min-height:0!important;
+}
+#home-page #tv-chart-container iframe{
+ display:block!important;width:100%!important;height:100%!important;min-height:0!important;
+}
+.market-sentiment{
+ flex:0 0 58px;width:58px;min-width:58px;height:100%;min-height:0;
+ display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;
+ gap:7px;padding:10px 6px 8px;background:#0b0e11;
+ border-left:1px solid rgba(148,163,184,.22);color:#e5e7eb;
+ text-align:center;overflow:hidden;
+}
+.sentiment-heading{font-size:7px;line-height:1.15;letter-spacing:.045em;font-weight:800;color:#9299a5;white-space:nowrap}
+.sentiment-reading{display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 0 auto}
+.sentiment-reading strong{font-size:13px;line-height:1;font-weight:850;font-variant-numeric:tabular-nums}
+.sentiment-reading span{font-size:7px;line-height:1;font-weight:800;letter-spacing:.04em}
+.sentiment-reading-bull strong,.sentiment-reading-bull span{color:#22C55E}
+.sentiment-reading-bear strong,.sentiment-reading-bear span{color:#EF4444}
+.sentiment-track{
+ flex:1 1 auto;min-height:70px;width:18px;align-self:center;display:flex;flex-direction:column;
+ overflow:hidden;border-radius:10px;background:#202631;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
+}
+.sentiment-fill{width:100%;min-height:0;transition:height .75s cubic-bezier(.22,.75,.25,1)}
+.sentiment-fill-bull{background:#22C55E;border-radius:10px 10px 0 0}
+.sentiment-fill-bear{background:#EF4444;border-radius:0 0 10px 10px}
+.sentiment-data-source{
+ flex:0 0 auto;font-size:6px;line-height:1.25;font-weight:700;letter-spacing:.015em;
+ color:#858d9b;overflow-wrap:anywhere;
+}
+@media(max-width:650px){
+ #home-page .chart-wrap.tv-chart-wrap{display:flex!important}
+ .market-sentiment{flex-basis:52px;width:52px;min-width:52px;padding:9px 4px 7px;gap:6px}
+ .sentiment-heading{font-size:6px}
+ .sentiment-reading strong{font-size:12px}
+ .sentiment-reading span{font-size:6px}
+ .sentiment-track{width:16px;min-height:60px}
+ .sentiment-data-source{font-size:5.5px}
+}
+@media(max-width:360px){
+ .market-sentiment{flex-basis:48px;width:48px;min-width:48px;padding-left:3px;padding-right:3px}
+ .sentiment-reading strong{font-size:11px}
+}
