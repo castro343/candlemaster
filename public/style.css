@@ -2337,3 +2337,17 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
  .market-sentiment{flex-basis:34px;width:34px;min-width:34px;padding-left:2px;padding-right:2px}
  .sentiment-track{width:11px}
 }
+
+
+/* Extra-slim live sentiment rail */
+.market-sentiment{flex-basis:30px!important;width:30px!important;min-width:30px!important;padding:8px 2px 6px!important;gap:6px!important}
+.sentiment-heading{font-size:5px!important;letter-spacing:0!important;white-space:normal!important;overflow-wrap:anywhere!important}
+.sentiment-track{width:9px!important}
+.sentiment-data-source{font-size:5px!important;line-height:1.1!important;letter-spacing:0!important}
+@media(max-width:650px){
+ .market-sentiment{flex-basis:26px!important;width:26px!important;min-width:26px!important;padding:7px 1px 5px!important;gap:5px!important}
+ .sentiment-heading{font-size:4.5px!important}
+ .sentiment-track{width:8px!important}
+ .sentiment-data-source{font-size:4.5px!important}
+}
+@media(max-width:360px){.market-sentiment{flex-basis:24px!important;width:24px!important;min-width:24px!important}.sentiment-track{width:7px!important}}
