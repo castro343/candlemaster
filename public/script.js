@@ -356,6 +356,144 @@ $('amount').oninput=()=>{};
 refreshCurrencyLabels();
 document.querySelectorAll('[data-amount]').forEach(b=>b.onclick=()=>setAmountKes(Number(b.dataset.amount)));
 $('amount-minus').onclick=()=>setAmountUsd(amountUsdFromField()-(displayCurrency==='KES'?100/(kesPerUsd||1):100));$('amount-plus').onclick=()=>setAmountUsd(amountUsdFromField()+(displayCurrency==='KES'?100/(kesPerUsd||1):100));$('amount-min').onclick=()=>setAmountUsd(minStakeUsd());$('amount-max').onclick=()=>setAmountUsd(maxStakeUsd());
+
+// AI Scanner: uses the active forex instrument, current timeframe and Twelve Data candles.
+(function initCandleMasterAIScanner(){
+ const launcher=$('ai-scanner-float');
+ if(!launcher)return;
+ let scanToken=0;
+ let modal=null;
+ const fmtPrice=value=>{
+  const n=Number(value);
+  if(!Number.isFinite(n))return'—';
+  return n.toLocaleString('en-US',{minimumFractionDigits:n<1?5:n<100?4:2,maximumFractionDigits:n<1?5:n<100?4:2});
+ };
+ const makeModal=()=>{
+  if(modal)return modal;
+  modal=document.createElement('div');
+  modal.id='ai-scanner-overlay';
+  modal.className='ai-scanner-overlay';
+  modal.innerHTML='<section class="ai-scanner-modal" role="dialog" aria-modal="true" aria-labelledby="ai-scanner-title" tabindex="-1">'+
+   '<header class="ai-scanner-header"><div><p class="ai-scanner-eyebrow">CANDLEMASTER54 MARKET INTELLIGENCE</p><h2 id="ai-scanner-title">AI SCANNER · '+safe(marketSymbol)+'</h2></div><button type="button" class="ai-scanner-close" aria-label="Close AI Scanner">×</button></header>'+
+   '<div class="ai-scanner-select-view"><p class="ai-scanner-question">Which market do you want to scan?</p>'+
+   '<button type="button" class="ai-scan-choice ai-scan-buy" data-scan-direction="BUY"><span class="ai-scan-arrow">↗</span><span>Scan BUY Market</span></button>'+
+   '<button type="button" class="ai-scan-choice ai-scan-sell" data-scan-direction="SELL"><span class="ai-scan-arrow">↘</span><span>Scan SELL Market</span></button>'+
+   '<p class="ai-scanner-market-meta"><span class="ai-scanner-live-dot"></span><span class="ai-scanner-market-name">'+safe(marketSymbol)+'</span><span>·</span><span class="ai-scanner-timeframe">'+safe(marketInterval)+'</span></p></div>'+
+   '<div class="ai-scanner-progress-view" hidden><div class="ai-scanner-radar"><i></i><b></b></div><h3>Analyzing market conditions...</h3><p>Reviewing price action, momentum and volatility</p><div class="ai-scanner-progress-track"><i></i></div></div>'+
+   '<div class="ai-scanner-result-view" hidden></div></section>';
+  document.body.appendChild(modal);
+  modal.addEventListener('click',event=>{
+   if(event.target===modal||event.target.closest('.ai-scanner-close'))close();
+   const choice=event.target.closest('[data-scan-direction]');
+   if(choice)runScan(choice.dataset.scanDirection);
+   if(event.target.closest('[data-scan-back]'))showSelection();
+  });
+  return modal;
+ };
+ function close(){
+  scanToken++;
+  if(!modal)return;
+  modal.classList.remove('is-open');
+  document.body.classList.remove('ai-scanner-open');
+  launcher.focus({preventScroll:true});
+ }
+ function open(){
+  const view=makeModal();
+  view.querySelector('#ai-scanner-title').textContent='AI SCANNER · '+marketSymbol;
+  view.querySelector('.ai-scanner-market-name').textContent=marketSymbol;
+  view.querySelector('.ai-scanner-timeframe').textContent=marketInterval;
+  showSelection();
+  view.classList.add('is-open');
+  document.body.classList.add('ai-scanner-open');
+  view.querySelector('.ai-scanner-modal').focus({preventScroll:true});
+ }
+ function showSelection(){
+  if(!modal)return;
+  modal.querySelector('.ai-scanner-select-view').hidden=false;
+  modal.querySelector('.ai-scanner-progress-view').hidden=true;
+  modal.querySelector('.ai-scanner-result-view').hidden=true;
+ }
+ function showProgress(){
+  modal.querySelector('.ai-scanner-select-view').hidden=true;
+  modal.querySelector('.ai-scanner-progress-view').hidden=false;
+  modal.querySelector('.ai-scanner-result-view').hidden=true;
+ }
+ function mean(values){return values.length?values.reduce((a,b)=>a+b,0)/values.length:null}
+ function rsi(values,period=14){
+  if(values.length<=period)return null;
+  let gains=0,losses=0;
+  for(let i=values.length-period;i<values.length;i++){
+   const change=values[i]-values[i-1];
+   if(change>0)gains+=change;else losses-=change;
+  }
+  if(losses===0)return gains===0?50:100;
+  const rs=(gains/period)/(losses/period);
+  return 100-(100/(1+rs));
+ }
+ function analyze(candles,direction,quote){
+  const valid=candles.filter(c=>[c.open,c.high,c.low,c.close].every(v=>Number.isFinite(Number(v)))).map(c=>({open:Number(c.open),high:Number(c.high),low:Number(c.low),close:Number(c.close),time:c.time}));
+  if(valid.length<20)throw Error('At least 20 valid candles are required for a reliable technical scan.');
+  const closes=valid.map(c=>c.close),latest=valid[valid.length-1],sma20=mean(closes.slice(-20)),sma50=closes.length>=50?mean(closes.slice(-50)):null;
+  const rsiValue=rsi(closes),recent=valid.slice(-15);
+  const trueRanges=recent.slice(1).map((c,i)=>Math.max(c.high-c.low,Math.abs(c.high-recent[i].close),Math.abs(c.low-recent[i].close)));
+  const atr=mean(trueRanges),atrPct=atr&&latest.close?atr/latest.close*100:null;
+  const momentum=closes.length>=6?(latest.close/closes[closes.length-6]-1)*100:null;
+  const trendUp=latest.close>sma20&&(sma50===null||sma20>sma50);
+  const trendDown=latest.close<sma20&&(sma50===null||sma20<sma50);
+  const checks=[
+   {name:'Price vs SMA 20',value:latest.close>sma20?'Above':'Below',buy:latest.close>sma20},
+   {name:'Trend structure',value:sma50===null?'20-candle view':sma20>sma50?'Bullish':'Bearish',buy:sma50===null?latest.close>sma20:sma20>sma50},
+   {name:'RSI (14)',value:rsiValue===null?'Unavailable':rsiValue.toFixed(1),buy:rsiValue!==null&&rsiValue>=50&&rsiValue<70},
+   {name:'5-candle momentum',value:momentum===null?'Unavailable':(momentum>=0?'+':'')+momentum.toFixed(3)+'%',buy:momentum!==null&&momentum>0}
+  ];
+  const matched=checks.filter(c=>direction==='BUY'?c.buy:!c.buy).length;
+  const score=Math.round(matched/checks.length*100);
+  const trend=trendUp?'Bullish':trendDown?'Bearish':'Mixed / consolidating';
+  const aligned=(direction==='BUY'&&trendUp)||(direction==='SELL'&&trendDown);
+  const marketPrice=quote&&Date.now()-lastQuoteAt<30000&&Number.isFinite(price)?price:latest.close;
+  const quoteIsLive=marketPrice===price&&quote;
+  const strength=score>=75?'High alignment':score>=50?'Moderate alignment':'Low alignment';
+  let summary=direction+' indicators show '+strength.toLowerCase()+'. ';
+  summary+=aligned?'The broader candle structure currently supports this direction. ':'The broader candle structure does not clearly support this direction. ';
+  summary+=rsiValue!==null&&rsiValue>=70?'RSI is elevated and may indicate overbought conditions. ':rsiValue!==null&&rsiValue<=30?'RSI is low and may indicate oversold conditions. ':'RSI is not at an extreme level. ';
+  summary+=atrPct!==null?'Recent ATR volatility is '+atrPct.toFixed(3)+'% of price.':'Volatility could not be calculated.';
+  return {direction,marketPrice,quoteIsLive,trend,rsiValue,sma20,sma50,atrPct,momentum,score,strength,summary,checks,source:'Twelve Data',count:valid.length};
+ }
+ async function runScan(direction){
+  const token=++scanToken;
+  showProgress();
+  try{
+   const symbol=marketSymbol,interval=marketInterval;
+   const response=await fetch(API_BASE+'/api/market/candles?symbol='+encodeURIComponent(symbol)+'&interval='+encodeURIComponent(interval)+'&limit=100',{cache:'no-store'});
+   let data={};try{data=await response.json()}catch{}
+   if(!response.ok)throw Error(data.error||'Live market candles are currently unavailable.');
+   const candles=Array.isArray(data.candles)?data.candles:[];
+   const result=analyze(candles,direction,price&&lastQuoteAt&&Date.now()-lastQuoteAt<30000?{price,lastQuoteAt}:null);
+   if(token!==scanToken||!modal?.classList.contains('is-open'))return;
+   const resultView=modal.querySelector('.ai-scanner-result-view');
+   const checkRows=result.checks.map(item=>'<div class="ai-scanner-indicator"><span>'+safe(item.name)+'</span><strong>'+safe(item.value)+'</strong></div>').join('');
+   resultView.innerHTML='<div class="ai-scanner-result-top"><span class="ai-scanner-direction '+(direction==='BUY'?'buy':'sell')+'">'+direction+' ANALYSIS</span><span class="ai-scanner-result-time">'+safe(symbol)+' · '+safe(interval)+'</span></div>'+
+    '<div class="ai-scanner-price-block"><small>'+ (result.quoteIsLive?'LIVE MARKET PRICE':'LATEST CANDLE CLOSE')+'</small><strong>'+fmtPrice(result.marketPrice)+'</strong><span>'+safe(symbol)+'</span></div>'+
+    '<div class="ai-scanner-trend-row"><span>Market trend</span><strong class="'+(result.trend==='Bullish'?'positive':result.trend==='Bearish'?'negative':'neutral')+'">'+safe(result.trend)+'</strong></div>'+
+    '<div class="ai-scanner-strength"><div><span>Indicator alignment</span><strong>'+result.score+'% · '+safe(result.strength)+'</strong></div><div class="ai-scanner-strength-track"><i style="width:'+result.score+'%"></i></div></div>'+
+    '<p class="ai-scanner-summary">'+safe(result.summary)+'</p><div class="ai-scanner-indicators">'+checkRows+
+    '<div class="ai-scanner-indicator"><span>ATR volatility (14)</span><strong>'+(result.atrPct===null?'—':result.atrPct.toFixed(3)+'%')+'</strong></div></div>'+
+    '<p class="ai-scanner-risk"><strong>Risk warning:</strong> This is a technical market analysis, not a guaranteed prediction or a trading instruction. Markets can move rapidly; indicators may lag or produce false signals.</p>'+
+    '<p class="ai-scanner-data-note">Source: '+safe(result.source)+' · '+result.count+' candles · '+(result.quoteIsLive?'Live quote':'Latest candle close')+'</p>'+
+    '<button type="button" class="ai-scanner-back" data-scan-back>← Back to scan choices</button>';
+   modal.querySelector('.ai-scanner-select-view').hidden=true;
+   modal.querySelector('.ai-scanner-progress-view').hidden=true;
+   resultView.hidden=false;
+  }catch(error){
+   if(token!==scanToken||!modal?.classList.contains('is-open'))return;
+   const progress=modal.querySelector('.ai-scanner-progress-view');
+   progress.innerHTML='<div class="ai-scanner-error-mark">!</div><h3>Scan could not be completed</h3><p>'+safe(error.message||'Market analysis is temporarily unavailable.')+'</p><button type="button" class="ai-scanner-back" data-scan-back>← Back to scan choices</button>';
+  }
+ }
+ launcher.addEventListener('click',open);
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&modal?.classList.contains('is-open'))close()});
+})();
+
 function ensureTradeToast(){
  let toast=$('trade-toast');if(toast)return toast;
  toast=document.createElement('aside');toast.id='trade-toast';toast.className='trade-toast hidden';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');
