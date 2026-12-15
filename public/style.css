@@ -2351,3 +2351,13 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
  .sentiment-data-source{font-size:4.5px!important}
 }
 @media(max-width:360px){.market-sentiment{flex-basis:24px!important;width:24px!important;min-width:24px!important}.sentiment-track{width:7px!important}}
+
+
+/* Let the candlestick chart use the full available width beside sentiment rail. */
+#home-page .chart-wrap.tv-chart-wrap{padding:0!important;margin-left:0!important;margin-right:0!important;}
+#home-page #tv-chart-container{margin:0!important;padding:0!important;left:0!important;right:auto!important;flex:1 1 0!important;}
+#home-page #tv-chart-container>div,
+#home-page #tv-chart-container iframe{margin:0!important;padding:0!important;max-width:none!important;}
+#home-page .market-sentiment{flex:0 0 30px!important;margin-left:0!important;}
+@media(max-width:650px){#home-page .market-sentiment{flex-basis:26px!important;}}
+@media(max-width:360px){#home-page .market-sentiment{flex-basis:24px!important;}}
