@@ -1280,15 +1280,34 @@ window.addEventListener('load',()=>{
 },{once:true});
 
 
-// Keep recorded simulated-win notifications cycling and recover after page visibility/navigation changes.
-(function initVerifiedTradeWinPopups(){
-  let wins=[];
-  let queue=[];
-  let lastShownName='';
-  let popupTimer=null;
-  let nextPopupTimer=null;
-  let refreshTimer=null;
-  let refreshInFlight=null;
+// Rotate clearly identified illustrative sample-activity notifications on the home page.
+(function initSampleActivityPopups(){
+  const samples=[
+    {name:'Wanjiru Kamau',amount:45.00},
+    {name:'Achieng Otieno',amount:28.50},
+    {name:'Wekesa Nekesa',amount:62.00},
+    {name:'Kipchoge Chebet',amount:37.25},
+    {name:'Mutiso Mwikali',amount:54.80},
+    {name:'Nyambura Maina',amount:31.40},
+    {name:'Atieno Omondi',amount:72.00},
+    {name:'Barasa Nafula',amount:26.75},
+    {name:'Kiprop Jepchirchir',amount:48.60},
+    {name:'Muthoni Mwangi',amount:39.90},
+    {name:'Adhiambo Onyango',amount:58.20},
+    {name:'Wafula Nasimiyu',amount:33.50},
+    {name:'Kiprono Chepkoech',amount:67.30},
+    {name:'Mumo Nzioka',amount:42.00},
+    {name:'Wambui Karanja',amount:29.80},
+    {name:'Awino Okello',amount:51.25},
+    {name:'Simiyu Khaemba',amount:36.40},
+    {name:'Kibet Cherono',amount:63.75},
+    {name:'Musyoka Kamene',amount:47.10},
+    {name:'Njeri Kimani',amount:32.60}
+  ];
+  let lastIndex=-1;
+  let showTimer=null;
+  let hideTimer=null;
+  let started=false;
 
   function canShow(){
     const auth=document.getElementById('auth');
@@ -1296,44 +1315,6 @@ window.addEventListener('load',()=>{
     return document.visibilityState==='visible'
       && home?.classList.contains('active')
       && (!auth||auth.classList.contains('hidden'));
-  }
-
-  function refillQueue(){
-    queue=wins.slice();
-    for(let i=queue.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1));
-      [queue[i],queue[j]]=[queue[j],queue[i]];
-    }
-    if(queue.length>1&&queue[queue.length-1]?.name===lastShownName){
-      const swapIndex=queue.findIndex((win,index)=>index<queue.length-1&&win.name!==lastShownName);
-      if(swapIndex>=0)[queue[swapIndex],queue[queue.length-1]]=[queue[queue.length-1],queue[swapIndex]];
-    }
-  }
-
-  async function refreshWins(){
-    if(refreshInFlight)return refreshInFlight;
-    refreshInFlight=(async()=>{
-      const response=await fetch(API_BASE+'/api/activity/recent-wins',{cache:'no-store'});
-      if(!response.ok)throw Error('Recent demo activity unavailable.');
-      const data=await response.json();
-      const latest=(data.wins||[]).filter(win=>win&&win.name&&Number.isFinite(Number(win.amount))&&Number(win.amount)>0);
-      if(latest.length){
-        const previousIds=new Set(wins.map(win=>String(win.id??win.name)+'|'+String(win.amount)));
-        wins=latest;
-        if(!queue.length||!queue.some(win=>latest.some(item=>String(item.id??item.name)+'|'+String(item.amount)===String(win.id??win.name)+'|'+String(win.amount)))){
-          refillQueue();
-        }else{
-          // Keep the remaining queue but incorporate newly recorded wins next cycle.
-          const queued=new Set(queue.map(win=>String(win.id??win.name)+'|'+String(win.amount)));
-          const additions=latest.filter(win=>!queued.has(String(win.id??win.name)+'|'+String(win.amount))&&!previousIds.has(String(win.id??win.name)+'|'+String(win.amount)));
-          queue.push(...additions);
-        }
-      }else{
-        wins=[];
-        queue=[];
-      }
-    })();
-    try{return await refreshInFlight;}finally{refreshInFlight=null;}
   }
 
   function ensurePopup(){
@@ -1345,64 +1326,62 @@ window.addEventListener('load',()=>{
     el.setAttribute('role','status');
     el.setAttribute('aria-live','polite');
     el.setAttribute('aria-atomic','true');
-    el.innerHTML='<span class="demo-winner-coin" aria-hidden="true">$</span><div class="demo-winner-copy"><div class="demo-winner-line"><strong class="demo-winner-name"></strong><span class="demo-winner-won">profit</span></div><b class="demo-winner-amount"></b><span class="demo-winner-source">Simulated demo profit · CandleMaster54</span></div><span class="demo-winner-demo-label" aria-label="S.M. demo">S.M</span>';
+    el.innerHTML='<span class="demo-winner-coin" aria-hidden="true">$</span><div class="demo-winner-copy"><div class="demo-winner-line"><strong class="demo-winner-name"></strong><span class="demo-winner-won">sample</span></div><b class="demo-winner-amount"></b><span class="demo-winner-source">Illustrative demo activity · not real payouts</span></div><span class="demo-winner-demo-label" aria-label="Sample activity">SAMPLE</span>';
     document.body.appendChild(el);
     return el;
   }
 
-  function scheduleNext(delay){
-    window.clearTimeout(nextPopupTimer);
-    nextPopupTimer=window.setTimeout(()=>{
-      nextPopupTimer=null;
-      showNext();
-    },delay);
+  function nextSample(){
+    let index=Math.floor(Math.random()*samples.length);
+    if(samples.length>1&&index===lastIndex)index=(index+1+Math.floor(Math.random()*(samples.length-1)))%samples.length;
+    lastIndex=index;
+    return samples[index];
   }
 
-  async function showNext(){
-    if(!canShow()){scheduleNext(5000);return;}
-    if(!queue.length){
-      try{await refreshWins();}catch(error){console.warn('[recent demo wins]',error);scheduleNext(30000);return;}
-      if(wins.length)refillQueue();
-    }
-    if(!queue.length){scheduleNext(30000);return;}
-
-    const win=queue.pop();
-    lastShownName=win.name;
-    const popup=ensurePopup();
-    popup.querySelector('.demo-winner-name').textContent=win.name;
-    popup.querySelector('.demo-winner-amount').textContent='+$'+Number(win.amount).toFixed(2);
-    popup.classList.remove('is-visible','is-hiding');
-    void popup.offsetWidth;
-    popup.classList.add('is-visible');
-
-    window.clearTimeout(popupTimer);
-    popupTimer=window.setTimeout(()=>{
-      popupTimer=null;
+  function hidePopup(){
+    const popup=document.getElementById('demo-winner-popup');
+    if(popup){
       popup.classList.remove('is-visible');
       popup.classList.add('is-hiding');
       window.setTimeout(()=>popup.classList.remove('is-hiding'),380);
-      scheduleNext(4500);
-    },3500);
+    }
+    hideTimer=null;
   }
 
-  async function start(){
-    if(document.visibilityState==='hidden')return;
-    if(!refreshTimer){
-      refreshTimer=window.setInterval(()=>{
-        refreshWins().catch(error=>console.warn('[recent demo wins refresh]',error));
-      },60000);
-    }
-    if(!nextPopupTimer&&!popupTimer){
-      try{await refreshWins();}catch(error){console.warn('[recent demo wins startup]',error);}
-      scheduleNext(wins.length?1200:30000);
-    }
+  function schedule(delay){
+    window.clearTimeout(showTimer);
+    showTimer=window.setTimeout(showNext,delay);
+  }
+
+  function showNext(){
+    showTimer=null;
+    if(!canShow()){schedule(3000);return;}
+    const sample=nextSample();
+    const popup=ensurePopup();
+    popup.querySelector('.demo-winner-name').textContent=sample.name;
+    popup.querySelector('.demo-winner-amount').textContent='+$'+sample.amount.toFixed(2);
+    popup.classList.remove('is-visible','is-hiding');
+    void popup.offsetWidth;
+    popup.classList.add('is-visible');
+    window.clearTimeout(hideTimer);
+    hideTimer=window.setTimeout(hidePopup,2400);
+    // New sample begins every 3 seconds.
+    schedule(3000);
+  }
+
+  function start(){
+    if(!canShow()){started=false;return;}
+    if(started)return;
+    started=true;
+    schedule(3000);
   }
 
   function pause(){
-    window.clearTimeout(popupTimer);
-    window.clearTimeout(nextPopupTimer);
-    popupTimer=null;
-    nextPopupTimer=null;
+    started=false;
+    window.clearTimeout(showTimer);
+    window.clearTimeout(hideTimer);
+    showTimer=null;
+    hideTimer=null;
     const popup=document.getElementById('demo-winner-popup');
     popup?.classList.remove('is-visible','is-hiding');
   }
@@ -1420,7 +1399,12 @@ window.addEventListener('load',()=>{
   const home=document.getElementById('home-page');
   if(home&&typeof MutationObserver!=='undefined'){
     new MutationObserver(()=>{
-      if(canShow()&&!nextPopupTimer&&!popupTimer)start();
+      if(canShow())start();
+      else pause();
     }).observe(home,{attributes:true,attributeFilter:['class']});
+  }
+  const auth=document.getElementById('auth');
+  if(auth&&typeof MutationObserver!=='undefined'){
+    new MutationObserver(()=>{if(canShow())start();}).observe(auth,{attributes:true,attributeFilter:['class']});
   }
 })();
