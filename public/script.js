@@ -635,7 +635,7 @@ function renderReferralPage(){
    '<article><span>2</span><div><h3>Your friend signs up</h3><p>When they create a new account through your link, the referral is recorded.</p></div></article>'+
    '<article><span>3</span><div><h3>Track your invites</h3><p>Your successful sign-ups will appear in the invites list. Commission rewards are not enabled yet.</p></div></article>'+
   '</section>'+
-  '<section class="affiliate-panel affiliate-withdraw-panel"><div class="affiliate-withdraw-title"><div><h2>Referral Earnings</h2><p>Commission balance: <b>KSh 0.00</b></p></div><span>➜</span></div><p class="affiliate-disabled-note">Cash rewards and withdrawals are not enabled. This referral feature currently tracks new sign-ups only; it does not promise or pay commissions.</p></section>'+
+  '<section class="affiliate-panel affiliate-withdraw-panel"><div class="affiliate-withdraw-title"><div><h2>Referral Earnings</h2><p>Commission balance: <b>KSh 0.00</b></p></div><span>➜</span></div></section>'+
  '</div>';
 }
 async function initReferralPage(){
