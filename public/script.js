@@ -937,13 +937,13 @@ window.addEventListener('load',()=>{
 },{once:true});
 
 
-// Show only completed, positive-result demo trades returned by the verified activity endpoint.
+// Rotate clearly labelled S.M. demo-win examples using the names supplied for the notification design.
 (function initVerifiedTradeWinPopups(){
-  let wins=[];
+  const names=["Wanjiru Kamau","Achieng Otieno","Wekesa Nekesa","Kipchoge Chebet","Mutiso Mwikali","Nyambura Maina","Atieno Omondi","Barasa Nafula","Kiprop Jepchirchir","Muthoni Mwangi","Adhiambo Onyango","Wafula Nasimiyu","Kiprono Chepkoech","Mumo Nzioka","Wambui Karanja","Awino Okello","Simiyu Khaemba","Kibet Cherono","Musyoka Kamene","Njeri Kimani","Anyango Ochieng","Wanyonyi Kibet","Chepkemoi Ndung'u","Moraa Nyaboke","Koech Wanjala","Kamau Wanjiru","Otieno Achieng","Nekesa Wekesa","Chebet Kipchoge","Mwikali Mutiso","Maina Nyambura","Omondi Atieno","Nafula Barasa","Jepchirchir Kiprop","Mwangi Muthoni","Onyango Adhiambo","Nasimiyu Wafula","Chepkoech Kiprono","Nzioka Mumo","Karanja Wambui","Okello Awino","Khaemba Simiyu","Cherono Kibet","Kamene Musyoka","Kimani Njeri","Ochieng Anyango","Kibet Wanyonyi","Ndung'u Chepkemoi","Nyaboke Moraa","Wanjala Koech"];
   let queue=[];
   let popupTimer=null;
   let nextPopupTimer=null;
-  let lastWinKey='';
+  let lastName='';
   const randomBetween=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
   function canShow(){
     const auth=document.getElementById('auth');
@@ -965,46 +965,30 @@ window.addEventListener('load',()=>{
     document.body.appendChild(el);
     return el;
   }
-  async function loadWins(){
-    try{
-      const response=await fetch(API_BASE+'/api/activity/recent-wins',{cache:'no-store'});
-      if(!response.ok)throw Error('Verified activity feed unavailable');
-      const data=await response.json();
-      wins=Array.isArray(data.wins)?data.wins.filter(item=>
-        item&&typeof item.name==='string'&&Number.isFinite(Number(item.amount))&&Number(item.amount)>0&&item.currency==='USD'&&item.activityType==='demo'
-      ):[];
-      queue=[];
-    }catch(error){
-      wins=[];
-      queue=[];
-    }
-  }
   function refillQueue(){
-    queue=wins.slice();
+    queue=names.slice();
     for(let i=queue.length-1;i>0;i--){
       const j=Math.floor(Math.random()*(i+1));
       [queue[i],queue[j]]=[queue[j],queue[i]];
     }
-    if(queue.length>1){
-      const nextKey=queue[queue.length-1].name+'|'+queue[queue.length-1].amount;
-      if(nextKey===lastWinKey)[queue[0],queue[queue.length-1]]=[queue[queue.length-1],queue[0]];
+    if(queue.length>1&&queue[queue.length-1]===lastName){
+      [queue[0],queue[queue.length-1]]=[queue[queue.length-1],queue[0]];
     }
   }
   function scheduleNext(delay){
     window.clearTimeout(nextPopupTimer);
     nextPopupTimer=window.setTimeout(showNext,delay);
   }
-  async function showNext(){
+  function showNext(){
     if(!canShow()){scheduleNext(15000);return;}
-    await loadWins();
-    if(!wins.length){scheduleNext(45000);return;}
     if(!queue.length)refillQueue();
-    const win=queue.pop();
-    if(!win){scheduleNext(30000);return;}
-    lastWinKey=win.name+'|'+win.amount;
+    const name=queue.pop();
+    if(!name){scheduleNext(30000);return;}
+    lastName=name;
+    const amount=(randomBetween(500,25000)/100).toFixed(2);
     const popup=ensurePopup();
-    popup.querySelector('.demo-winner-name').textContent=win.name;
-    popup.querySelector('.demo-winner-amount').textContent='+$'+Number(win.amount).toFixed(2);
+    popup.querySelector('.demo-winner-name').textContent=name;
+    popup.querySelector('.demo-winner-amount').textContent='+$'+amount;
     popup.classList.remove('is-visible','is-hiding');
     void popup.offsetWidth;
     popup.classList.add('is-visible');
