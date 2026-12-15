@@ -548,17 +548,25 @@ $('amount-minus').onclick=()=>setAmountUsd(amountUsdFromField()-(displayCurrency
    return;
   }
   const button=modal.querySelector('[data-scan-confirm]');
+  const panel=modal.querySelector('.ai-result-confirm');
+  panel?.querySelector('.ai-result-confirm-error')?.remove();
   if(button){button.disabled=true;button.textContent='Executing…';}
+  const showExecutionError=message=>{
+   if(button){button.disabled=false;button.textContent='Try again';}
+   if(!panel)return;
+   let errorNode=panel.querySelector('.ai-result-confirm-error');
+   if(!errorNode){errorNode=document.createElement('p');errorNode.className='ai-result-confirm-error';panel.appendChild(errorNode);}
+   errorNode.textContent=String(message||'The demo trade could not be completed. Please try again.');
+  };
   try{
    const success=await executeTrade(lastAnalysis.direction.toLowerCase());
    if(success){close();}
    else{
-    if(button){button.disabled=false;button.textContent='Try again';}
-    const panel=modal.querySelector('.ai-result-confirm');panel.insertAdjacentHTML('beforeend','<p class="ai-result-confirm-error">The trade was not completed. Check the trading message and try again.</p>');
+    const reason=String($('trade-message')?.textContent||'').trim();
+    showExecutionError(reason||'The demo trade could not be completed. Please try again.');
    }
   }catch(error){
-   if(button){button.disabled=false;button.textContent='Try again';}
-   const panel=modal.querySelector('.ai-result-confirm');panel.insertAdjacentHTML('beforeend','<p class="ai-result-confirm-error">'+safe(error.message)+'</p>');
+   showExecutionError(error.message||'The demo trade could not be completed. Please try again.');
   }
  }
  async function runScan(direction,silent=false){
