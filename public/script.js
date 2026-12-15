@@ -696,7 +696,7 @@ $('withdraw-support-float')?.addEventListener('click',()=>openPage('support'));
 function showLiveDepositModal(){openPage('deposit')}
 function setAccountMode(m){const previous=accountMode;accountMode=m;const live=m==='live';$('demo-mode').classList.toggle('active',!live);$('live-mode').classList.toggle('active',live);$('demo-mode').setAttribute('aria-pressed',String(!live));$('live-mode').setAttribute('aria-pressed',String(live));$('account-mode-label').textContent=live?'LIVE':'DEMO';$('account-description').textContent='Market access and account activity.';$('market-status').classList.toggle('live-unavailable',live);$('market-status').textContent=live?'Live account':'Demo account';renderWallet();syncTradeButton();if(live&&previous!=='live')openPage('deposit');}
 $('demo-mode').onclick=()=>setAccountMode('demo');$('live-mode').onclick=()=>setAccountMode('live');$('header-deposit').onclick=()=>openPage('deposit');
-const pages={profile:['Profile','Account details and preferences.'],deposit:['Deposit','Funding options and account availability.'],withdraw:['Withdraw Funds','Withdraw to M-Pesa or your linked bank account.'],admin:['CANDLEMASTER ADMIN','Merchant payments, balances and security activity.'],history:['History','Review your previous trades and results.'],referrals:['Referrals','Referral programme information.'],support:['Support','Help and account assistance.'],bonus:['Bonus','Available offers and programme status.'],'how-to-trade':['How to trade','Order types, position sizing and platform basics.']};
+const pages={profile:['Profile','Account details and preferences.'],deposit:['Deposit','Funding options and account availability.'],withdraw:['Withdraw Funds','Withdraw to M-Pesa or your linked bank account.'],admin:['CANDLEMASTER ADMIN','Merchant payments, balances and security activity.'],history:['History','Review your previous trades and results.'],referrals:['Referrals','Referral programme information.'],support:['Support','Help and account assistance.'],bonus:['Bonus Center','Redeem promo codes and claim your bonuses.'],'how-to-trade':['How to trade','Order types, position sizing and platform basics.']};
 function renderDepositPage(){
  return '<div class="deposit-page-shell">'+
  '<section class="deposit-balance-card"><span>Available Balance</span><strong> KSh 0.00</strong></section>'+
@@ -1116,6 +1116,20 @@ function renderHistoryPage(){
  '<section class="history-recent-wins-card"><div class="history-recent-wins-head"><div><h2>Recent demo profits</h2><p>Completed simulated trades</p></div><span>SIMULATED</span></div><div id="history-recent-wins-list"><div class="history-recent-wins-empty">Loading recent activity…</div></div></section></section>';
 }
 
+function renderBonusPage(){
+ return '<div class="bonus-center-layout">'+
+ '<section class="bonus-redeem-card"><h2>Redeem Promo Code</h2><p>Enter a promo code to unlock special rewards</p><div class="bonus-code-row"><input id="bonus-promo-code" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ENTER CODE HERE" aria-label="Promo code"><button id="bonus-promo-apply" type="button">Apply</button></div><p id="bonus-promo-message" class="bonus-promo-message" role="status" aria-live="polite"></p></section>'+
+ '<h2 class="bonus-section-title">Available Bonuses</h2>'+
+ '<section class="bonus-offer-card bonus-deposit-offer"><div class="bonus-offer-icon bonus-lightning-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2.5 5.8 13h5.1l-.5 8.5L18.2 11h-5.1l.1-8.5Z"/></svg></div><div class="bonus-offer-copy"><h3>Deposit Bonus</h3><p>Get 100% bonus on every deposit. Bonus funds can be traded but not withdrawn.</p><small>Promotion preview · eligibility and fulfilment are not yet enabled.</small></div><strong class="bonus-offer-value">+100%</strong></section>'+
+ '<section class="bonus-offer-card bonus-welcome-offer"><div class="bonus-offer-icon bonus-gift-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 7v14M12 7H7.5a2.5 2.5 0 1 1 2.5-2.5C10 6 12 7 12 7Zm0 0h4.5A2.5 2.5 0 1 0 14 4.5C14 6 12 7 12 7Z"/></svg></div><div class="bonus-offer-copy"><h3>Welcome Bonus</h3><p>New to CandleMaster54? Make your first deposit and receive a bonus on your account. Terms and conditions apply.</p><small>Offer information only · no automatic reward is applied.</small></div></section>'+
+ '</div>';
+}
+function initBonusPage(){
+ const input=$('bonus-promo-code'),button=$('bonus-promo-apply'),message=$('bonus-promo-message');
+ if(!input||!button||!message)return;
+ input.addEventListener('input',()=>{input.value=input.value.toUpperCase().replace(/\\s/g,'');message.textContent='';});
+ button.addEventListener('click',()=>{if(!input.value.trim()){message.textContent='Enter a promo code first.';input.focus();return;}message.textContent='Promo-code redemption is not enabled yet. No bonus has been added to your account.';});
+}
 function pageContent(id){
  if(id==='profile')return renderProfilePage();
  if(id==='withdraw')return renderWithdrawalPage();
@@ -1124,7 +1138,7 @@ function pageContent(id){
  if(id==='admin')return '<div id="admin-dashboard" class="admin-dashboard"><div class="status-note">Loading administrator data…</div></div>';
  if(id==='referrals')return renderReferralPage();
  if(id==='support')return '<div class="page-copy"><h3>Account support</h3><p>Support messaging is not connected in this release.</p></div>';
- if(id==='bonus')return '<div class="page-copy"><h3>Promotions</h3><p>There are no active promotions on this account.</p></div>';
+ if(id==='bonus')return renderBonusPage();
  if(id==='how-to-trade')return '<div class="page-copy"><h3>Order workflow</h3><p>Select an instrument and timeframe, choose BUY or SELL, then enter a stake within the displayed limits. Demo orders settle after six seconds using the existing simulated reward engine.</p><p>Market prices are reference data. Live-money order execution is not enabled.</p></div>';
  return '<div class="status-note">This section is not available.</div>';
 }
@@ -1211,12 +1225,13 @@ async function openPage(id){
  document.body.classList.toggle('profile-page-active',id==='profile');
  document.body.classList.toggle('affiliate-page-active',id==='referrals');
  document.body.classList.toggle('history-page-active',id==='history');
+ document.body.classList.toggle('bonus-page-active',id==='bonus');
  $('ai-scanner-float')?.classList.toggle('hidden',id!=='home');
  if(document.body.classList.contains('admin-mode')&&id!=='admin')return;
  showDrawer(false);$('home-page').classList.remove('active');$('subpage').classList.add('active');
  $('back-home').classList.toggle('hidden',document.body.classList.contains('admin-mode'));
- $('subpage-title').textContent=document.body.classList.contains('admin-mode')?'Administration':pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?'Merchant payments, customer deposits and account security.':pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='history')initHistoryPage();if(id==='profile'){initProfilePhoneUpdate();$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>$('back-home').click());}if(id==='deposit')initDepositPage();if(id==='withdraw')initWithdrawalPage();if(id==='referrals')initReferralPage();if(id==='admin'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
- $('withdraw-support-float')?.classList.toggle('hidden',!['home','withdraw','profile','referrals','history'].includes(id));
+ $('subpage-title').textContent=document.body.classList.contains('admin-mode')?'Administration':pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?'Merchant payments, customer deposits and account security.':pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='history')initHistoryPage();if(id==='profile'){initProfilePhoneUpdate();$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>$('back-home').click());}if(id==='deposit')initDepositPage();if(id==='bonus')initBonusPage();if(id==='withdraw')initWithdrawalPage();if(id==='referrals')initReferralPage();if(id==='admin'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
+ $('withdraw-support-float')?.classList.toggle('hidden',!['home','withdraw','profile','referrals','history','bonus'].includes(id));
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
  document.querySelectorAll('[data-home]').forEach(b=>b.classList.remove('active'));
  
