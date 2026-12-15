@@ -1280,12 +1280,15 @@ window.addEventListener('load',()=>{
 },{once:true});
 
 
-// Show the same recorded simulated wins in the small notification and History page.
+// Rotate recorded simulated wins continuously; never invent names or profit amounts.
 (function initVerifiedTradeWinPopups(){
   let wins=[];
   let queue=[];
+  let lastShownName='';
   let popupTimer=null;
   let nextPopupTimer=null;
+  let refreshTimer=null;
+
   function canShow(){
     const auth=document.getElementById('auth');
     const home=document.getElementById('home-page');
@@ -1293,17 +1296,34 @@ window.addEventListener('load',()=>{
       && home?.classList.contains('active')
       && (!auth||auth.classList.contains('hidden'));
   }
-  async function refreshWins(){
-    const response=await fetch(API_BASE+'/api/activity/recent-wins',{cache:'no-store'});
-    if(!response.ok)throw Error('Recent demo activity unavailable.');
-    const data=await response.json();
-    wins=(data.wins||[]).filter(win=>win&&win.name&&Number.isFinite(Number(win.amount))&&Number(win.amount)>0);
+
+  function refillQueue(){
     queue=wins.slice();
     for(let i=queue.length-1;i>0;i--){
       const j=Math.floor(Math.random()*(i+1));
       [queue[i],queue[j]]=[queue[j],queue[i]];
     }
+    // Avoid showing the same person twice at the boundary between cycles.
+    if(queue.length>1&&queue[queue.length-1]?.name===lastShownName){
+      const swapIndex=queue.findIndex((win,index)=>index<queue.length-1&&win.name!==lastShownName);
+      if(swapIndex>=0)[queue[swapIndex],queue[queue.length-1]]=[queue[queue.length-1],queue[swapIndex]];
+    }
   }
+
+  async function refreshWins(){
+    const response=await fetch(API_BASE+'/api/activity/recent-wins',{cache:'no-store'});
+    if(!response.ok)throw Error('Recent demo activity unavailable.');
+    const data=await response.json();
+    const latest=(data.wins||[]).filter(win=>win&&win.name&&Number.isFinite(Number(win.amount))&&Number(win.amount)>0);
+    if(latest.length){
+      wins=latest;
+      if(!queue.length)refillQueue();
+    }else{
+      wins=[];
+      queue=[];
+    }
+  }
+
   function ensurePopup(){
     let el=document.getElementById('demo-winner-popup');
     if(el)return el;
@@ -1317,17 +1337,28 @@ window.addEventListener('load',()=>{
     document.body.appendChild(el);
     return el;
   }
+
   function scheduleNext(delay){
     window.clearTimeout(nextPopupTimer);
     nextPopupTimer=window.setTimeout(showNext,delay);
   }
+
   function showNext(){
     if(!canShow()){scheduleNext(15000);return;}
     if(!queue.length){
-      refreshWins().then(()=>scheduleNext(queue.length?4000:30000)).catch(()=>scheduleNext(30000));
-      return;
+      if(wins.length){
+        refillQueue();
+      }else{
+        refreshWins().then(()=>{
+          if(wins.length)refillQueue();
+          scheduleNext(wins.length?2500:30000);
+        }).catch(()=>scheduleNext(30000));
+        return;
+      }
     }
+    if(!queue.length){scheduleNext(30000);return;}
     const win=queue.pop();
+    lastShownName=win.name;
     const popup=ensurePopup();
     popup.querySelector('.demo-winner-name').textContent=win.name;
     popup.querySelector('.demo-winner-amount').textContent='+$'+Number(win.amount).toFixed(2);
@@ -1339,16 +1370,24 @@ window.addEventListener('load',()=>{
       popup.classList.remove('is-visible');
       popup.classList.add('is-hiding');
       window.setTimeout(()=>popup.classList.remove('is-hiding'),380);
-      scheduleNext(4000);
+      scheduleNext(4500);
     },3500);
   }
+
   async function start(){
     if(nextPopupTimer)return;
-    try{await refreshWins()}catch{wins=[];queue=[];}
-    scheduleNext(wins.length?4000:30000);
+    try{await refreshWins()}catch(error){console.warn('[recent demo wins]',error);}
+    scheduleNext(wins.length?2500:30000);
+    if(!refreshTimer){
+      refreshTimer=window.setInterval(()=>{
+        refreshWins().catch(error=>console.warn('[recent demo wins refresh]',error));
+      },60000);
+    }
   }
+
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
   else start();
+
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='hidden'){
       window.clearTimeout(popupTimer);
