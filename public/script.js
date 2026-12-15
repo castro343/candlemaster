@@ -152,7 +152,7 @@ async function showSession(s){
  if(!s){
   document.body.classList.remove('admin-mode');$('admin-nav')?.classList.add('hidden');
   $('drawer-name').textContent='Guest account';$('drawer-email').textContent='Sign in to access your account';updateDrawerAccount();
-  walletUsd=100000;renderWallet();if($('positions-preview'))$('positions-preview').innerHTML='';
+  walletUsd=1000;renderWallet();if($('positions-preview'))$('positions-preview').innerHTML='';
   $('auth').classList.remove('hidden');setAuthMode('register');syncTradeButton();return;
  }
  $('auth').classList.add('hidden');
