@@ -997,12 +997,12 @@ window.addEventListener('load',()=>{
       popup.classList.remove('is-visible');
       popup.classList.add('is-hiding');
       window.setTimeout(()=>popup.classList.remove('is-hiding'),380);
-      scheduleNext(randomBetween(18000,28000));
-    },6000);
+      scheduleNext(4000);
+    },3500);
   }
   function start(){
     if(nextPopupTimer)return;
-    scheduleNext(8000);
+    scheduleNext(4000);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
   else start();
