@@ -2076,3 +2076,20 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
  .market-indicator{font-size:8px!important}
  .terminal-currency{width:46px!important}
 }
+
+
+/* CANDLEMASTER54 branded page-load screen */
+.brand-loading-screen{
+  position:fixed;inset:0;z-index:99999;display:grid;place-items:center;
+  padding:24px;background:radial-gradient(ellipse at 50% 42%,#172b3d 0%,#0b111a 48%,#070b11 100%);
+  opacity:1;visibility:visible;transition:opacity .35s ease,visibility .35s ease;
+}
+.brand-loading-screen.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.brand-loading-content{display:flex;flex-direction:column;align-items:center;text-align:center;gap:17px}
+.brand-loading-logo{width:82px;height:82px;object-fit:contain;filter:drop-shadow(0 0 18px rgba(37,99,235,.28))}
+.brand-loading-name{font-size:clamp(21px,6vw,27px);font-weight:800;letter-spacing:2.5px;color:#f5f8fc}
+.brand-loading-name span{color:#60a5fa}
+.brand-loading-ring{width:37px;height:37px;border:3px solid rgba(148,163,184,.2);border-top-color:#3b82f6;border-right-color:#60a5fa;border-radius:50%;animation:cm-loader-spin .8s linear infinite;margin-top:5px}
+.brand-loading-content p{margin:0;color:#8ea1b5;font-size:9px;font-weight:700;letter-spacing:2px}
+@keyframes cm-loader-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.brand-loading-ring{animation-duration:2.5s}.brand-loading-screen{transition:none}}
