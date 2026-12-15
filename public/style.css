@@ -2195,3 +2195,36 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
  .demo-winner-sparkle{font-size:24px;flex-basis:20px}
 }
 @media(prefers-reduced-motion:reduce){.demo-winner-popup{transition:none}}
+
+/* Smaller left-side notification sizing */
+.demo-winner-popup{
+ left:14px!important;right:auto!important;bottom:calc(30px + env(safe-area-inset-bottom))!important;
+ width:270px!important;max-width:calc(100vw - 28px)!important;
+ height:94px!important;min-height:94px!important;
+ padding:9px 10px!important;gap:9px!important;border-radius:17px!important;
+}
+.demo-winner-coin{width:48px!important;height:48px!important;flex:0 0 48px!important;font-size:27px!important}
+.demo-winner-copy{gap:4px!important}
+.demo-winner-name{font-size:12px!important}
+.demo-winner-won{font-size:10px!important}
+.demo-winner-amount{font-size:19px!important;line-height:1.05!important}
+.demo-winner-source{font-size:9px!important;line-height:1.25!important}
+.demo-winner-sparkle{flex:0 0 20px!important;font-size:21px!important}
+@media(max-width:520px){
+ .demo-winner-popup{
+  left:12px!important;right:auto!important;bottom:calc(106px + env(safe-area-inset-bottom))!important;
+  width:265px!important;max-width:calc(100vw - 24px)!important;
+  height:92px!important;min-height:92px!important;padding:8px 9px!important;gap:8px!important;border-radius:16px!important;
+ }
+ .demo-winner-coin{width:45px!important;height:45px!important;flex-basis:45px!important;font-size:25px!important}
+ .demo-winner-name{font-size:11px!important}
+ .demo-winner-won{font-size:9px!important}
+ .demo-winner-amount{font-size:18px!important}
+ .demo-winner-source{font-size:8px!important}
+ .demo-winner-sparkle{flex-basis:18px!important;font-size:19px!important}
+}
+@media(max-width:360px){
+ .demo-winner-popup{width:calc(100vw - 24px)!important}
+ .demo-winner-coin{width:41px!important;height:41px!important;flex-basis:41px!important}
+ .demo-winner-source{font-size:7.5px!important}
+}
