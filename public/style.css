@@ -2262,3 +2262,15 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
 @media(max-width:360px){
  .demo-winner-popup{width:232px!important;max-width:calc(100vw - 24px)!important}
 }
+
+
+/* Slightly taller trading graph on desktop and mobile */
+@media(max-width:650px){
+ #home-page .chart-wrap.tv-chart-wrap{height:clamp(480px,68svh,640px)!important;min-height:480px!important}
+}
+@media(min-width:651px){
+ #home-page .chart-wrap.tv-chart-wrap{height:clamp(510px,68vh,760px)!important;min-height:510px!important}
+}
+#home-page #tv-chart-container,
+#home-page #tv-chart-container>div,
+#home-page #tv-chart-container iframe{height:100%!important;min-height:0!important}
