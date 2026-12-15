@@ -1106,4 +1106,4 @@ window.addEventListener('load',()=>{
       document.getElementById('demo-winner-popup')?.classList.remove('is-visible');
     }else if(!nextPopupTimer)start();
   });
-})();;
+})();
