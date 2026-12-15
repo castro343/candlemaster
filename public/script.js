@@ -522,7 +522,7 @@ $('amount-minus').onclick=()=>setAmountUsd(amountUsdFromField()-(displayCurrency
    '<div class="ai-result-data"><span>'+safe(result.marketSymbol)+' · '+safe(result.marketInterval)+'</span><span>'+safe(result.source)+' · '+result.closedCount+' closed candles</span><span>Last closed candle: '+new Date(result.candleTime*1000).toLocaleString()+'</span></div>'+
    '<section class="ai-result-stake"><label for="ai-scan-amount">TRADE AMOUNT</label><div class="ai-result-stake-field"><span>KSh</span><input id="ai-scan-amount" data-scan-amount type="number" inputmode="numeric" min="'+min+'" max="'+max+'" step="1" value="'+safe(String(amount))+'"></div><small>Permitted range: KSh 100 – KSh 100,000. Amount stays synced with the main trade selector.</small></section>'+
    '<div class="ai-result-actions"><button type="button" class="ai-result-refresh" data-scan-refresh>Refresh analysis</button><button type="button" class="ai-result-execute '+result.direction.toLowerCase()+'" data-scan-execute>Execute '+result.direction+' Trade →</button></div>'+
-   '<div class="ai-result-confirm" hidden></div>';
+   '<div class="ai-result-refresh-status" data-scan-stale hidden></div><div class="ai-result-confirm" hidden></div>';
   view.hidden=false;modal.querySelector('.ai-scanner-progress-view').hidden=true;modal.querySelector('.ai-scanner-select-view').hidden=true;
  }
  function showConfirmation(){
@@ -557,8 +557,8 @@ $('amount-minus').onclick=()=>setAmountUsd(amountUsdFromField()-(displayCurrency
    const panel=modal.querySelector('.ai-result-confirm');panel.insertAdjacentHTML('beforeend','<p class="ai-result-confirm-error">'+safe(error.message)+'</p>');
   }
  }
- async function runScan(direction){
-  lastDirection=direction;const token=++scanToken;confirming=false;clearInterval(resultRefreshTimer);showProgress(direction);
+ async function runScan(direction,silent=false){
+  lastDirection=direction;const token=++scanToken;if(!silent){confirming=false;clearInterval(resultRefreshTimer);showProgress(direction);}
   try{
    const symbol=marketSymbol,interval=marketInterval;
    const response=await fetch(API_BASE+'/api/market/candles?symbol='+encodeURIComponent(symbol)+'&interval='+encodeURIComponent(interval)+'&limit=250',{cache:'no-store'});
@@ -568,10 +568,15 @@ $('amount-minus').onclick=()=>setAmountUsd(amountUsdFromField()-(displayCurrency
    if(token!==scanToken||!modal?.classList.contains('is-open'))return;
    renderResult(result);
    resultRefreshTimer=setInterval(()=>{
-    if(modal?.classList.contains('is-open')&&!confirming&&modal.querySelector('.ai-scanner-result-view')&&!modal.querySelector('.ai-scanner-result-view').hidden)runScan(lastDirection);
-   },12000);
+    if(modal?.classList.contains('is-open')&&!confirming&&modal.querySelector('.ai-scanner-result-view')&&!modal.querySelector('.ai-scanner-result-view').hidden)runScan(lastDirection,true);
+   },16000);
   }catch(error){
    if(token!==scanToken||!modal?.classList.contains('is-open'))return;
+   if(silent){
+    const stale=modal.querySelector('[data-scan-stale]');if(stale){stale.hidden=false;stale.textContent='Market refresh failed. This analysis may be stale — refresh before trading.';}
+    const execute=modal.querySelector('[data-scan-execute]');if(execute)execute.disabled=true;
+    return;
+   }
    const progress=modal.querySelector('.ai-scanner-progress-view');
    progress.innerHTML='<div class="ai-scanner-error-mark">!</div><h3>Scan could not be completed</h3><p>'+safe(error.message||'Market analysis is temporarily unavailable.')+'</p><button type="button" class="ai-scanner-back" data-scan-back>← Back to scan choices</button>';
   }
