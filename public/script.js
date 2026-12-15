@@ -88,37 +88,62 @@ async function loadCandles(){const r=await fetch(API_BASE+'/api/market/candles?s
 let sentimentRefreshTimer=null,sentimentRequestInFlight=false;
 async function refreshMarketSentiment(){
  if(sentimentRequestInFlight)return;
- const bullishLabel=$('sentiment-bullish-value'),bearishLabel=$('sentiment-bearish-value'),status=$('sentiment-data-source');
- if(!bullishLabel||!bearishLabel||!status)return;
+ const status=$('sentiment-data-source');
+ if(!status)return;
  sentimentRequestInFlight=true;
  try{
   const url=API_BASE+'/api/market/crypto-candles?symbol='+encodeURIComponent(chartSymbol)+'&interval='+encodeURIComponent(marketInterval)+'&limit=30';
   const response=await fetch(url,{cache:'no-store'});
   const data=await response.json();
   if(!response.ok)throw Error(data.error||'Sentiment data unavailable.');
-  let buy=Number(data.buyVolume)||0,sell=Number(data.sellVolume)||0,source='BINANCE TAKER VOLUME';
-  if(!(buy+sell>0)){
-   const candles=Array.isArray(data.candles)?data.candles:[];
-   let up=0,down=0;
-   for(let i=0;i<candles.length;i++){
-    const candle=candles[i],open=Number(candle.open),close=Number(candle.close),previous=i?Number(candles[i-1].close):open;
-    if(!Number.isFinite(open)||open<=0||!Number.isFinite(close)||!Number.isFinite(previous)||previous<=0)continue;
-    const body=Math.abs(close-open)/open,move=Math.abs(close-previous)/previous,weight=body+move*.5;
-    if(close>open)up+=weight;else if(close<open)down+=weight;
-   }
-   buy=up;sell=down;source='EST. PRICE MOMENTUM';
+  const candles=Array.isArray(data.candles)?data.candles:[];
+  if(!candles.length)throw Error('No candle data available.');
+  let bullishPressure=0,bearishPressure=0,buyVolume=0,sellVolume=0;
+  candles.forEach((candle,index)=>{
+   const open=Number(candle.open),close=Number(candle.close),quote=Number(candle.quoteVolume)||0;
+   const takerBuy=Number(candle.takerBuyQuoteVolume)||0;
+   const takerSell=Math.max(0,quote-takerBuy);
+   if(!Number.isFinite(open)||open<=0||!Number.isFinite(close))return;
+   const recency=0.65+0.7*((index+1)/candles.length);
+   const bodyMove=(close-open)/open;
+   const candleWeight=Math.max(quote,1)*Math.min(1,Math.abs(bodyMove)*180);
+   const directionWeight=candleWeight*recency;
+   if(bodyMove>0)bullishPressure+=directionWeight;
+   else if(bodyMove<0)bearishPressure+=directionWeight;
+   buyVolume+=takerBuy*recency;
+   sellVolume+=takerSell*recency;
+  });
+  const priceTotal=bullishPressure+bearishPressure;
+  const volumeTotal=buyVolume+sellVolume;
+  if(priceTotal>0&&volumeTotal>0){
+   const priceBull=bullishPressure/priceTotal;
+   const buyBull=buyVolume/volumeTotal;
+   const bullishRatio=priceBull*0.75+buyBull*0.25;
+   bullishPressure=bullishRatio;
+   bearishPressure=1-bullishRatio;
+  }else if(priceTotal>0){
+   bullishPressure=bullishPressure/priceTotal;
+   bearishPressure=1-bullishPressure;
+  }else if(volumeTotal>0){
+   bullishPressure=buyVolume/volumeTotal;
+   bearishPressure=1-bullishPressure;
+  }else{
+   bullishPressure=0.5;bearishPressure=0.5;
   }
-  const total=buy+sell;
-  const bullish=total>0?Math.max(0,Math.min(100,Math.round(buy/total*100))):50;
+  const bullish=Math.max(0,Math.min(100,Math.round(bullishPressure*100)));
   const bearish=100-bullish;
-  bullishLabel.textContent=bullish+'%';
-  bearishLabel.textContent=bearish+'%';
   const green=$('sentiment-bullish-fill'),red=$('sentiment-bearish-fill');
   if(green)green.style.height=bullish+'%';
   if(red)red.style.height=bearish+'%';
-  status.textContent=source;
+  const latest=candles[candles.length-1],latestOpen=Number(latest.open),latestClose=Number(latest.close);
+  const latestDirection=latestClose>latestOpen?'BULLISH':latestClose<latestOpen?'BEARISH':'NEUTRAL';
+  status.textContent='BINANCE CANDLE + TAKER VOLUME';
   const widget=$('market-sentiment');
-  if(widget){widget.setAttribute('aria-label','Estimated market sentiment for '+chartSymbol+': bullish '+bullish+' percent, bearish '+bearish+' percent. '+source+'.');widget.dataset.updatedAt=data.updatedAt||new Date().toISOString();}
+  if(widget){
+   widget.setAttribute('aria-label','Live candle-aligned market sentiment for '+chartSymbol+' '+marketInterval+': bullish '+bullish+' percent, bearish '+bearish+' percent. Latest candle '+latestDirection+'. Binance candle and taker-volume data.');
+   widget.dataset.updatedAt=data.updatedAt||new Date().toISOString();
+   widget.dataset.latestCandleDirection=latestDirection;
+  }
  }catch(error){
   status.textContent='DATA UNAVAILABLE';
   const widget=$('market-sentiment');
@@ -128,7 +153,7 @@ async function refreshMarketSentiment(){
 function startMarketSentiment(){
  if(sentimentRefreshTimer)clearInterval(sentimentRefreshTimer);
  refreshMarketSentiment();
- sentimentRefreshTimer=setInterval(refreshMarketSentiment,10000);
+ sentimentRefreshTimer=setInterval(refreshMarketSentiment,8000);
 }
 
 let chartLoadToken=0;
