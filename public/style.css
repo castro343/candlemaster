@@ -2385,3 +2385,9 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
   transform:none!important;
  }
 }
+
+
+/* Show only the sentiment colour bar; hide its heading and source caption. */
+#home-page .market-sentiment .sentiment-heading,
+#home-page .market-sentiment .sentiment-data-source{display:none!important}
+#home-page .market-sentiment{justify-content:center!important}
