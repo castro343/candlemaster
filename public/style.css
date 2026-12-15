@@ -2126,3 +2126,20 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
 .affiliate-invite-row>div small{line-height:1.55;overflow-wrap:anywhere}
 .affiliate-invite-status.is-active{color:#34d399}
 .affiliate-invite-status.is-inactive{color:#fbbf24}
+
+
+/* Screenshot-inspired rotating winner activity card */
+.demo-winner-popup{position:fixed;z-index:118;left:18px;bottom:calc(26px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 36px));min-height:112px;display:flex;align-items:center;gap:12px;padding:17px 18px;border:1px solid #24446f;border-radius:27px;background:linear-gradient(145deg,#111b2d 0%,#101827 100%);box-shadow:0 16px 38px #0009,0 0 0 1px #ffffff08 inset;color:#f8fafc;opacity:0;visibility:hidden;transform:translateY(16px) scale(.98);pointer-events:none;transition:opacity .32s ease,transform .32s ease,visibility .32s ease;overflow:hidden}
+.demo-winner-popup.is-visible{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+.demo-winner-popup.is-hiding{opacity:0;transform:translateY(10px) scale(.98)}
+.demo-winner-coin{width:69px;height:69px;flex:0 0 69px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd34d,#eaa400 72%);color:#8a4b00;font-size:39px;font-weight:900;text-shadow:0 1px 0 #ffe99b;box-shadow:0 5px 16px #d99a0038}
+.demo-winner-copy{min-width:0;display:grid;gap:4px;padding-top:1px}
+.demo-winner-line{display:flex;align-items:baseline;gap:7px;min-width:0}
+.demo-winner-name{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.demo-winner-won{font-size:12px;color:#aab4c3}
+.demo-winner-amount{font-size:25px;line-height:1.05;color:#3b82f6;font-weight:900;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.demo-winner-source{font-size:12px;line-height:1.35;color:#6595e8;font-weight:700}
+.demo-winner-sparkle{margin-left:auto;align-self:center;color:#ffd84d;font-size:30px;text-shadow:0 0 12px #facc1555}
+.demo-winner-demo-label{position:absolute;top:7px;right:13px;font-size:7px;letter-spacing:.9px;font-weight:900;color:#a9b5c8;opacity:.8}
+@media(max-width:520px){.demo-winner-popup{left:14px;bottom:calc(106px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 28px));min-height:106px;padding:15px 14px;border-radius:24px;gap:10px}.demo-winner-coin{width:62px;height:62px;flex-basis:62px;font-size:35px}.demo-winner-name{font-size:14px}.demo-winner-amount{font-size:23px}.demo-winner-source{font-size:11px}.demo-winner-sparkle{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.demo-winner-popup{transition:none}}
