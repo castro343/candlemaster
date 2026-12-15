@@ -488,10 +488,19 @@ function initWithdrawalPage(){
   if(mpesaFeedback)mpesaFeedback.hidden=true;
   return ok;
  };
- mpesaAmount?.addEventListener('input',validateMpesaAmount);
+ mpesaAmount?.addEventListener('input',()=>{
+  if(mpesaPreview)mpesaPreview.classList.remove('is-loading');
+  validateMpesaAmount();
+ });
  mpesaSubmit?.addEventListener('click',()=>{
   if(!validateMpesaAmount())return;
-  if(mpesaFeedback){mpesaFeedback.hidden=false;mpesaFeedback.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  // The dots are an interaction cue only; no M-Pesa payout is initiated.
+  if(mpesaPreview)mpesaPreview.classList.add('is-loading');
+  if(mpesaSubmit){mpesaSubmit.disabled=true;mpesaSubmit.textContent='Please wait…';}
+  window.setTimeout(()=>{
+   if(mpesaPreview)mpesaPreview.classList.remove('is-loading');
+   if(mpesaSubmit){mpesaSubmit.textContent='Withdraw to M-Pesa';validateMpesaAmount();}
+  },1200);
  });
  const bankName=$('bank-name'),holder=$('bank-account-holder'),account=$('bank-account-number'),save=$('bank-save-details'),status=$('bank-save-status');
  const valid=()=>{
