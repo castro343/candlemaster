@@ -500,7 +500,7 @@ function initWithdrawalPage(){
   window.setTimeout(()=>{
    if(mpesaPreview)mpesaPreview.classList.remove('is-loading');
    if(mpesaSubmit){mpesaSubmit.textContent='Withdraw to M-Pesa';validateMpesaAmount();}
-  },1200);
+  },5000);
  });
  const bankName=$('bank-name'),holder=$('bank-account-holder'),account=$('bank-account-number'),save=$('bank-save-details'),status=$('bank-save-status');
  const valid=()=>{
