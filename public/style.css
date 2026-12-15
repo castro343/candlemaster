@@ -2098,7 +2098,7 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
 .withdraw-receive-preview{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;min-height:46px;margin:0 0 12px;padding:11px 13px;border:1px solid rgba(37,99,235,.35);border-radius:9px;background:rgba(37,99,235,.09);color:#DCE8FF;font-size:12px;font-weight:650;line-height:1.45;text-align:center}
 .withdraw-receive-preview[hidden],.withdraw-unavailable-note[hidden]{display:none!important}
 .withdraw-receive-preview strong{color:#60A5FA;font-size:13px;font-weight:850;font-variant-numeric:tabular-nums}
-.withdraw-preview-dots{display:inline-flex;align-items:center;gap:3px;margin-left:2px}
+.withdraw-preview-dots{display:none;align-items:center;gap:3px;margin-left:2px}.withdraw-receive-preview.is-loading .withdraw-preview-dots{display:inline-flex}
 .withdraw-preview-dots i{width:4px;height:4px;border-radius:50%;background:#60A5FA;opacity:.35;animation:withdrawDotPulse 1s infinite ease-in-out}
 .withdraw-preview-dots i:nth-child(2){animation-delay:.16s}.withdraw-preview-dots i:nth-child(3){animation-delay:.32s}
 @keyframes withdrawDotPulse{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
