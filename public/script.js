@@ -442,7 +442,6 @@ function renderWithdrawalPage(){
     <div class="withdraw-limits"><span>Min: KSh 100</span><span>Max: KSh 150,000</span></div>
     <div class="withdraw-receive-preview" id="withdraw-mpesa-preview" hidden aria-live="polite">You will receive via M-Pesa <strong id="withdraw-mpesa-preview-amount">KES 0</strong><span class="withdraw-preview-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
     <button class="withdraw-submit" id="withdraw-mpesa-submit" type="button" disabled>Withdraw to M-Pesa</button>
-    <p class="withdraw-unavailable-note" id="withdraw-mpesa-feedback" role="status" aria-live="polite" hidden>Withdrawals are currently unavailable. No money has been deducted or sent.</p>
     <p class="withdraw-processing-copy">This is an amount preview only. M-Pesa withdrawals are not enabled, so no payout will be processed.</p>
    </div>
    <div id="withdraw-bank-form" hidden>
