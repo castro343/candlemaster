@@ -2121,3 +2121,8 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
 .affiliate-invite-row small{color:#94a3b8;font-size:10px}
 .affiliate-invite-status{color:#34d399;font-size:9px;font-weight:850;letter-spacing:.5px}
 @media(max-width:380px){.affiliate-share-actions{grid-template-columns:1fr}}
+
+/* Referral member activity states */
+.affiliate-invite-row>div small{line-height:1.55;overflow-wrap:anywhere}
+.affiliate-invite-status.is-active{color:#34d399}
+.affiliate-invite-status.is-inactive{color:#fbbf24}
