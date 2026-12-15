@@ -621,10 +621,10 @@ function renderReferralPage(){
  return '<div class="affiliate-page-shell">'+
   '<header class="affiliate-page-heading"><h1>Refer &amp; Earn</h1><p>Invite friends to join CANDLEMASTER54 using your personal link.</p></header>'+
   '<section class="affiliate-stats-grid">'+
-   '<article class="affiliate-stat-card"><span class="affiliate-stat-icon blue"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/></svg></span><small>People Invited</small><strong id="affiliate-total-referred">—</strong></article>'+
-   '<article class="affiliate-stat-card"><span class="affiliate-stat-icon green"><svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-9M15 6h6v6"/></svg></span><small>Total Earned</small><strong>KSh —</strong></article>'+
-   '<article class="affiliate-stat-card"><span class="affiliate-stat-icon gold"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><small>Available</small><strong>KSh —</strong></article>'+
-   '<article class="affiliate-stat-card"><span class="affiliate-stat-icon purple"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M8.5 10h7"/></svg></span><small>Paid Out</small><strong>KSh —</strong></article>'+
+   '<article class="affiliate-stat-card"><span class="affiliate-stat-icon blue"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/></svg></span><small>Registered Members</small><strong id="affiliate-total-referred">—</strong></article>'+
+   '<article class="affiliate-stat-card"><span class="affiliate-stat-icon green"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><small>Active Members</small><strong id="affiliate-active-members">—</strong></article>'+
+   '<article class="affiliate-stat-card"><span class="affiliate-stat-icon gold"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></span><small>Inactive Members</small><strong id="affiliate-inactive-members">—</strong></article>'+
+   '<article class="affiliate-stat-card"><span class="affiliate-stat-icon purple"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><small>Total Deposited</small><strong id="affiliate-total-deposited">KSh —</strong></article>'+
   '</section>'+
   '<section class="affiliate-panel affiliate-link-panel"><h2>Your Referral Link</h2><p>Share this link with friends so their new account is connected to your invite.</p><div class="affiliate-link-row"><input id="affiliate-link-value" type="text" readonly value="Generating your personal link…" aria-label="Your referral link"><button id="affiliate-copy-link" type="button" aria-label="Copy referral link" disabled><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button></div><div class="affiliate-share-actions"><button id="affiliate-share-link" type="button" disabled><span>↗</span> Share invite</button><button id="affiliate-whatsapp-link" type="button" disabled><span>◉</span> WhatsApp</button></div><p id="affiliate-copy-status" class="affiliate-inline-status" role="status" aria-live="polite">Preparing your secure referral link…</p>'+
    '<p class="affiliate-terms-note">Referral sign-ups are tracked. Commission balances and payouts are not active yet, so no earnings are being credited or withdrawn.</p>'+
@@ -641,7 +641,7 @@ function renderReferralPage(){
 async function initReferralPage(){
  const copy=$('affiliate-copy-link'),field=$('affiliate-link-value'),status=$('affiliate-copy-status');
  const share=$('affiliate-share-link'),whatsapp=$('affiliate-whatsapp-link');
- const count=$('affiliate-total-referred'),countLabel=$('affiliate-referral-count'),list=$('affiliate-referral-list');
+ const count=$('affiliate-total-referred'),activeCount=$('affiliate-active-members'),inactiveCount=$('affiliate-inactive-members'),depositTotal=$('affiliate-total-deposited'),countLabel=$('affiliate-referral-count'),list=$('affiliate-referral-list');
  const userId=session?.user?.id;
  if(!userId){if(status)status.textContent='Sign in to generate your referral link.';return;}
  const makeCode=()=>{
@@ -675,13 +675,24 @@ async function initReferralPage(){
    else{try{await navigator.clipboard.writeText(shareText);if(status)status.textContent='Invite message copied. Paste it into your favourite app.';}catch(e){if(status)status.textContent='Use Copy Link to share your invite.';}}
   });
   whatsapp?.addEventListener('click',()=>{window.open('https://wa.me/?text='+encodeURIComponent(shareText),'_blank','noopener,noreferrer');});
-  const {data:invites,error:inviteError,count:total}=await supabase.from('referral_signups').select('id,created_at',{count:'exact'}).eq('referrer_user_id',userId).order('created_at',{ascending:false}).limit(50);
+  const {data:invites,error:inviteError}=await supabase.rpc('get_my_referral_activity');
   if(inviteError)throw inviteError;
-  if(count)count.textContent=String(total||0);
-  if(countLabel)countLabel.textContent='('+(total||0)+')';
+  const rows=Array.isArray(invites)?invites:[];
+  const active=rows.filter(member=>member.is_active===true);
+  const inactive=rows.length-active.length;
+  const deposited=rows.reduce((sum,member)=>sum+Number(member.total_deposited_kes||0),0);
+  if(count)count.textContent=String(rows.length);
+  if(activeCount)activeCount.textContent=String(active.length);
+  if(inactiveCount)inactiveCount.textContent=String(inactive);
+  if(depositTotal)depositTotal.textContent='KSh '+deposited.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
+  if(countLabel)countLabel.textContent='('+rows.length+')';
   if(list){
-   const rows=Array.isArray(invites)?invites:[];
-   list.innerHTML=rows.length?'<div class="affiliate-invite-rows">'+rows.map((invite,index)=>'<div class="affiliate-invite-row"><span class="affiliate-invite-avatar">'+(index+1)+'</span><div><strong>New member joined</strong><small>'+safe(new Date(invite.created_at).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'}))+'</small></div><span class="affiliate-invite-status">SIGNED UP</span></div>').join('')+'</div>':'<div class="affiliate-empty-state"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/></svg><strong>No invites yet</strong><p>Share your link. New members who sign up through it will appear here.</p></div>';
+   list.innerHTML=rows.length?'<div class="affiliate-invite-rows">'+rows.map((member,index)=>{
+    const isActive=member.is_active===true;
+    const amount=Number(member.total_deposited_kes||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const depositInfo=isActive?'Deposited KSh '+amount+' · '+Number(member.successful_deposit_count||0)+' successful deposit(s)':'No successful deposits yet';
+    return '<div class="affiliate-invite-row"><span class="affiliate-invite-avatar">'+(index+1)+'</span><div><strong>'+safe(member.member_name||'Member')+'</strong><small>Registered '+safe(new Date(member.registered_at).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'}))+' · '+safe(depositInfo)+'</small></div><span class="affiliate-invite-status '+(isActive?'is-active':'is-inactive')+'">'+(isActive?'ACTIVE':'INACTIVE')+'</span></div>';
+   }).join('')+'</div>':'<div class="affiliate-empty-state"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/></svg><strong>No invites yet</strong><p>Share your link. New members who sign up through it will appear here.</p></div>';
   }
  }catch(error){
   console.error('[referrals]',error);
