@@ -2224,7 +2224,7 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
  .demo-winner-sparkle{flex-basis:18px!important;font-size:19px!important}
 }
 @media(max-width:360px){
- .demo-winner-popup{width:calc(100vw - 24px)!important}
+ .demo-winner-popup{left:12px!important;right:auto!important;width:265px!important;max-width:calc(100vw - 48px)!important}
  .demo-winner-coin{width:41px!important;height:41px!important;flex-basis:41px!important}
  .demo-winner-source{font-size:7.5px!important}
 }
