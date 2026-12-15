@@ -508,20 +508,24 @@ $('amount-minus').onclick=()=>setAmountUsd(amountUsdFromField()-(displayCurrency
   lastAnalysis=result;lastResultAt=Date.now();confirming=false;
   const rows=result.items.map(item=>{
    const bias=item.bias==='bullish'?'bullish':item.bias==='bearish'?'bearish':'neutral';
-   const label=bias==='bullish'?'BULLISH':bias==='bearish'?'BEARISH':'NEUTRAL';
-   const alignment=item.bias===result.direction.toLowerCase()?' · ALIGNS':' · DOES NOT ALIGN';
-   return '<article class="ai-result-indicator"><div class="ai-result-indicator-head"><span class="ai-result-dot '+bias+'"></span><strong>'+safe(item.name)+'</strong><em class="'+bias+'">'+label+safe(alignment)+'</em></div><p>'+safe(item.value)+' · '+safe(item.explain)+'</p></article>';
+   return '<div class="ai-result-indicator '+bias+'"><span class="ai-result-dot '+bias+'"></span><strong>'+safe(item.name)+'</strong><span class="ai-result-indicator-copy">'+safe(item.explain)+'</span></div>';
   }).join('');
   const amount=Number($('amount')?.value||100),min=100,max=100000;
   const view=modal.querySelector('.ai-scanner-result-view');
-  view.innerHTML='<div class="ai-result-signal '+result.direction.toLowerCase()+'"><div class="ai-result-direction-icon">'+(result.direction==='BUY'?'↗':'↘')+'</div><div class="ai-result-signal-copy"><small>SCANNED DIRECTION</small><h3>'+result.direction+'</h3><strong>'+result.strength+' · '+result.score+'%</strong></div><span class="ai-result-candle-state">'+(result.formingCandle?'LIVE CANDLE FORMING · USING LAST CLOSED':'CLOSED CANDLE')+'</span></div>'+
-   '<section class="ai-result-alignment"><div><span>SIGNAL ALIGNMENT</span><strong>'+result.score+'%</strong></div><div class="ai-result-alignment-track"><i style="width:'+result.score+'%"></i></div><small>'+result.items.filter(x=>x.bias===result.direction.toLowerCase()).length+' of 6 indicators agree with '+result.direction+'.</small></section>'+
-   '<section class="ai-result-explanation"><h4>MARKET ANALYSIS</h4><p>'+safe(result.explanation)+'</p></section>'+
-   '<section class="ai-result-indicators"><h4>TECHNICAL INDICATORS</h4>'+rows+'</section>'+
+  view.innerHTML=
+   '<div class="ai-result-signal '+result.direction.toLowerCase()+'">'+
+    '<div class="ai-result-direction-icon">'+(result.direction==='BUY'?'↗':'↘')+'</div>'+
+    '<div class="ai-result-signal-copy"><h3>'+result.direction+'</h3><strong>'+result.strength+' · '+result.score+'%</strong></div>'+
+   '</div>'+
+   '<div class="ai-result-alignment-track"><i style="width:'+result.score+'%"></i></div>'+
+   '<p class="ai-result-explanation">'+safe(result.explanation)+'</p>'+
+   '<section class="ai-result-indicators">'+rows+'</section>'+
    '<p class="ai-result-risk">Technical analysis estimate, not financial advice. Markets can move against any signal.</p>'+
-   '<div class="ai-result-data"><span>'+safe(result.marketSymbol)+' · '+safe(result.marketInterval)+'</span><span>'+safe(result.source)+' · '+result.closedCount+' closed candles</span><span>Last closed candle: '+new Date(result.candleTime*1000).toLocaleString()+'</span></div>'+
-   '<section class="ai-result-stake"><label for="ai-scan-amount">TRADE AMOUNT</label><div class="ai-result-stake-field"><span>KSh</span><input id="ai-scan-amount" data-scan-amount type="number" inputmode="numeric" min="'+min+'" max="'+max+'" step="1" value="'+safe(String(amount))+'"></div><small>Permitted range: KSh 100 – KSh 100,000. Amount stays synced with the main trade selector.</small></section>'+
-   '<div class="ai-result-actions"><button type="button" class="ai-result-refresh" data-scan-refresh>Refresh analysis</button><button type="button" class="ai-result-execute '+result.direction.toLowerCase()+'" data-scan-execute>Execute '+result.direction+' Trade →</button></div>'+
+   '<div class="ai-result-divider"></div>'+
+   '<div class="ai-result-alignment"><span>SIGNAL ALIGNMENT</span><strong>'+result.score+'%</strong></div>'+
+   '<section class="ai-result-stake"><label for="ai-scan-amount">TRADE AMOUNT</label><div class="ai-result-stake-field"><span>KSh</span><input id="ai-scan-amount" data-scan-amount type="number" inputmode="numeric" min="'+min+'" max="'+max+'" step="1" value="'+safe(String(amount))+'"></div><small>100 – 100,000 KSh · Amount stays synced with the main trade selector.</small></section>'+
+   '<button type="button" class="ai-result-execute '+result.direction.toLowerCase()+'" data-scan-execute>Execute Trade →</button>'+
+   '<button type="button" class="ai-result-refresh" data-scan-refresh>Refresh analysis</button>'+
    '<div class="ai-result-refresh-status" data-scan-stale hidden></div><div class="ai-result-confirm" hidden></div>';
   view.hidden=false;modal.querySelector('.ai-scanner-progress-view').hidden=true;modal.querySelector('.ai-scanner-select-view').hidden=true;
  }
