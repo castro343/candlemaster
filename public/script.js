@@ -481,7 +481,7 @@ $('amount-minus').onclick=()=>setAmountUsd(amountUsdFromField()-(displayCurrency
   const macdSeries=macdValues.filter(v=>v!==null),signalSeries=ema(macdSeries,9);
   const macd=macdSeries.at(-1),signal=signalSeries.at(-1),hist=macd-signal,prevHist=macdSeries.length>1?macdSeries.at(-2)-signalSeries.at(-2):hist;
   const macdBias=hist>0&&hist>=prevHist?'bullish':hist<0&&hist<=prevHist?'bearish':'neutral';
-  const macdItem={bias:macdBias,value:'MACD '+macd.toFixed(6)+' · Signal '+signal.toFixed(6),explain:macdBias==='bullish'?'MACD histogram is positive and expanding.':macdBias==='bearish'?'MACD histogram is negative and expanding downward.':'MACD histogram is mixed or weakening.'};
+  const macdItem={bias:macdBias,value:'MACD '+macd.toFixed(6)+' · Signal '+signal.toFixed(6)+' · Histogram '+hist.toFixed(6),explain:macdBias==='bullish'?'MACD histogram is positive and expanding.':macdBias==='bearish'?'MACD histogram is negative and expanding downward.':'MACD histogram is mixed or weakening.'};
   const structure=marketStructure(candles.slice(-30));
   const structureItem={...structure,name:'Market Structure',value:structure.text,explain:structure.text+'.'};
   const range=Math.max(0,last.high-last.low),body=Math.abs(last.close-last.open),bodyRatio=range?body/range:0;
