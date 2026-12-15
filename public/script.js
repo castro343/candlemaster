@@ -1127,7 +1127,7 @@ function renderBonusPage(){
 function initBonusPage(){
  const input=$('bonus-promo-code'),button=$('bonus-promo-apply'),message=$('bonus-promo-message');
  if(!input||!button||!message)return;
- input.addEventListener('input',()=>{input.value=input.value.toUpperCase().replace(/\\s/g,'');message.textContent='';});
+ input.addEventListener('input',()=>{input.value=input.value.toUpperCase().replace(/\s/g,'');message.textContent='';});
  button.addEventListener('click',()=>{if(!input.value.trim()){message.textContent='Enter a promo code first.';input.focus();return;}message.textContent='Promo-code redemption is not enabled yet. No bonus has been added to your account.';});
 }
 function pageContent(id){
@@ -1237,7 +1237,7 @@ async function openPage(id){
  
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));
-$('back-home').onclick=()=>{document.body.classList.remove('profile-page-active','history-page-active');$('ai-scanner-float')?.classList.remove('hidden');if(document.body.classList.contains('admin-mode'))return;$('subpage').classList.remove('active');$('home-page').classList.add('active');document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('[data-home]').forEach(b=>b.classList.add('active'));};document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('back-home').click()}));
+$('back-home').onclick=()=>{document.body.classList.remove('profile-page-active','history-page-active','bonus-page-active');$('ai-scanner-float')?.classList.remove('hidden');if(document.body.classList.contains('admin-mode'))return;$('subpage').classList.remove('active');$('home-page').classList.add('active');document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('[data-home]').forEach(b=>b.classList.add('active'));};document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('back-home').click()}));
 function applyTheme(light){
  document.documentElement.classList.toggle('light',light);
  document.body.classList.toggle('light',light);
