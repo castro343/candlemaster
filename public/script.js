@@ -1324,12 +1324,61 @@ async function loadAdminDashboard(){
   root.innerHTML='<div class="admin-console-head"><div><p class="eyebrow">CANDLEMASTER · ADMIN OPERATIONS</p><h2>Payments Monitor</h2><span>'+safe(session?.user?.email||'')+'</span></div><button id="admin-logout" type="button">Log out</button></div>'+
    '<div class="admin-security-note"><span class="admin-live-dot"></span> Administrator access verified · restricted administrator session</div>'+
    '<section class="admin-section admin-manage-admins"><div class="admin-section-head"><div><h3>Administrator accounts</h3><p>Invite another trusted person to access this admin workspace.</p></div><span class="admin-status succeeded">OWNER CONTROLLED</span></div><form id="admin-invite-form" class="admin-invite-form"><label for="admin-invite-email">ADMIN EMAIL ADDRESSES</label><textarea id="admin-invite-email" rows="4" autocomplete="off" maxlength="5000" placeholder="alex@example.com&#10;sam@example.com&#10;lee@example.com" required></textarea><small class="admin-invite-hint">Enter one email per line. You can also separate addresses with commas or semicolons.</small><div class="admin-invite-controls"><button id="admin-invite-submit" type="submit">Send invitations</button></div><p id="admin-invite-status" role="status" aria-live="polite"></p></form><div class="admin-user-list-head">AUTHORIZED ADMINISTRATORS</div><div id="admin-user-list" class="admin-user-list">Loading administrator accounts…</div></section>'+
+   '<section class="admin-section admin-share-section"><div class="admin-section-head"><div><h3>Shared Deposit Dashboard</h3><p>Create a separate read-only link for people you choose to share it with.</p></div><span class="admin-status succeeded">READ ONLY</span></div><div class="admin-share-actions"><button type="button" id="admin-create-deposit-share">Generate share link</button><button type="button" id="admin-copy-deposit-share" disabled>Copy link</button><button type="button" id="admin-revoke-deposit-share" class="admin-remove-btn" disabled>Revoke link</button></div><input id="admin-deposit-share-url" class="admin-share-url" type="url" readonly placeholder="Your secure deposit dashboard link will appear here"><p id="admin-deposit-share-status" class="admin-share-status" role="status" aria-live="polite">No shared dashboard link has been generated.</p><small>The shared page shows successful deposits only. Customer phone numbers, emails and full receipt references are not displayed. Generating a new link automatically revokes the previous one.</small></section>'+
    '<section class="admin-overview-top"><div><p class="eyebrow">FINANCIAL OVERVIEW</p><h3>Deposit performance</h3><p>Track customer payments and transaction activity.</p></div><div class="admin-range-switch" role="group" aria-label="Deposit date range"><button type="button" data-range="today">Today</button><button type="button" data-range="7d" class="active">7 days</button><button type="button" data-range="30d">30 days</button><button type="button" data-range="all">All time</button></div></section>'+
    '<div class="admin-stat-grid admin-stat-grid-live"><article class="admin-stat"><small>REGISTERED CUSTOMERS</small><strong>'+Number(d.memberCount||0).toLocaleString()+'</strong><span>All registered accounts</span></article><article class="admin-stat"><small>SUCCESSFUL DEPOSITS</small><strong id="admin-kpi-success">'+fmt(moneyTotal(deposits.filter(x=>dateOf(x)>=new Date(Date.now()-7*86400000)),'succeeded'))+'</strong><span id="admin-kpi-success-count">Verified transactions</span></article><article class="admin-stat"><small>PENDING DEPOSITS</small><strong id="admin-kpi-pending">'+fmt(moneyTotal(deposits.filter(x=>dateOf(x)>=new Date(Date.now()-7*86400000)),'pending'))+'</strong><span id="admin-kpi-pending-count">Awaiting confirmation</span></article><article class="admin-stat"><small>FAILED DEPOSITS</small><strong id="admin-kpi-failed">'+fmt(moneyTotal(deposits.filter(x=>dateOf(x)>=new Date(Date.now()-7*86400000)),'failed'))+'</strong><span id="admin-kpi-failed-count">Unsuccessful attempts</span></article></div>'+
    '<div class="admin-analytics-grid"><section class="admin-section admin-chart-card"><div class="admin-section-head"><div><h3>Successful deposit volume</h3><p>Daily confirmed payments · last 7 days</p></div><span class="admin-chart-total">'+fmt(last7.reduce((a,b)=>a+b.total,0))+'</span></div><div class="admin-volume-chart">'+bars+'</div></section><section class="admin-section admin-quick-summary"><div class="admin-section-head"><h3>Payment health</h3><span class="admin-status '+(deposits.some(x=>x.status==='pending')?'pending':'succeeded')+'">'+(deposits.some(x=>x.status==='pending')?'IN PROGRESS':'STABLE')+'</span></div><div class="admin-health-row"><span>Successful</span><b>'+deposits.filter(x=>x.status==='succeeded').length+'</b></div><div class="admin-health-row"><span>Pending</span><b>'+deposits.filter(x=>x.status==='pending').length+'</b></div><div class="admin-health-row"><span>Failed</span><b>'+deposits.filter(x=>x.status==='failed').length+'</b></div><div class="admin-health-row"><span>Active records</span><b>'+Number(d.depositCount||deposits.length)+'</b></div></section></div>'+
    '<section class="admin-section"><div class="admin-section-head"><div><h3>Merchant withdrawals</h3><p>Verified merchant settlement balance</p></div><span class="admin-status '+(verified?'succeeded':'pending')+'">'+(verified?'BALANCE VERIFIED':'PAYOUTS LOCKED')+'</span></div><div class="admin-funds-value">'+(verified?fmt(funds.available_kes):'KSh 0.00')+'</div><p>'+(verified?'Source: '+safe(funds.source)+' · Verified '+new Date(funds.verified_at).toLocaleString():'No live merchant settlement feed is connected. Successful deposit totals are not the same as cash available to withdraw.')+'</p><div class="admin-payout-form"><label for="admin-payout-amount">WITHDRAWAL AMOUNT (KES)</label><input id="admin-payout-amount" type="number" min="1" step="1" placeholder="Enter amount" disabled><label for="admin-payout-destination">PAYOUT DESTINATION</label><input id="admin-payout-destination" type="text" placeholder="Merchant payout account" disabled><button class="admin-payout-disabled" type="button" disabled>Withdraw merchant funds</button></div><small>Only this administrator can initiate withdrawals. Payout controls unlock after Safaricom production payout approval and verified merchant settlement are connected.</small></section>'+
    '<section class="admin-section admin-payment-section"><div class="admin-section-head"><div><h3>Payment transactions</h3><p>Search, filter and manage customer deposit records.</p></div><button type="button" class="admin-remove-btn" data-archive-all>Clear all deposit history</button></div><div class="admin-table-tools"><input id="admin-deposit-search" type="search" placeholder="Search name, email, phone or receipt…" aria-label="Search deposit records"><select id="admin-status-filter" aria-label="Filter by payment status"><option value="all">All statuses</option><option value="succeeded">Successful</option><option value="pending">Pending</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option><option value="reversed">Reversed</option></select><span id="admin-visible-count">'+deposits.length+' records</span></div><p class="admin-archive-note">Removed records disappear from this active list, but original payment data is retained securely for audit and financial reconciliation.</p><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Customer</th><th>Phone</th><th>Amount</th><th>Status</th><th>M-PESA receipt</th><th>Date & time</th><th>Actions</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7">No active deposit records.</td></tr>')+'</tbody></table></div></section>'+
    '<section class="admin-section"><div class="admin-section-head"><div><h3>Security & audit</h3><p>Administrator actions and record changes.</p></div></div><div id="admin-audit-list" class="page-copy">Loading audit history…</div></section>';
+  const shareCreate=$('admin-create-deposit-share');
+  const shareCopy=$('admin-copy-deposit-share');
+  const shareRevoke=$('admin-revoke-deposit-share');
+  const shareUrl=$('admin-deposit-share-url');
+  const shareStatus=$('admin-deposit-share-status');
+  const shareStorageKey='cm_deposit_share_link';
+  const refreshDepositShareStatus=async()=>{
+   try{
+    const status=await api('/api/admin/deposit-share-link/status');
+    let saved=null;try{saved=JSON.parse(localStorage.getItem(shareStorageKey)||'null')}catch{}
+    if(status.active){
+     if(saved?.url&&saved.created_at===status.created_at){shareUrl.value=saved.url;shareCopy.disabled=false;shareStatus.textContent='Your active share link is ready to copy.';}
+     else{shareUrl.value='';shareCopy.disabled=true;shareStatus.textContent='A share link is already active. This device does not have its URL; generate a new link to rotate it.';}
+     shareRevoke.disabled=false;shareCreate.textContent='Generate new link';
+    }else{
+     shareUrl.value='';shareCopy.disabled=true;shareRevoke.disabled=true;shareCreate.textContent='Generate share link';
+     shareStatus.textContent='No shared dashboard link is active.';
+     localStorage.removeItem(shareStorageKey);
+    }
+   }catch(error){shareStatus.textContent='Could not check the share link: '+error.message;}
+  };
+  shareCreate?.addEventListener('click',async()=>{
+   shareCreate.disabled=true;shareCreate.textContent='Generating…';shareStatus.textContent='Creating a secure read-only link…';
+   try{
+    const result=await api('/api/admin/deposit-share-link',{method:'POST',body:'{}'});
+    shareUrl.value=result.url;shareCopy.disabled=false;shareRevoke.disabled=false;
+    try{localStorage.setItem(shareStorageKey,JSON.stringify({url:result.url,created_at:result.created_at}))}catch{}
+    shareStatus.textContent=result.message||'Share link created. Copy it and send it to your chosen viewers.';
+   }catch(error){shareStatus.textContent=error.message||'Could not generate the share link.';}
+   finally{shareCreate.disabled=false;shareCreate.textContent='Generate new link';}
+  });
+  shareCopy?.addEventListener('click',async()=>{
+   if(!shareUrl.value)return;
+   try{await navigator.clipboard.writeText(shareUrl.value);shareStatus.textContent='Link copied. You can now share it.';}
+   catch{shareUrl.focus();shareUrl.select();const copied=document.execCommand('copy');shareStatus.textContent=copied?'Link copied. You can now share it.':'Select and copy the link above.';}
+  });
+  shareRevoke?.addEventListener('click',async()=>{
+   if(!confirm('Revoke the shared deposit dashboard link? Anyone using it will lose access.'))return;
+   shareRevoke.disabled=true;shareStatus.textContent='Revoking shared link…';
+   try{
+    await api('/api/admin/deposit-share-link/revoke',{method:'POST',body:'{}'});
+    shareUrl.value='';shareCopy.disabled=true;shareRevoke.disabled=true;
+    try{localStorage.removeItem(shareStorageKey)}catch{}
+    shareStatus.textContent='The shared dashboard link has been revoked.';
+    shareCreate.textContent='Generate share link';
+   }catch(error){shareRevoke.disabled=false;shareStatus.textContent=error.message||'Could not revoke the link.';}
+  });
+  await refreshDepositShareStatus();
   const inviteForm=$('admin-invite-form');
   const inviteInput=$('admin-invite-email');
   const inviteButton=$('admin-invite-submit');
