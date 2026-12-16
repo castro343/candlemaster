@@ -1409,9 +1409,29 @@ async function loadAdminDashboard(){
    const list=$('admin-user-list');
    if(!list)return;
    try{
-    const result=await api('/api/admin/users');
+    const [result,identity]=await Promise.all([api('/api/admin/users'),api('/api/admin/me')]);
     const admins=Array.isArray(result.admins)?result.admins:[];
-    list.innerHTML=admins.length?admins.map(user=>'<div class="admin-user-row"><div><strong>'+safe(user.email||'Unknown email')+'</strong><small>Added '+(user.created_at?new Date(user.created_at).toLocaleDateString():'—')+'</small></div><span class="admin-status '+(user.email_confirmed_at?'succeeded':'pending')+'">'+(user.email_confirmed_at?'ACTIVE':'INVITED')+'</span></div>').join(''):'No administrator accounts were returned.';
+    const canManageAdmins=identity.isSupremeAdmin===true;
+    list.innerHTML=admins.length?admins.map(user=>{
+     const isOwner=String(user.email||'').trim().toLowerCase()==='candlemaster.admin@gmail.com';
+     const pending=!user.email_confirmed_at;
+     const action=canManageAdmins&&!isOwner?(pending?'<button type="button" class="admin-remove-btn secondary" data-cancel-admin-invite="'+safe(user.id)+'">Cancel invite</button>':'<button type="button" class="admin-remove-btn" data-remove-admin="'+safe(user.id)+'">Remove admin</button>'):'';
+     return '<div class="admin-user-row"><div><strong>'+safe(user.email||'Unknown email')+(isOwner?' · SUPREME ADMIN':'')+'</strong><small>Added '+(user.created_at?new Date(user.created_at).toLocaleDateString():'—')+'</small></div><span class="admin-status '+(pending?'pending':'succeeded')+'">'+(pending?'PENDING INVITE':'ACTIVE')+'</span>'+action+'</div>';
+    }).join(''):'No administrator accounts were returned.';
+    list.querySelectorAll('[data-cancel-admin-invite]').forEach(button=>button.addEventListener('click',async()=>{
+     const id=button.dataset.cancelAdminInvite;
+     if(!confirm('Cancel this pending invitation? The invited account will be deleted and the invitation link will no longer work.'))return;
+     button.disabled=true;
+     try{const response=await api('/api/admin/invitations/'+encodeURIComponent(id)+'/cancel',{method:'POST',body:'{}'});inviteStatus.textContent='Pending invitation cancelled for '+response.email+'.';await refreshAdminUsers();}
+     catch(error){button.disabled=false;inviteStatus.textContent=error.message||'Could not cancel invitation.';}
+    }));
+    list.querySelectorAll('[data-remove-admin]').forEach(button=>button.addEventListener('click',async()=>{
+     const id=button.dataset.removeAdmin;
+     if(!confirm('Remove administrator access from this person? Their login account and customer data will remain, but they will lose the admin dashboard.'))return;
+     button.disabled=true;
+     try{const response=await api('/api/admin/admins/'+encodeURIComponent(id)+'/remove',{method:'POST',body:'{}'});inviteStatus.textContent='Administrator access removed for '+response.email+'. Their account was not deleted.';await refreshAdminUsers();}
+     catch(error){button.disabled=false;inviteStatus.textContent=error.message||'Could not remove administrator access.';}
+    }));
    }catch(error){list.textContent='Could not load administrator accounts: '+error.message;}
   };
   inviteForm?.addEventListener('submit',async event=>{
