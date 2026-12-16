@@ -1,5 +1,8 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import {SUPABASE_URL,SUPABASE_KEY,API_BASE} from './config.js?v=auth-fix-20261211';
+const initialAuthQuery=new URLSearchParams(window.location.search);
+const initialAuthHash=new URLSearchParams(window.location.hash.replace(/^#/,'').replace(/^\//,''));
+let inviteFlow=initialAuthQuery.get('auth')==='invite'||initialAuthQuery.get('type')==='invite'||initialAuthHash.get('type')==='invite';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
 let tradeInProgress=false,session=null,accountProfile=null,currentPageId='home',accountSettingsExpanded=false,walletUsd=1000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',chartSymbol='BTC/USDT',price=null,lastQuoteAt=0,displayCurrency='KES',headerCurrency='KES',kesPerUsd=null,exchangeRates={USD:1},quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,lastCandle=null,chartData=[];
 const money=n=>{if(!Number.isFinite(kesPerUsd)||kesPerUsd<=0)return'KSh —';const v=Number(n||0)*kesPerUsd;return'KSh '+v.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})};
@@ -213,6 +216,15 @@ async function showSession(s){
   historyLoading.trades=false;historyLoading.deposits=false;historyLoading.withdrawals=false;
  }
  session=s;
+ // Invitation links create the Auth user before the recipient chooses a password.
+ // Keep the verified invitation session on this form until a password is set.
+ if(inviteFlow&&s){
+  $('auth').classList.remove('hidden');
+  if(authMode!=='invite')setAuthMode('invite');
+  $('email').value=String(s.user?.email||'');
+  $('auth-message').textContent='Your administrator invitation is verified. Choose a password to activate your account.';
+  return;
+ }
  // A recovery link creates a valid session, but must keep the password form
  // visible instead of letting the normal sign-in handler open the dashboard.
  if(recoveryFlow&&s){
@@ -267,14 +279,14 @@ async function showSession(s){
 }
 let authMode='register',recoveryFlow=false;
 function friendlyAuthError(error,mode=authMode){const raw=String(error?.message||'').toLowerCase();if(raw.includes('invalid login')||raw.includes('invalid credentials'))return 'Email or password is incorrect. Please try again.';if(raw.includes('email not confirmed'))return 'Please confirm your email address before signing in.';if(raw.includes('already registered')||raw.includes('already been registered'))return 'An account with this email already exists. Please log in instead.';if(raw.includes('password should be')||raw.includes('at least 6'))return 'Your password must contain at least 6 characters.';if(raw.includes('rate limit')||raw.includes('too many requests'))return 'Too many attempts. Please wait a moment and try again.';if(raw.includes('network')||raw.includes('fetch'))return 'Connection problem. Check your internet and try again.';if(raw.includes('user not found'))return 'We could not find an account with those details.';return mode==='register'?'We could not create your account right now. Please check your details and try again.':mode==='recovery'?'We could not reset your password. Please request a new reset link and try again.':'We could not sign you in. Please check your details and try again.';}
-function setAuthBusy(busy,label='Please wait…'){const button=$('auth-submit');if(!button)return;button.disabled=busy;button.innerHTML=busy?'<span class="auth-button-spinner" aria-hidden="true"></span><span>'+safe(label)+'</span>':(authMode==='register'?'Create Account':authMode==='recovery'?'Reset Password':'Log In');}
+function setAuthBusy(busy,label='Please wait…'){const button=$('auth-submit');if(!button)return;button.disabled=busy;button.innerHTML=busy?'<span class="auth-button-spinner" aria-hidden="true"></span><span>'+safe(label)+'</span>':(authMode==='register'?'Create Account':authMode==='recovery'?'Reset Password':authMode==='invite'?'Set Password & Activate':'Log In');}
 function setAuthMode(mode){
- authMode=['login','recovery'].includes(mode)?mode:'register';
- const registering=authMode==='register',recovering=authMode==='recovery';
+ authMode=['login','recovery','invite'].includes(mode)?mode:'register';
+ const registering=authMode==='register',recovering=authMode==='recovery',inviting=authMode==='invite';
  $('auth').classList.toggle('auth-recovery',recovering);
- $('email-field').classList.toggle('hidden',recovering);$('email').required=!recovering;
- $('auth-title').textContent=registering?'Create your account':recovering?'Choose a new password':'Welcome back';
- $('auth-submit').textContent=registering?'Create Account':recovering?'Reset Password':'Log In';
+ $('email-field').classList.toggle('hidden',recovering);$('email').required=!recovering;$('email').readOnly=inviting;
+ $('auth-title').textContent=registering?'Create your account':recovering?'Choose a new password':inviting?'Accept your administrator invitation':'Welcome back';
+ $('auth-submit').textContent=registering?'Create Account':recovering?'Reset Password':inviting?'Set Password & Activate':'Log In';
  $('register-fields').classList.toggle('hidden',!registering);
  $('confirm-password-field').classList.toggle('hidden',!registering&&!recovering);
  $('terms-row').classList.toggle('hidden',!registering);
@@ -282,14 +294,14 @@ function setAuthMode(mode){
  $('confirm-password').required=registering||recovering;$('terms-accepted').required=registering;
  $('auth-mode-register').classList.toggle('active',registering);
  $('auth-mode-login').classList.toggle('active',!registering&&!recovering);
- $('auth-mode-register').classList.toggle('hidden',recovering);
- $('auth-mode-login').classList.toggle('hidden',recovering);
+ $('auth-mode-register').classList.toggle('hidden',recovering||inviting);
+ $('auth-mode-login').classList.toggle('hidden',recovering||inviting);
  $('forgot-password').classList.toggle('hidden',authMode!=='login');
  $('auth-switch-prompt').textContent=registering?'Already have an account?':recovering?'Already reset it?':'New to CANDLEMASTER?';
  $('auth-switch-action').textContent=registering?'Log In':recovering?'Back to Log In':'Create Account';
- $('auth-switch-copy')?.classList.toggle('hidden',false);
- $('password').autocomplete=registering||recovering?'new-password':'current-password';
- $('password').placeholder=recovering?'Enter your new password':'At least 6 characters';
+ $('auth-switch-copy')?.classList.toggle('hidden',inviting);
+ $('password').autocomplete=registering||recovering||inviting?'new-password':'current-password';
+ $('password').placeholder=recovering?'Enter your new password':inviting?'Create a password for your admin account':'At least 6 characters';
  $('password').required=true;
  $('confirm-password').placeholder=recovering?'Confirm your new password':'Re-enter your password';
  $('auth-message').textContent='';
@@ -317,11 +329,21 @@ function wirePasswordToggle(inputId,buttonId){
 wirePasswordToggle('password','toggle-password');wirePasswordToggle('confirm-password','toggle-confirm-password');
 $('auth-form').onsubmit=async e=>{
  e.preventDefault();
- const button=$('auth-submit');setAuthBusy(true,authMode==='register'?'Creating account…':authMode==='recovery'?'Updating password…':'Signing in…');
+ const button=$('auth-submit');setAuthBusy(true,authMode==='register'?'Creating account…':authMode==='recovery'?'Updating password…':authMode==='invite'?'Activating administrator account…':'Signing in…');
  $('auth-message').textContent='';
  try{
   const email=$('email').value.trim(),password=$('password').value;
-  if(authMode==='recovery'){
+  if(authMode==='invite'){
+   if(!inviteFlow||!session?.user)throw Error('This invitation link is no longer active. Ask your administrator to send a fresh invitation.');
+   if(password.length<6)throw Error('Your password must contain at least 6 characters.');
+   if(password!==$('confirm-password').value)throw Error('Your passwords do not match.');
+   const {data,error}=await supabase.auth.updateUser({password});if(error)throw error;
+   if(data?.user&&session)session={...session,user:data.user};
+   inviteFlow=false;history.replaceState(null,'',window.location.pathname);
+   $('password').value='';$('confirm-password').value='';$('auth').classList.add('hidden');
+   $('auth-message').textContent='Your administrator account is active. Welcome to CANDLEMASTER54.';
+   await showSession(session);
+  }else if(authMode==='recovery'){
    if(!recoveryFlow)throw Error('This password reset link is not active. Please request a fresh reset email.');
    if(password.length<6)throw Error('Your new password must contain at least 6 characters.');
    if(password!==$('confirm-password').value)throw Error('Your new passwords do not match.');
