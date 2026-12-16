@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080F1C">
+<meta name="robots" content="noindex,nofollow">
+<title>Shared Deposit Dashboard · CANDLEMASTER54</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/deposits.css?v=1">
+</head>
+<body>
+<main class="share-shell">
+  <header class="share-header">
+    <a class="share-brand" href="/" aria-label="CANDLEMASTER54"><span class="brand-mark">CM</span><span>CANDLEMASTER<span class="brand-54">54</span></span></a>
+    <span class="read-only-pill"><i></i> READ-ONLY REPORT</span>
+  </header>
+  <section class="share-intro">
+    <p class="eyebrow">PAYMENT TRANSPARENCY</p>
+    <h1>Deposit Dashboard</h1>
+    <p>Verified customer deposits, arranged from newest to oldest.</p>
+  </section>
+  <section id="share-state" class="share-state" role="status" aria-live="polite">Loading the shared deposit report…</section>
+  <section id="share-report" class="hidden">
+    <div class="share-stats">
+      <article class="share-stat"><span>SUCCESSFUL DEPOSITS</span><strong id="share-count">0</strong><small>Confirmed transactions</small></article>
+      <article class="share-stat"><span>TOTAL RECEIVED</span><strong id="share-total">KSh 0</strong><small>Successful deposits only</small></article>
+    </div>
+    <section class="share-list-card">
+      <div class="share-list-head"><div><h2>Deposit records</h2><p>Customer names are partially masked for privacy.</p></div><span id="share-updated">—</span></div>
+      <div class="share-table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Customer</th><th>Amount</th><th>Date &amp; time</th><th>Status</th></tr></thead>
+          <tbody id="share-deposit-rows"></tbody>
+        </table>
+      </div>
+      <div id="share-empty" class="share-empty hidden">No successful deposits have been recorded yet.</div>
+    </section>
+    <p class="share-footnote">This is a read-only shared report. Phone numbers, email addresses and full payment references are not shown.</p>
+  </section>
+  <footer class="share-footer">CANDLEMASTER54 · Shared financial report</footer>
+</main>
+<script type="module" src="/deposits.js?v=1"></script>
+</body>
+</html>
