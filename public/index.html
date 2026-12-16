@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" href="/branding/logo/logo.png"><link rel="stylesheet" href="style.css?v=help-centre-ticket-redesign-20261216">
+<link rel="icon" type="image/png" href="/branding/logo/logo.png"><link rel="stylesheet" href="style.css?v=account-settings-system-20261216">
 </head>
 <body class="auth-required">
 <div id="brand-loading-screen" class="brand-loading-screen" role="status" aria-live="polite" aria-label="Loading CANDLEMASTER54">
@@ -70,7 +70,7 @@
     <div class="drawer-user-copy"><strong id="drawer-name">Guest account</strong><small id="drawer-balance">KSh —</small><span id="drawer-email" class="visually-hidden">Sign in to continue</span></div>
   </section>
   <nav class="drawer-nav" aria-label="Account navigation">
-    <button type="button" data-page="profile" data-menu-label="Account settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/></svg><span>Account settings</span><i>›</i></button>
+    <button type="button" id="account-settings-toggle" class="drawer-account-settings-toggle" aria-expanded="false" aria-controls="account-settings-submenu"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/></svg><span>Account Settings</span><i class="drawer-settings-chevron">›</i></button><div id="account-settings-submenu" class="drawer-submenu" aria-hidden="true" inert><button type="button" class="drawer-submenu-item" data-page="change-name"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>Change Name</span><i>›</i></button><button type="button" class="drawer-submenu-item" data-page="change-password"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 2 2-2 2 2 2-3 3-2-2-2 2"/></svg><span>Change Password</span><i>›</i></button><button type="button" class="drawer-submenu-item" data-page="change-phone"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M10 18.5h4"/></svg><span>Change Phone Number</span><i>›</i></button></div>
     <button type="button" data-page="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>Profile</span><i>›</i></button>
     <button type="button" data-page="deposit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.7-.8-1.8-1.2-3.1-1.2-1.7 0-2.9.8-2.9 2s1 1.8 2.8 2.2l.8.2c1.8.4 2.8 1 2.8 2.3 0 1.4-1.3 2.4-3.2 2.4-1.4 0-2.7-.5-3.5-1.5M12 5.5v13"/></svg><span>Deposit</span><i>›</i></button>
     <button type="button" data-page="withdraw"><svg viewBox="0 0 24 24"><path d="m21 3-7.2 18-3.9-7.1L3 10zM21 3 9.9 13.9"/></svg><span>Withdraw</span><i>›</i></button>
@@ -191,6 +191,6 @@
   </div>
 </section>
 <footer><span>© CANDLEMASTER54</span><span></span></footer>
-<script type="module" src="script.js?v=help-centre-more-nav-20261216"></script>
+<script type="module" src="script.js?v=account-settings-system-20261216"></script>
 </body>
 </html>
