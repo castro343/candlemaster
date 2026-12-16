@@ -883,24 +883,6 @@ function initWithdrawalPage(){
 }
 
 
-function initProfilePhoneUpdate(){
- const input=$('profile-phone-number'),button=$('profile-phone-save'),status=$('profile-phone-status');
- if(!input||!button)return;
- button.addEventListener('click',async()=>{
-  const digits=String(input.value||'').replace(/\D/g,'');
-  if(!/^[17]\d{8}$/.test(digits)){if(status)status.textContent='Enter a valid Kenyan number with 9 digits after +254.';return;}
-  if(button.dataset.saving==='true')return;
-  button.dataset.saving='true';button.disabled=true;button.textContent='Updating…';
-  try{
-   const {data,error}=await supabase.auth.updateUser({data:{...session.user.user_metadata,phone_e164:'+254'+digits}});
-   if(error)throw error;
-   if(data?.user&&session)session.user=data.user;
-   if(status)status.textContent='Your registered phone number has been updated.';const phoneText=profilePhoneDisplay();document.querySelectorAll('.profile-identity-copy>p').forEach(el=>el.textContent=phoneText);const phoneCard=document.querySelectorAll('.profile-info-card strong')[1];if(phoneCard)phoneCard.textContent=phoneText;
-  }catch(error){if(status)status.textContent='Could not update your phone number: '+(error.message||'Please try again.');}
-  finally{delete button.dataset.saving;button.disabled=false;button.textContent='Update phone number';}
- });
-}
-
 function profilePhoneDisplay(){
  const raw=String(accountProfile?.phone_e164||session?.user?.user_metadata?.phone_e164||session?.user?.user_metadata?.phone||'').trim();
  const digits=raw.replace(/\D/g,'');
@@ -1415,7 +1397,7 @@ async function openPage(id){
  
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));
-$('back-home').onclick=()=>{if(currentPageId!=='home'&&!confirmAccountPageLeave())return;currentPageId='home';accountProfile=accountProfile;document.body.classList.remove('profile-page-active','history-page-active','bonus-page-active','support-page-active','account-settings-page-active','account-change-name-active','account-change-password-active','account-change-phone-active');$('ai-scanner-float')?.classList.remove('hidden');if(document.body.classList.contains('admin-mode'))return;$('subpage').classList.remove('active');$('home-page').classList.add('active');document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('[data-home]').forEach(b=>b.classList.add('active'));};document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('back-home').click()}));
+$('back-home').onclick=()=>{if(currentPageId!=='home'&&!confirmAccountPageLeave())return;currentPageId='home';document.body.classList.remove('profile-page-active','history-page-active','bonus-page-active','support-page-active','account-settings-page-active','account-change-name-active','account-change-password-active','account-change-phone-active');$('ai-scanner-float')?.classList.remove('hidden');if(document.body.classList.contains('admin-mode'))return;$('subpage').classList.remove('active');$('home-page').classList.add('active');document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('[data-home]').forEach(b=>b.classList.add('active'));};document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('back-home').click()}));
 function applyTheme(light){
  document.documentElement.classList.toggle('light',light);
  document.body.classList.toggle('light',light);
