@@ -132,6 +132,9 @@ async function refreshMarketSentiment(){
   }
   const bullish=Math.max(0,Math.min(100,Math.round(bullishPressure*100)));
   const bearish=100-bullish;
+  const bullishPercent=$('sentiment-bullish-percent'),bearishPercent=$('sentiment-bearish-percent');
+  if(bullishPercent)bullishPercent.textContent=bullish+'%';
+  if(bearishPercent)bearishPercent.textContent=bearish+'%';
   const green=$('sentiment-bullish-fill'),red=$('sentiment-bearish-fill');
   if(green)green.style.height=bullish+'%';
   if(red)red.style.height=bearish+'%';
