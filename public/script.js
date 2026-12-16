@@ -1345,10 +1345,10 @@ async function loadAdminDashboard(){
   };
   inviteForm?.addEventListener('submit',async event=>{
    event.preventDefault();
-   const emails=[...new Set(String(inviteInput?.value||'').split(/[\\s,;]+/).map(value=>value.trim().toLowerCase()).filter(Boolean))];
+   const emails=[...new Set(String(inviteInput?.value||'').split(/[\s,;]+/).map(value=>value.trim().toLowerCase()).filter(Boolean))];
    if(!emails.length||!inviteForm.reportValidity())return;
    if(emails.length>25){if(inviteStatus)inviteStatus.textContent='You can invite up to 25 people at a time.';return;}
-   const invalid=emails.filter(email=>email.length>254||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email));
+   const invalid=emails.filter(email=>email.length>254||!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email));
    if(invalid.length){if(inviteStatus)inviteStatus.textContent='Check these email addresses: '+invalid.join(', ');return;}
    if(inviteButton){inviteButton.disabled=true;inviteButton.textContent='Sending '+emails.length+'…';}
    if(inviteStatus)inviteStatus.textContent='';
@@ -1357,7 +1357,7 @@ async function loadAdminDashboard(){
     const sent=Array.isArray(result.results)?result.results.filter(item=>item.invited).length:0;
     const failed=Array.isArray(result.results)?result.results.filter(item=>!item.invited):[];
     if(inviteStatus)inviteStatus.textContent=sent+' invitation(s) sent.'+(failed.length?' '+failed.map(item=>item.email+': '+item.error).join(' | '):' All invitations processed successfully.');
-    if(inviteInput)inviteInput.value=failed.map(item=>item.email).join('\\n');
+    if(inviteInput)inviteInput.value=failed.map(item=>item.email).join('\n');
     await refreshAdminUsers();
    }catch(error){
     if(inviteStatus)inviteStatus.textContent=error.message||'Could not send administrator invitation.';
