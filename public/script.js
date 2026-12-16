@@ -1130,6 +1130,53 @@ function initBonusPage(){
  input.addEventListener('input',()=>{input.value=input.value.toUpperCase().replace(/\s/g,'');message.textContent='';});
  button.addEventListener('click',()=>{if(!input.value.trim()){message.textContent='Enter a promo code first.';input.focus();return;}message.textContent='Invalid or expired code';});
 }
+function renderSupportPage(){
+ return '<div class="support-page-layout">'+
+  '<section class="support-ticket-card"><h2>Open a New Ticket</h2><form id="support-ticket-form" novalidate>'+
+   '<div class="support-field"><label for="support-category">CATEGORY</label><select id="support-category" required><option value="">Select a category...</option><option>Account Issues</option><option>Deposits</option><option>Withdrawals</option><option>Trading Issues</option><option>Technical Problems</option><option>Bonuses and Promotions</option><option>Other</option></select></div>'+
+   '<div class="support-field"><label for="support-subject">SUBJECT</label><input id="support-subject" type="text" maxlength="120" required placeholder="Brief description of your issue" autocomplete="off"></div>'+
+   '<div class="support-field support-message-field"><label for="support-message">MESSAGE</label><textarea id="support-message" maxlength="2000" required placeholder="Describe your issue in detail. Include any relevant transaction IDs or amounts."></textarea><div class="support-counter" id="support-message-counter">0/2000</div></div>'+
+   '<button class="support-submit-btn" id="support-submit" type="submit">Submit Ticket</button><p class="support-form-feedback" id="support-form-feedback" role="status" aria-live="polite"></p>'+
+  '</form></section>'+
+  '<section class="support-info-card"><div class="support-info-heading"><div><h2>Your Recent Tickets</h2><p>Track the support requests you have submitted.</p></div><span class="support-history-icon" aria-hidden="true">⌁</span></div><div id="support-ticket-history" class="support-ticket-history"><p class="support-history-empty">Loading your tickets…</p></div></section>'+
+ '</div>';
+}
+async function loadSupportTickets(){
+ const root=$('support-ticket-history');if(!root)return;
+ root.innerHTML='<p class="support-history-empty">Loading your tickets…</p>';
+ try{
+  const data=await api('/api/support/tickets');
+  const tickets=Array.isArray(data.tickets)?data.tickets:[];
+  if(!tickets.length){root.innerHTML='<p class="support-history-empty">You have not submitted any support tickets yet.</p>';return;}
+  root.innerHTML=tickets.map(ticket=>{
+   const status=String(ticket.status||'open').replace(/_/g,' ');
+   const date=ticket.created_at?new Date(ticket.created_at).toLocaleString():'';
+   return '<article class="support-ticket-row"><div class="support-ticket-row-top"><strong>'+safe(ticket.subject)+'</strong><span class="support-ticket-status '+safe(ticket.status||'open')+'">'+safe(status)+'</span></div><p>'+safe(ticket.category)+' · '+safe(date)+'</p><small>Ticket #'+safe(String(ticket.id||'').slice(0,8).toUpperCase())+'</small></article>';
+  }).join('');
+ }catch(error){root.innerHTML='<p class="support-history-empty support-history-error">'+safe(error.message||'Could not load your support tickets.')+'</p>';}
+}
+function initSupportPage(){
+ const form=$('support-ticket-form'),category=$('support-category'),subject=$('support-subject'),message=$('support-message'),counter=$('support-message-counter'),button=$('support-submit'),feedback=$('support-form-feedback');
+ if(!form||!category||!subject||!message||!counter||!button||!feedback)return;
+ message.addEventListener('input',()=>{counter.textContent=message.value.length+'/2000';});
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();feedback.textContent='';feedback.className='support-form-feedback';
+  if(!category.value||subject.value.trim().length<3||message.value.trim().length<10){
+   feedback.textContent='Please complete the category, subject and message before submitting.';feedback.classList.add('error');
+   if(!category.value)category.focus();else if(subject.value.trim().length<3)subject.focus();else message.focus();return;
+  }
+  if(subject.value.trim().length>120||message.value.length>2000){feedback.textContent='Please check the subject and message length.';feedback.classList.add('error');return;}
+  button.disabled=true;button.textContent='Submitting…';
+  try{
+   const result=await api('/api/support/tickets',{method:'POST',body:JSON.stringify({category:category.value,subject:subject.value.trim(),message:message.value.trim()})});
+   if(!result.ticket?.id)throw Error('The server did not confirm that your ticket was saved. Please try again.');
+   feedback.textContent='Your ticket has been submitted successfully. Our team will review it shortly.';feedback.classList.add('success');
+   form.reset();counter.textContent='0/2000';await loadSupportTickets();
+  }catch(error){feedback.textContent=error.message||'Your ticket could not be submitted. Please try again.';feedback.classList.add('error');}
+  finally{button.disabled=false;button.textContent='Submit Ticket';}
+ });
+ loadSupportTickets();
+}
 function pageContent(id){
  if(id==='profile')return renderProfilePage();
  if(id==='withdraw')return renderWithdrawalPage();
@@ -1137,7 +1184,7 @@ function pageContent(id){
  if(id==='deposit')return renderDepositPage();
  if(id==='admin')return '<div id="admin-dashboard" class="admin-dashboard"><div class="status-note">Loading administrator data…</div></div>';
  if(id==='referrals')return renderReferralPage();
- if(id==='support')return '<div class="page-copy"><h3>Account support</h3><p>Support messaging is not connected in this release.</p></div>';
+ if(id==='support')return renderSupportPage();
  if(id==='bonus')return renderBonusPage();
  if(id==='how-to-trade')return '<div class="page-copy"><h3>Order workflow</h3><p>Select an instrument and timeframe, choose BUY or SELL, then enter a stake within the displayed limits. Demo orders settle after six seconds using the existing simulated reward engine.</p><p>Market prices are reference data. Live-money order execution is not enabled.</p></div>';
  return '<div class="status-note">This section is not available.</div>';
@@ -1226,18 +1273,19 @@ async function openPage(id){
  document.body.classList.toggle('affiliate-page-active',id==='referrals');
  document.body.classList.toggle('history-page-active',id==='history');
  document.body.classList.toggle('bonus-page-active',id==='bonus');
+ document.body.classList.toggle('support-page-active',id==='support');
  $('ai-scanner-float')?.classList.toggle('hidden',id!=='home');
  if(document.body.classList.contains('admin-mode')&&id!=='admin')return;
  showDrawer(false);$('home-page').classList.remove('active');$('subpage').classList.add('active');
  $('back-home').classList.toggle('hidden',document.body.classList.contains('admin-mode'));
- $('subpage-title').textContent=document.body.classList.contains('admin-mode')?'Administration':pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?'Merchant payments, customer deposits and account security.':pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='history')initHistoryPage();if(id==='profile'){initProfilePhoneUpdate();$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>$('back-home').click());}if(id==='deposit')initDepositPage();if(id==='bonus')initBonusPage();if(id==='withdraw')initWithdrawalPage();if(id==='referrals')initReferralPage();if(id==='admin'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
- $('withdraw-support-float')?.classList.toggle('hidden',!['home','withdraw','profile','referrals','history','bonus'].includes(id));
+ $('subpage-title').textContent=document.body.classList.contains('admin-mode')?'Administration':pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?'Merchant payments, customer deposits and account security.':pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='history')initHistoryPage();if(id==='profile'){initProfilePhoneUpdate();$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>$('back-home').click());}if(id==='deposit')initDepositPage();if(id==='bonus')initBonusPage();if(id==='support')initSupportPage();if(id==='withdraw')initWithdrawalPage();if(id==='referrals')initReferralPage();if(id==='admin'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
+ $('withdraw-support-float')?.classList.toggle('hidden',!['home','withdraw','profile','referrals','history','bonus','support'].includes(id));
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
  document.querySelectorAll('[data-home]').forEach(b=>b.classList.remove('active'));
  
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));
-$('back-home').onclick=()=>{document.body.classList.remove('profile-page-active','history-page-active','bonus-page-active');$('ai-scanner-float')?.classList.remove('hidden');if(document.body.classList.contains('admin-mode'))return;$('subpage').classList.remove('active');$('home-page').classList.add('active');document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('[data-home]').forEach(b=>b.classList.add('active'));};document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('back-home').click()}));
+$('back-home').onclick=()=>{document.body.classList.remove('profile-page-active','history-page-active','bonus-page-active','support-page-active');$('ai-scanner-float')?.classList.remove('hidden');if(document.body.classList.contains('admin-mode'))return;$('subpage').classList.remove('active');$('home-page').classList.add('active');document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('[data-home]').forEach(b=>b.classList.add('active'));};document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('back-home').click()}));
 function applyTheme(light){
  document.documentElement.classList.toggle('light',light);
  document.body.classList.toggle('light',light);
