@@ -2,7 +2,9 @@ import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import {SUPABASE_URL,SUPABASE_KEY,API_BASE} from './config.js?v=auth-fix-20261211';
 const initialAuthQuery=new URLSearchParams(window.location.search);
 const initialAuthHash=new URLSearchParams(window.location.hash.replace(/^#/,'').replace(/^\//,''));
-let inviteFlow=initialAuthQuery.get('auth')==='invite'||initialAuthQuery.get('type')==='invite'||initialAuthHash.get('type')==='invite';
+const invitationTokenHash=initialAuthQuery.get('token_hash')||initialAuthHash.get('token_hash');
+const invitationTokenType=initialAuthQuery.get('type')||initialAuthHash.get('type');
+let inviteFlow=initialAuthQuery.get('auth')==='invite'||invitationTokenType==='invite';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
 let tradeInProgress=false,session=null,accountProfile=null,currentPageId='home',accountSettingsExpanded=false,walletUsd=1000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',chartSymbol='BTC/USDT',price=null,lastQuoteAt=0,displayCurrency='KES',headerCurrency='KES',kesPerUsd=null,exchangeRates={USD:1},quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,lastCandle=null,chartData=[];
 const money=n=>{if(!Number.isFinite(kesPerUsd)||kesPerUsd<=0)return'KSh —';const v=Number(n||0)*kesPerUsd;return'KSh '+v.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})};
@@ -1559,7 +1561,25 @@ setAccountMode('demo');setSide('buy');refreshCurrencyLabels();renderWallet();loa
    if(button){button.disabled=false;button.textContent='Sign in'}
   }),0);
  }
-});window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.contains('active'))refreshPositions()},5000);
+});
+if(invitationTokenHash&&invitationTokenType==='invite'){
+  inviteFlow=true;
+  window.setTimeout(async()=>{
+    try{
+      const {data,error}=await supabase.auth.verifyOtp({token_hash:invitationTokenHash,type:'invite'});
+      if(error)throw error;
+      session=data.session||session;
+      history.replaceState(null,'',window.location.pathname);
+      if(session)await showSession(session);
+    }catch(error){
+      console.error('[admin invite verification]',error);
+      $('auth').classList.remove('hidden');
+      setAuthMode('invite');
+      $('auth-message').textContent='This invitation link could not be verified or has expired. Ask your administrator for a new invitation.';
+    }
+  },0);
+}
+window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.contains('active'))refreshPositions()},5000);
 
 
 // Hide the branded loading screen after the document and module scripts finish loading.
