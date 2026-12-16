@@ -203,6 +203,7 @@ async function refreshHistory(){const el=$('history-list');if(!el||!session)retu
 async function showSession(s){
  const nextHistoryUserId=s?.user?.id||null;
  if(nextHistoryUserId!==historyUserId){
+  accountProfile=null;
   historyUserId=nextHistoryUserId;
   historyData.trades=null;historyData.deposits=null;historyData.withdrawals=null;
   historyErrors.trades='';historyErrors.deposits='';historyErrors.withdrawals='';
@@ -762,7 +763,7 @@ function renderWithdrawalPage(){
   <section class="withdraw-form-card" id="withdraw-form-card">
    <div id="withdraw-mpesa-form">
     <label class="withdraw-label" for="withdraw-phone">M-PESA PHONE NUMBER</label><div class="withdraw-readonly-field" id="withdraw-phone">${safe(maskedPhone)}</div>
-    <p class="withdraw-help">Payment goes to the number on your account.</p><button class="withdraw-text-link" id="withdraw-update-phone" type="button">Update phone number</button>
+    <p class="withdraw-help">${isPhoneVerified?'This verified number is saved to your account.':'Verify an M-Pesa number in Account Settings before it can be used for withdrawals.'}</p><button class="withdraw-text-link" id="withdraw-update-phone" type="button">${isPhoneVerified?'Change phone number':'Verify phone number'}</button>
     <label class="withdraw-label" for="withdraw-amount">WITHDRAWAL AMOUNT (KES)</label><div class="withdraw-amount-field"><span>KSh</span><input id="withdraw-amount" type="number" inputmode="numeric" min="100" max="150000" step="1" placeholder="Enter amount"></div>
     <div class="withdraw-limits"><span>Min: KSh 100</span><span>Max: KSh 150,000</span></div>
     <div class="withdraw-receive-preview" id="withdraw-mpesa-preview" hidden aria-live="polite">You will receive via M-Pesa <strong id="withdraw-mpesa-preview-amount">KES 0</strong><span class="withdraw-preview-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
@@ -794,6 +795,7 @@ function renderWithdrawalPage(){
 }
 function initWithdrawalPage(){
  const root=$('withdraw-form-card');if(!root)return;
+ const phoneVerified=!!(accountProfile?.phone_e164&&accountProfile?.phone_verified_at);
  const mpesa=$('withdraw-mpesa-form'),bank=$('withdraw-bank-form');
  document.querySelectorAll('[data-withdraw-method]').forEach(button=>button.addEventListener('click',()=>{
   const isBank=button.dataset.withdrawMethod==='bank';
@@ -807,7 +809,7 @@ function initWithdrawalPage(){
   const raw=String(mpesaAmount?.value||'').trim(),n=Number(raw);
   const ok=raw!==''&&Number.isInteger(n)&&n>=100&&n<=150000;
   if(mpesaAmount)mpesaAmount.setCustomValidity(raw&&!ok?'Enter an amount between KSh 100 and KSh 150,000.':'');
-  if(mpesaSubmit)mpesaSubmit.disabled=!ok;
+  if(mpesaSubmit)mpesaSubmit.disabled=!ok||!phoneVerified;
   if(mpesaPreview)mpesaPreview.hidden=!ok;
   if(mpesaPreviewAmount&&ok)mpesaPreviewAmount.textContent='KES '+n.toLocaleString('en-KE');
   if(mpesaFeedback)mpesaFeedback.hidden=true;
