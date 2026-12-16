@@ -3030,3 +3030,88 @@ body.light.support-page-active,html.light body.support-page-active{background:#0
  .support-info-card{padding:20px 17px}
  .support-field textarea{font-size:14px}
 }
+
+
+/* Account Settings — expandable drawer and secure edit pages */
+.drawer-account-settings-toggle .drawer-settings-chevron{margin-left:auto;font-style:normal;font-size:21px;line-height:1;transform:rotate(0);transition:transform .22s ease;color:#91A0B2}
+.drawer-account-settings-toggle.expanded .drawer-settings-chevron{transform:rotate(90deg)}
+.drawer-submenu{display:grid;gap:2px;max-height:0;opacity:0;overflow:hidden;padding-left:17px;border-left:1px solid #2B3A4D;margin:0 0 0 21px;transition:max-height .28s ease,opacity .22s ease,margin .22s ease}
+.drawer-submenu.expanded{max-height:174px;opacity:1;margin-bottom:7px}
+.drawer-nav .drawer-submenu-item{min-height:39px;padding:8px 8px;gap:10px;border-radius:8px;color:#A5B0BF;font-size:14px}
+.drawer-nav .drawer-submenu-item span{font-size:14px}
+.drawer-nav .drawer-submenu-item svg{width:16px;height:16px;flex:0 0 16px;stroke:#8997A9;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.drawer-nav .drawer-submenu-item i{margin-left:auto;font-style:normal;color:#75849A;font-size:19px}
+.drawer-nav .drawer-submenu-item:hover,.drawer-nav .drawer-submenu-item.selected{background:#1B2B43;color:#EAF2FF}
+.drawer-nav .drawer-submenu-item.selected svg{stroke:#60A5FA}
+.drawer-nav .drawer-account-settings-toggle.expanded{background:#1A2A40;color:#F8FAFC}
+.drawer-nav .drawer-account-settings-toggle>i{margin-left:auto;font-style:normal;color:#8FA0B5}
+body.account-settings-page-active .main-shell{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+body.account-settings-page-active .subpage-head{display:none!important}
+body.account-settings-page-active .subpage-content{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;min-height:0!important;overflow:visible}
+.account-edit-shell{width:min(100%,680px);margin:0 auto;padding:0 19px 30px;color:#F8FAFC}
+.account-edit-topbar{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:48px;margin:0 0 21px}
+.account-edit-menu{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:11px;background:transparent;color:#E5EDF8}
+.account-edit-menu svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.account-edit-topbar>strong{color:#3B82F6;font-size:15px;letter-spacing:.045em;font-weight:850;white-space:nowrap}
+.account-edit-trading{border:0;background:transparent;color:#A9C7FF;font-size:11px;font-weight:800;letter-spacing:.06em;padding:9px 0 9px 8px;white-space:nowrap}
+.account-edit-back{display:inline-flex;align-items:center;border:0;background:transparent;color:#93B8FF;font-size:14px;font-weight:650;padding:4px 0;margin:0 0 23px}
+.account-edit-heading{margin:0 0 31px}
+.account-edit-heading h1{margin:0 0 9px;color:#F8FAFC;font-size:clamp(34px,9vw,42px);line-height:1.08;letter-spacing:-1.1px;font-weight:820}
+.account-edit-heading p{margin:0;color:#9CA3AF;font-size:15px;line-height:1.55}
+.account-edit-card{width:100%;padding:clamp(22px,6vw,32px);background:#121A2B;border:1px solid #263244;border-radius:20px;box-shadow:none}
+.account-edit-card form{display:grid;gap:15px}
+.account-edit-card label,.account-edit-field>label{display:block;color:#A1AAB9;font-size:12px;font-weight:800;letter-spacing:.075em;line-height:1.3}
+.account-edit-card input{width:100%;height:56px;min-width:0;padding:0 16px;background:#080F1C;border:1px solid #344256;border-radius:13px;color:#F8FAFC;font-family:inherit;font-size:16px;outline:none;box-shadow:none}
+.account-edit-card input::placeholder{color:#718096;opacity:1}
+.account-edit-card input:focus{border-color:#3B82F6;box-shadow:0 0 0 3px #2563EB22}
+.account-edit-help{margin:-4px 0 7px;color:#8995A6;font-size:12px;line-height:1.5}
+.account-edit-submit{width:100%;height:51px;border:0;border-radius:12px;background:#2563EB;color:#fff;font-size:15px;font-weight:800;letter-spacing:.01em;transition:background .16s ease,transform .15s ease,opacity .15s ease}
+.account-edit-submit:hover{background:#3477F4}
+.account-edit-submit:active{transform:scale(.99)}
+.account-edit-submit:disabled{opacity:.62;cursor:wait;transform:none}
+.account-edit-feedback{display:none;margin:0;padding:0;font-size:13px;line-height:1.55}
+.account-edit-feedback.success,.account-edit-feedback.error{display:block}
+.account-edit-feedback.success{color:#4ADE80}
+.account-edit-feedback.error{color:#FCA5A5}
+.account-edit-field{display:grid;gap:10px}
+.account-password-wrap{position:relative}
+.account-password-wrap input{padding-right:54px}
+.account-password-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:#8291A6}
+.account-password-toggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.account-password-toggle.visible{color:#60A5FA}
+.account-password-help{margin:-5px 0 0 1px}
+.account-phone-wrap{display:flex;align-items:center;gap:10px;height:56px;padding:0 14px;background:#080F1C;border:1px solid #344256;border-radius:13px}
+.account-phone-wrap:focus-within{border-color:#3B82F6;box-shadow:0 0 0 3px #2563EB22}
+.account-phone-wrap>span{color:#C7D2E2;font-size:15px;font-weight:700;white-space:nowrap}
+.account-phone-wrap input{height:52px;padding:0;border:0;background:transparent;box-shadow:none!important}
+.account-phone-wrap input:focus{border:0}
+.account-phone-state{margin:0;padding:11px 12px;border-radius:10px;background:#172235;color:#A8B4C5;font-size:12px;line-height:1.5}
+.account-phone-state.verified{color:#86EFAC;background:#10291D;border:1px solid #24543B}
+.account-phone-state.unverified{color:#FCD38D;background:#2B2112;border:1px solid #59401C}
+.account-otp-field[hidden]{display:none}
+.account-otp-field input{letter-spacing:.35em;font-weight:750}
+.account-profile-settings-link{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border:1px solid #263244;border-radius:12px;background:#080F1C;color:#DCE8F8;font-size:14px;font-weight:700;text-align:left}
+.account-profile-settings-link span{font-size:22px;color:#60A5FA}
+body.account-settings-page-active .withdraw-support-float{z-index:34;bottom:calc(84px + env(safe-area-inset-bottom))}
+body.account-settings-page-active .mobile-bottom-nav{z-index:33}
+body.account-settings-page-active #mobile-more.active{color:#2563EB}
+@media(max-width:520px){
+ .account-edit-shell{padding:0 19px 28px}
+ .account-edit-topbar{grid-template-columns:38px minmax(0,1fr) auto;gap:9px;margin-bottom:20px}
+ .account-edit-menu{width:36px;height:38px}
+ .account-edit-topbar>strong{font-size:14px}
+ .account-edit-trading{font-size:10px}
+ .account-edit-back{margin-bottom:22px;font-size:14px}
+ .account-edit-heading{margin-bottom:29px}
+ .account-edit-heading h1{font-size:39px}
+ .account-edit-heading p{font-size:15px}
+ .account-edit-card{padding:25px 21px;border-radius:19px}
+ .account-edit-card form{gap:15px}
+ .account-edit-card input{height:56px;font-size:15px}
+ .account-edit-submit{height:51px}
+}
+@media(max-width:360px){
+ .account-edit-shell{padding-left:14px;padding-right:14px}
+ .account-edit-card{padding:22px 17px}
+ .account-edit-heading h1{font-size:35px}
+}
