@@ -1267,7 +1267,7 @@ function initChangePhonePage(){
     otpRequested=true;otpWrap.hidden=false;button.textContent='Verify & Save Number';
     feedback.textContent='A 6-digit verification code has been sent to '+pendingPhone+'. Enter it below.';feedback.classList.add('success');otp.focus();return;
    }
-   const token=String(otp.value||'').trim();if(!/^\\d{6}$/.test(token)){feedback.textContent='Enter the 6-digit SMS verification code.';feedback.classList.add('error');otp.focus();return;}
+   const token=String(otp.value||'').trim();if(!/^\d{6}$/.test(token)){feedback.textContent='Enter the 6-digit SMS verification code.';feedback.classList.add('error');otp.focus();return;}
    button.textContent='Verifying…';
    const {data,error}=await supabase.auth.verifyOtp({phone:pendingPhone,token,type:'phone_change'});if(error)throw error;
    if(data?.session)session=data.session;else if(data?.user&&session)session.user=data.user;
