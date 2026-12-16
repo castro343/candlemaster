@@ -3170,3 +3170,6 @@ body.account-settings-page-active #mobile-more.active{color:#2563EB}
  .admin-invite-controls button{width:100%}
  .admin-user-row{align-items:flex-start}
 }
+
+/* Bulk administrator invitations */
+.admin-invite-form textarea{display:block;width:100%;min-height:104px;resize:vertical;background:#080f1c;color:#f1f5f9;border:1px solid #263548;border-radius:10px;padding:12px;line-height:1.5;outline:none}.admin-invite-form textarea:focus{border-color:#2563eb;box-shadow:0 0 0 2px #2563eb22}.admin-invite-hint{display:block;color:#94a3b8;font-size:12px;margin:7px 0 12px}.admin-invite-controls{display:flex;justify-content:flex-end}
