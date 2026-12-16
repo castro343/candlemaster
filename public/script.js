@@ -1427,9 +1427,9 @@ async function loadAdminDashboard(){
     }));
     list.querySelectorAll('[data-remove-admin]').forEach(button=>button.addEventListener('click',async()=>{
      const id=button.dataset.removeAdmin;
-     if(!confirm('Remove administrator access from this person? Their login account and customer data will remain, but they will lose the admin dashboard.'))return;
+     if(!confirm('Permanently delete this administrator’s entire account? They will lose access, and their account data will be deleted. This cannot be undone.'))return;
      button.disabled=true;
-     try{const response=await api('/api/admin/admins/'+encodeURIComponent(id)+'/remove',{method:'POST',body:'{}'});inviteStatus.textContent='Administrator access removed for '+response.email+'. Their account was not deleted.';await refreshAdminUsers();}
+     try{const response=await api('/api/admin/admins/'+encodeURIComponent(id)+'/remove',{method:'POST',body:'{}'});inviteStatus.textContent='Administrator account permanently deleted for '+response.email+'.';await refreshAdminUsers();}
      catch(error){button.disabled=false;inviteStatus.textContent=error.message||'Could not remove administrator access.';}
     }));
    }catch(error){list.textContent='Could not load administrator accounts: '+error.message;}
