@@ -1348,7 +1348,7 @@ async function loadAdminDashboard(){
    const emails=[...new Set(String(inviteInput?.value||'').split(/[\s,;]+/).map(value=>value.trim().toLowerCase()).filter(Boolean))];
    if(!emails.length||!inviteForm.reportValidity())return;
    if(emails.length>25){if(inviteStatus)inviteStatus.textContent='You can invite up to 25 people at a time.';return;}
-   const invalid=emails.filter(email=>email.length>254||!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email));
+   const invalid=emails.filter(email=>email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
    if(invalid.length){if(inviteStatus)inviteStatus.textContent='Check these email addresses: '+invalid.join(', ');return;}
    if(inviteButton){inviteButton.disabled=true;inviteButton.textContent='Sending '+emails.length+'…';}
    if(inviteStatus)inviteStatus.textContent='';
