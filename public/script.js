@@ -1128,7 +1128,7 @@ function initBonusPage(){
  const input=$('bonus-promo-code'),button=$('bonus-promo-apply'),message=$('bonus-promo-message');
  if(!input||!button||!message)return;
  input.addEventListener('input',()=>{input.value=input.value.toUpperCase().replace(/\s/g,'');message.textContent='';});
- button.addEventListener('click',()=>{if(!input.value.trim()){message.textContent='Enter a promo code first.';input.focus();return;}message.textContent='Promo-code redemption is not enabled yet. No bonus has been added to your account.';});
+ button.addEventListener('click',()=>{if(!input.value.trim()){message.textContent='Enter a promo code first.';input.focus();return;}message.textContent='Invalid or expired code';});
 }
 function pageContent(id){
  if(id==='profile')return renderProfilePage();
