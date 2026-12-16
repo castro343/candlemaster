@@ -1323,7 +1323,7 @@ async function loadAdminDashboard(){
   }).join('');
   root.innerHTML='<div class="admin-console-head"><div><p class="eyebrow">CANDLEMASTER · ADMIN OPERATIONS</p><h2>Payments Monitor</h2><span>'+safe(session?.user?.email||'')+'</span></div><button id="admin-logout" type="button">Log out</button></div>'+
    '<div class="admin-security-note"><span class="admin-live-dot"></span> Administrator access verified · restricted administrator session</div>'+
-   '<section class="admin-section admin-manage-admins"><div class="admin-section-head"><div><h3>Administrator accounts</h3><p>Invite another trusted person to access this admin workspace.</p></div><span class="admin-status succeeded">OWNER CONTROLLED</span></div><form id="admin-invite-form" class="admin-invite-form"><label for="admin-invite-email">NEW ADMIN EMAIL ADDRESS</label><div class="admin-invite-controls"><input id="admin-invite-email" type="email" autocomplete="email" maxlength="254" placeholder="name@example.com" required><button id="admin-invite-submit" type="submit">Send invitation</button></div><p id="admin-invite-status" role="status" aria-live="polite"></p></form><div class="admin-user-list-head">AUTHORIZED ADMINISTRATORS</div><div id="admin-user-list" class="admin-user-list">Loading administrator accounts…</div></section>'+
+   '<section class="admin-section admin-manage-admins"><div class="admin-section-head"><div><h3>Administrator accounts</h3><p>Invite another trusted person to access this admin workspace.</p></div><span class="admin-status succeeded">OWNER CONTROLLED</span></div><form id="admin-invite-form" class="admin-invite-form"><label for="admin-invite-email">ADMIN EMAIL ADDRESSES</label><textarea id="admin-invite-email" rows="4" autocomplete="off" maxlength="5000" placeholder="alex@example.com&#10;sam@example.com&#10;lee@example.com" required></textarea><small class="admin-invite-hint">Enter one email per line. You can also separate addresses with commas or semicolons.</small><div class="admin-invite-controls"><button id="admin-invite-submit" type="submit">Send invitations</button></div><p id="admin-invite-status" role="status" aria-live="polite"></p></form><div class="admin-user-list-head">AUTHORIZED ADMINISTRATORS</div><div id="admin-user-list" class="admin-user-list">Loading administrator accounts…</div></section>'+
    '<section class="admin-overview-top"><div><p class="eyebrow">FINANCIAL OVERVIEW</p><h3>Deposit performance</h3><p>Track customer payments and transaction activity.</p></div><div class="admin-range-switch" role="group" aria-label="Deposit date range"><button type="button" data-range="today">Today</button><button type="button" data-range="7d" class="active">7 days</button><button type="button" data-range="30d">30 days</button><button type="button" data-range="all">All time</button></div></section>'+
    '<div class="admin-stat-grid admin-stat-grid-live"><article class="admin-stat"><small>REGISTERED CUSTOMERS</small><strong>'+Number(d.memberCount||0).toLocaleString()+'</strong><span>All registered accounts</span></article><article class="admin-stat"><small>SUCCESSFUL DEPOSITS</small><strong id="admin-kpi-success">'+fmt(moneyTotal(deposits.filter(x=>dateOf(x)>=new Date(Date.now()-7*86400000)),'succeeded'))+'</strong><span id="admin-kpi-success-count">Verified transactions</span></article><article class="admin-stat"><small>PENDING DEPOSITS</small><strong id="admin-kpi-pending">'+fmt(moneyTotal(deposits.filter(x=>dateOf(x)>=new Date(Date.now()-7*86400000)),'pending'))+'</strong><span id="admin-kpi-pending-count">Awaiting confirmation</span></article><article class="admin-stat"><small>FAILED DEPOSITS</small><strong id="admin-kpi-failed">'+fmt(moneyTotal(deposits.filter(x=>dateOf(x)>=new Date(Date.now()-7*86400000)),'failed'))+'</strong><span id="admin-kpi-failed-count">Unsuccessful attempts</span></article></div>'+
    '<div class="admin-analytics-grid"><section class="admin-section admin-chart-card"><div class="admin-section-head"><div><h3>Successful deposit volume</h3><p>Daily confirmed payments · last 7 days</p></div><span class="admin-chart-total">'+fmt(last7.reduce((a,b)=>a+b.total,0))+'</span></div><div class="admin-volume-chart">'+bars+'</div></section><section class="admin-section admin-quick-summary"><div class="admin-section-head"><h3>Payment health</h3><span class="admin-status '+(deposits.some(x=>x.status==='pending')?'pending':'succeeded')+'">'+(deposits.some(x=>x.status==='pending')?'IN PROGRESS':'STABLE')+'</span></div><div class="admin-health-row"><span>Successful</span><b>'+deposits.filter(x=>x.status==='succeeded').length+'</b></div><div class="admin-health-row"><span>Pending</span><b>'+deposits.filter(x=>x.status==='pending').length+'</b></div><div class="admin-health-row"><span>Failed</span><b>'+deposits.filter(x=>x.status==='failed').length+'</b></div><div class="admin-health-row"><span>Active records</span><b>'+Number(d.depositCount||deposits.length)+'</b></div></section></div>'+
@@ -1345,19 +1345,24 @@ async function loadAdminDashboard(){
   };
   inviteForm?.addEventListener('submit',async event=>{
    event.preventDefault();
-   const email=String(inviteInput?.value||'').trim().toLowerCase();
-   if(!email||!inviteForm.reportValidity())return;
-   if(inviteButton){inviteButton.disabled=true;inviteButton.textContent='Sending…';}
+   const emails=[...new Set(String(inviteInput?.value||'').split(/[\\s,;]+/).map(value=>value.trim().toLowerCase()).filter(Boolean))];
+   if(!emails.length||!inviteForm.reportValidity())return;
+   if(emails.length>25){if(inviteStatus)inviteStatus.textContent='You can invite up to 25 people at a time.';return;}
+   const invalid=emails.filter(email=>email.length>254||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email));
+   if(invalid.length){if(inviteStatus)inviteStatus.textContent='Check these email addresses: '+invalid.join(', ');return;}
+   if(inviteButton){inviteButton.disabled=true;inviteButton.textContent='Sending '+emails.length+'…';}
    if(inviteStatus)inviteStatus.textContent='';
    try{
-    const result=await api('/api/admin/invitations',{method:'POST',body:JSON.stringify({email})});
-    if(inviteStatus)inviteStatus.textContent=result.message||'Invitation sent successfully.';
-    if(inviteInput)inviteInput.value='';
+    const result=await api('/api/admin/invitations',{method:'POST',body:JSON.stringify({emails})});
+    const sent=Array.isArray(result.results)?result.results.filter(item=>item.invited).length:0;
+    const failed=Array.isArray(result.results)?result.results.filter(item=>!item.invited):[];
+    if(inviteStatus)inviteStatus.textContent=sent+' invitation(s) sent.'+(failed.length?' '+failed.map(item=>item.email+': '+item.error).join(' | '):' All invitations processed successfully.');
+    if(inviteInput)inviteInput.value=failed.map(item=>item.email).join('\\n');
     await refreshAdminUsers();
    }catch(error){
     if(inviteStatus)inviteStatus.textContent=error.message||'Could not send administrator invitation.';
    }finally{
-    if(inviteButton){inviteButton.disabled=false;inviteButton.textContent='Send invitation';}
+    if(inviteButton){inviteButton.disabled=false;inviteButton.textContent='Send invitations';}
    }
   });
   await refreshAdminUsers();
