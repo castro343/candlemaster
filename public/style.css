@@ -3146,3 +3146,27 @@ body.account-settings-page-active #mobile-more.active{color:#2563EB}
     min-height:440px!important;
   }
 }
+
+
+/* Administrator invitation and team access management */
+.admin-manage-admins{margin-bottom:14px}
+.admin-invite-form{display:grid;gap:8px;margin:12px 0 15px}
+.admin-invite-form>label,.admin-user-list-head{font-size:9px;font-weight:800;letter-spacing:.09em;color:var(--muted)}
+.admin-invite-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.admin-invite-controls input{min-width:0;width:100%;height:43px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface2);color:var(--text);font-size:12px}
+.admin-invite-controls input:focus{outline:2px solid rgba(37,99,235,.35);border-color:#2563eb}
+.admin-invite-controls button{min-height:43px;padding:0 15px;border:1px solid #2563eb;border-radius:6px;background:#2563eb;color:#fff;font-size:11px;font-weight:800}
+.admin-invite-controls button:disabled{opacity:.6;cursor:wait}
+#admin-invite-status{min-height:16px;margin:0;color:var(--muted);font-size:11px;line-height:1.45}
+.admin-user-list-head{padding:10px 0 7px;border-top:1px solid var(--line)}
+.admin-user-list{display:grid;gap:0}
+.admin-user-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.admin-user-row>div{display:grid;gap:4px;min-width:0}
+.admin-user-row strong{overflow-wrap:anywhere;color:var(--text);font-size:12px}
+.admin-user-row small{color:var(--muted);font-size:10px}
+.admin-user-row .admin-status{flex:0 0 auto}
+@media(max-width:480px){
+ .admin-invite-controls{grid-template-columns:1fr}
+ .admin-invite-controls button{width:100%}
+ .admin-user-row{align-items:flex-start}
+}
