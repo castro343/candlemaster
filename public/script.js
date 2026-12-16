@@ -1,7 +1,7 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import {SUPABASE_URL,SUPABASE_KEY,API_BASE} from './config.js?v=auth-fix-20261211';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
-let tradeInProgress=false,session=null,walletUsd=1000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',chartSymbol='BTC/USDT',price=null,lastQuoteAt=0,displayCurrency='KES',headerCurrency='KES',kesPerUsd=null,exchangeRates={USD:1},quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,lastCandle=null,chartData=[];
+let tradeInProgress=false,session=null,accountProfile=null,currentPageId='home',accountSettingsExpanded=false,walletUsd=1000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',chartSymbol='BTC/USDT',price=null,lastQuoteAt=0,displayCurrency='KES',headerCurrency='KES',kesPerUsd=null,exchangeRates={USD:1},quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,lastCandle=null,chartData=[];
 const money=n=>{if(!Number.isFinite(kesPerUsd)||kesPerUsd<=0)return'KSh —';const v=Number(n||0)*kesPerUsd;return'KSh '+v.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -197,7 +197,7 @@ function renderWallet(){
  $('wallet').textContent=formatHeaderBalance(balance);
  if($('drawer-balance'))$('drawer-balance').textContent=money(balance);
 }
-async function loadWallet(){const d=await api('/api/me');walletUsd=Number(d.virtualWallet.balance_usd);renderWallet()}
+async function loadWallet(){const d=await api('/api/me');accountProfile=d.profile||null;walletUsd=Number(d.virtualWallet.balance_usd);renderWallet()}
 async function refreshPositions(){const p=$('positions-preview');if(!p||!session)return;try{const d=await api('/api/trades'),open=(d.trades||[]).filter(t=>t.status==='open');p.innerHTML=open.length?'<div class="positions-heading">OPEN POSITIONS <span>'+open.length+'</span></div>'+open.map(t=>'<article class="position-card"><div class="position-top"><b>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+'</b><strong class="'+(Number(t.floating_pnl_usd)>=0?'pnl-positive':'pnl-negative')+'">'+money(t.floating_pnl_usd)+'</strong></div><div class="position-meta"><span>Stake '+money(t.stake_usd)+'</span><span>Entry '+Number(t.entry_price).toFixed(5)+'</span><span>Now '+Number(t.current_price).toFixed(5)+'</span></div></article>').join(''):'<div class="positions-empty">No open demo positions.</div>'}catch(e){p.innerHTML='<div class="positions-empty">'+safe(e.message)+'</div>'}}
 async function refreshHistory(){const el=$('history-list');if(!el||!session)return;const d=await api('/api/trades');el.innerHTML=(d.trades||[]).length?d.trades.map(t=>{const pnl=Number(t.virtual_pnl_usd||0);return '<div class="history-row"><span>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+' · '+money(t.stake_usd)+'<small>'+safe(t.status.toUpperCase())+' · '+new Date(t.created_at).toLocaleString()+'</small></span><b class="'+(pnl>=0?'pnl-positive':'pnl-negative')+'">'+(pnl>0?'+':'')+money(pnl)+'</b></div>'}).join(''):'No orders yet.'}
 async function showSession(s){
@@ -222,6 +222,7 @@ async function showSession(s){
  document.body.classList.toggle('auth-required',!s);
  $('open-login').classList.toggle('hidden',!!s);$('open-register').classList.toggle('hidden',!!s);$('logout')?.classList.toggle('hidden',!s);$('drawer-logout')?.classList.toggle('hidden',!s);
  if(!s){
+  accountProfile=null;currentPageId='home';
   document.body.classList.remove('admin-mode');$('admin-nav')?.classList.add('hidden');
   $('drawer-name').textContent='Guest account';$('drawer-email').textContent='Sign in to access your account';updateDrawerAccount();
   walletUsd=1000;renderWallet();if($('positions-preview'))$('positions-preview').innerHTML='';
@@ -690,13 +691,14 @@ function showDrawer(open){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classList.contains('open'))showDrawer(false)});
 $('drawer').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b&&b.dataset.page)showDrawer(false)});
+ $('account-settings-toggle')?.addEventListener('click',()=>{accountSettingsExpanded=!accountSettingsExpanded;const button=$('account-settings-toggle'),submenu=$('account-settings-submenu');button.setAttribute('aria-expanded',String(accountSettingsExpanded));button.classList.toggle('expanded',accountSettingsExpanded);submenu.classList.toggle('expanded',accountSettingsExpanded);submenu.setAttribute('aria-hidden',String(!accountSettingsExpanded));submenu.inert=!accountSettingsExpanded;});
 
 $('menu-open').onclick=()=>showDrawer(true);$('menu-close').onclick=()=>showDrawer(false);$('drawer-backdrop').onclick=()=>showDrawer(false);$('mobile-more')?.addEventListener('click',()=>showDrawer(true));
 $('withdraw-support-float')?.addEventListener('click',()=>openPage('support'));
 function showLiveDepositModal(){openPage('deposit')}
 function setAccountMode(m){const previous=accountMode;accountMode=m;const live=m==='live';$('demo-mode').classList.toggle('active',!live);$('live-mode').classList.toggle('active',live);$('demo-mode').setAttribute('aria-pressed',String(!live));$('live-mode').setAttribute('aria-pressed',String(live));$('account-mode-label').textContent=live?'LIVE':'DEMO';$('account-description').textContent='Market access and account activity.';$('market-status').classList.toggle('live-unavailable',live);$('market-status').textContent=live?'Live account':'Demo account';renderWallet();syncTradeButton();if(live&&previous!=='live')openPage('deposit');}
 $('demo-mode').onclick=()=>setAccountMode('demo');$('live-mode').onclick=()=>setAccountMode('live');$('header-deposit').onclick=()=>openPage('deposit');
-const pages={profile:['Profile','Account details and preferences.'],deposit:['Deposit','Funding options and account availability.'],withdraw:['Withdraw Funds','Withdraw to M-Pesa or your linked bank account.'],admin:['CANDLEMASTER ADMIN','Merchant payments, balances and security activity.'],history:['History','Review your previous trades and results.'],referrals:['Referrals','Referral programme information.'],support:['Support','Help and account assistance.'],bonus:['Bonus Center','Redeem promo codes and claim your bonuses.'],'how-to-trade':['How to trade','Order types, position sizing and platform basics.']};
+const pages={profile:['Profile','Account details and preferences.'],'change-name':['Change Name','Update your display name.'],'change-password':['Change Password','Update your account password.'],'change-phone':['Change Phone Number','Update the M-Pesa phone number linked to your account.'],deposit:['Deposit','Funding options and account availability.'],withdraw:['Withdraw Funds','Withdraw to M-Pesa or your linked bank account.'],admin:['CANDLEMASTER ADMIN','Merchant payments, balances and security activity.'],history:['History','Review your previous trades and results.'],referrals:['Referrals','Referral programme information.'],support:['Support','Help and account assistance.'],bonus:['Bonus Center','Redeem promo codes and claim your bonuses.'],'how-to-trade':['How to trade','Order types, position sizing and platform basics.']};
 function renderDepositPage(){
  return '<div class="deposit-page-shell">'+
  '<section class="deposit-balance-card"><span>Available Balance</span><strong> KSh 0.00</strong></section>'+
@@ -1177,8 +1179,123 @@ function initSupportPage(){
  });
  loadSupportTickets();
 }
+function accountEditTopbar(){return '<header class="account-edit-topbar"><button type="button" class="account-edit-menu" id="account-edit-menu" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><strong>CANDLEMASTER54</strong><button type="button" class="account-edit-trading" id="account-edit-trading">‹ TRADING</button></header><button type="button" class="account-edit-back" id="account-edit-back">‹ &nbsp; Back</button>';}
+function accountEditShell(title,subtitle,card){return '<div class="account-edit-shell">'+accountEditTopbar()+'<header class="account-edit-heading"><h1>'+safe(title)+'</h1><p>'+safe(subtitle)+'</p></header>'+card+'</div>';}
+function renderChangeNamePage(){
+ const name=String(session?.user?.user_metadata?.display_name||session?.user?.user_metadata?.username||session?.user?.email?.split('@')[0]||'');
+ return accountEditShell('Change Name','Update your display name','<section class="account-edit-card"><form id="change-name-form"><label for="change-display-name">DISPLAY NAME</label><input id="change-display-name" type="text" maxlength="60" autocomplete="name" required value="'+safe(name)+'" data-initial="'+safe(name)+'" placeholder="Enter your display name"><p class="account-edit-help">Shown across your account and in chat</p><button class="account-edit-submit" id="change-name-submit" type="submit">Save Name</button><p class="account-edit-feedback" id="change-name-feedback" role="status" aria-live="polite"></p></form></section>');
+}
+function renderChangePasswordPage(){
+ const field=(id,label,placeholder,autocomplete)=>'<div class="account-edit-field"><label for="'+id+'">'+label+'</label><div class="account-password-wrap"><input id="'+id+'" type="password" autocomplete="'+autocomplete+'" placeholder="'+placeholder+'" required><button type="button" class="account-password-toggle" data-password-target="'+id+'" aria-label="Show '+label.toLowerCase()+'"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button></div></div>';
+ return accountEditShell('Change Password','Update your account password','<section class="account-edit-card"><form id="change-password-form">'+field('current-password','CURRENT PASSWORD','Enter current password','current-password')+field('new-password','NEW PASSWORD','Enter new password','new-password')+'<p class="account-edit-help account-password-help">Minimum 6 characters</p>'+field('confirm-new-password','CONFIRM NEW PASSWORD','Re-enter new password','new-password')+'<button class="account-edit-submit" id="change-password-submit" type="submit">Update Password</button><p class="account-edit-feedback" id="change-password-feedback" role="status" aria-live="polite"></p></form></section>');
+}
+function renderChangePhonePage(){
+ const raw=String(accountProfile?.phone_e164||session?.user?.user_metadata?.phone_e164||session?.user?.user_metadata?.phone||'');
+ let digits=raw.replace(/\\D/g,'');if(digits.startsWith('254'))digits=digits.slice(3);else if(digits.startsWith('0'))digits=digits.slice(1);
+ const verified=!!(accountProfile?.phone_e164&&accountProfile?.phone_verified_at);
+ const state=verified?'Verified M-Pesa number on file.':'A new number must be verified by SMS before it can be used for withdrawals.';
+ return accountEditShell('Change Phone Number','Update the M-Pesa phone number linked to your account','<section class="account-edit-card"><form id="change-phone-form"><label for="change-phone-number">M-PESA PHONE NUMBER</label><div class="account-phone-wrap"><span>+254</span><input id="change-phone-number" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="9" required placeholder="7XX XXX XXX" value="'+safe(digits)+'" data-initial="'+safe(digits)+'"></div><p class="account-edit-help">This number will be used for all M-Pesa withdrawals</p><p class="account-phone-state '+(verified?'verified':'unverified')+'">'+state+'</p><div id="change-phone-otp-wrap" class="account-edit-field account-otp-field" hidden><label for="change-phone-otp">SMS VERIFICATION CODE</label><input id="change-phone-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code"></div><button class="account-edit-submit" id="change-phone-submit" type="submit">Save Phone Number</button><p class="account-edit-feedback" id="change-phone-feedback" role="status" aria-live="polite"></p></form></section>');
+}
+function accountPageIsDirty(){
+ if(currentPageId==='change-name'){const el=$('change-display-name');return !!el&&el.value.trim()!==el.dataset.initial;}
+ if(currentPageId==='change-phone'){const el=$('change-phone-number'),otp=$('change-phone-otp');return (!!el&&el.value.replace(/\\D/g,'')!==el.dataset.initial)||!!otp?.value;}
+ if(currentPageId==='change-password')return ['current-password','new-password','confirm-new-password'].some(id=>!!$(id)?.value);
+ return false;
+}
+function confirmAccountPageLeave(){return !accountPageIsDirty()||window.confirm('You have unsaved account changes. Leave this page and discard them?');}
+function initAccountEditHeader(){
+ $('account-edit-menu')?.addEventListener('click',()=>showDrawer(true));
+ $('account-edit-back')?.addEventListener('click',()=>showDrawer(true));
+ $('account-edit-trading')?.addEventListener('click',()=>{if(confirmAccountPageLeave())$('back-home').click();});
+}
+function initChangeNamePage(){
+ initAccountEditHeader();
+ const form=$('change-name-form'),input=$('change-display-name'),button=$('change-name-submit'),feedback=$('change-name-feedback');
+ form?.addEventListener('submit',async event=>{
+  event.preventDefault();feedback.textContent='';feedback.className='account-edit-feedback';
+  const name=String(input.value||'').trim();if(name.length<2||name.length>60){feedback.textContent='Enter a display name between 2 and 60 characters.';feedback.classList.add('error');input.focus();return;}
+  if(button.disabled)return;button.disabled=true;button.textContent='Saving…';
+  try{
+   const {data,error}=await supabase.auth.updateUser({data:{...(session.user.user_metadata||{}),display_name:name}});if(error)throw error;
+   if(data?.user&&session)session.user=data.user;
+   const {error:profileError}=await supabase.from('profiles').upsert({id:session.user.id,display_name:name},{onConflict:'id'});
+   if(profileError)throw profileError;
+   if(accountProfile)accountProfile={...accountProfile,display_name:name};
+   input.dataset.initial=name;updateDrawerAccount();feedback.textContent='Your display name has been updated successfully.';feedback.classList.add('success');
+  }catch(error){feedback.textContent=error.message||'Your name could not be saved. Please try again.';feedback.classList.add('error');}
+  finally{button.disabled=false;button.textContent='Save Name';}
+ });
+}
+function initChangePasswordPage(){
+ initAccountEditHeader();
+ document.querySelectorAll('[data-password-target]').forEach(button=>button.addEventListener('click',()=>{const input=$(button.dataset.passwordTarget);if(!input)return;const show=input.type==='password';input.type=show?'text':'password';button.setAttribute('aria-label',(show?'Hide ':'Show ')+input.id.replace(/-/g,' '));button.classList.toggle('visible',show);}));
+ const form=$('change-password-form'),button=$('change-password-submit'),feedback=$('change-password-feedback');
+ form?.addEventListener('submit',async event=>{
+  event.preventDefault();feedback.textContent='';feedback.className='account-edit-feedback';
+  const current=$('current-password').value,newPassword=$('new-password').value,confirm=$('confirm-new-password').value;
+  if(!current){feedback.textContent='Enter your current password.';feedback.classList.add('error');$('current-password').focus();return;}
+  if(newPassword.length<6){feedback.textContent='Your new password must contain at least 6 characters.';feedback.classList.add('error');$('new-password').focus();return;}
+  if(newPassword!==confirm){feedback.textContent='The new passwords do not match.';feedback.classList.add('error');$('confirm-new-password').focus();return;}
+  if(button.disabled)return;button.disabled=true;button.textContent='Updating…';
+  try{
+   const {data:reauth,error:reauthError}=await supabase.auth.signInWithPassword({email:session.user.email,password:current});
+   if(reauthError||!reauth?.session)throw Error('Your current password is incorrect.');
+   session=reauth.session;
+   const {data,error}=await supabase.auth.updateUser({password:newPassword});if(error)throw error;
+   if(data?.user&&session)session.user=data.user;
+   form.reset();feedback.textContent='Your password has been updated successfully.';feedback.classList.add('success');
+  }catch(error){feedback.textContent=error.message||'Your password could not be updated. Please try again.';feedback.classList.add('error');}
+  finally{button.disabled=false;button.textContent='Update Password';}
+ });
+}
+function normalizeKenyanPhone(value){
+ let digits=String(value||'').replace(/\\D/g,'');
+ if(digits.startsWith('0'))digits='254'+digits.slice(1);else if(digits.startsWith('7')||digits.startsWith('1'))digits='254'+digits;
+ if(!/^254[17]\\d{8}$/.test(digits))throw Error('Enter a valid Kenyan number, such as 0712 345 678.');
+ return '+'+digits;
+}
+function initChangePhonePage(){
+ initAccountEditHeader();
+ const form=$('change-phone-form'),input=$('change-phone-number'),otpWrap=$('change-phone-otp-wrap'),otp=$('change-phone-otp'),button=$('change-phone-submit'),feedback=$('change-phone-feedback');
+ let pendingPhone='',otpRequested=false,verifiedPendingSave=false;
+ const persistVerifiedPhone=async()=>{
+  const saved=await api('/api/account/phone/confirm',{method:'POST',body:JSON.stringify({phone:pendingPhone})});
+  accountProfile=saved.profile||accountProfile;
+  const metaUpdate=await supabase.auth.updateUser({data:{...(session.user.user_metadata||{}),phone_e164:pendingPhone}});
+  if(metaUpdate.error)throw Error('Your number is verified and saved, but the account display could not refresh. Please reload the page.');
+  if(metaUpdate.data?.user&&session)session.user=metaUpdate.data.user;
+  verifiedPendingSave=false;otpRequested=false;otpWrap.hidden=true;otp.value='';
+  input.dataset.initial=input.value.replace(/\\D/g,'');updateDrawerAccount();
+  feedback.textContent='Your M-Pesa number has been verified and saved successfully.';feedback.classList.add('success');
+ };
+ form?.addEventListener('submit',async event=>{
+  event.preventDefault();feedback.textContent='';feedback.className='account-edit-feedback';
+  if(button.disabled)return;button.disabled=true;
+  try{
+   if(verifiedPendingSave){button.textContent='Saving…';await persistVerifiedPhone();return;}
+   if(!otpRequested){
+    pendingPhone=normalizeKenyanPhone(input.value);
+    if(accountProfile?.phone_e164===pendingPhone&&accountProfile?.phone_verified_at){feedback.textContent='This number is already verified on your account.';feedback.classList.add('success');return;}
+    button.textContent='Sending code…';
+    const {data,error}=await supabase.auth.updateUser({phone:pendingPhone});if(error)throw error;
+    if(data?.user&&session)session.user=data.user;
+    otpRequested=true;otpWrap.hidden=false;button.textContent='Verify & Save Number';
+    feedback.textContent='A 6-digit verification code has been sent to '+pendingPhone+'. Enter it below.';feedback.classList.add('success');otp.focus();return;
+   }
+   const token=String(otp.value||'').trim();if(!/^\\d{6}$/.test(token)){feedback.textContent='Enter the 6-digit SMS verification code.';feedback.classList.add('error');otp.focus();return;}
+   button.textContent='Verifying…';
+   const {data,error}=await supabase.auth.verifyOtp({phone:pendingPhone,token,type:'phone_change'});if(error)throw error;
+   if(data?.session)session=data.session;else if(data?.user&&session)session.user=data.user;
+   verifiedPendingSave=true;button.textContent='Saving…';await persistVerifiedPhone();
+  }catch(error){feedback.textContent=error.message||'Your phone number could not be verified. Please try again.';feedback.classList.add('error');}
+  finally{button.disabled=false;button.textContent=verifiedPendingSave?'Retry Save':otpRequested?'Verify & Save Number':'Save Phone Number';}
+ });
+}
 function pageContent(id){
  if(id==='profile')return renderProfilePage();
+ if(id==='change-name')return renderChangeNamePage();
+ if(id==='change-password')return renderChangePasswordPage();
+ if(id==='change-phone')return renderChangePhonePage();
  if(id==='withdraw')return renderWithdrawalPage();
  if(id==='history')return renderHistoryPage();
  if(id==='deposit')return renderDepositPage();
@@ -1269,24 +1386,33 @@ async function loadAdminDashboard(){
 }
 async function openPage(id){
  if(!pages[id])return;
+ if(currentPageId!==id&&!confirmAccountPageLeave())return;
+ currentPageId=id;
  document.body.classList.toggle('profile-page-active',id==='profile');
  document.body.classList.toggle('affiliate-page-active',id==='referrals');
  document.body.classList.toggle('history-page-active',id==='history');
  document.body.classList.toggle('bonus-page-active',id==='bonus');
  document.body.classList.toggle('support-page-active',id==='support');
+ document.body.classList.toggle('account-settings-page-active',['change-name','change-password','change-phone'].includes(id));
+ document.body.classList.toggle('account-change-name-active',id==='change-name');
+ document.body.classList.toggle('account-change-password-active',id==='change-password');
+ document.body.classList.toggle('account-change-phone-active',id==='change-phone');
  $('ai-scanner-float')?.classList.toggle('hidden',id!=='home');
  if(document.body.classList.contains('admin-mode')&&id!=='admin')return;
  showDrawer(false);$('home-page').classList.remove('active');$('subpage').classList.add('active');
  $('back-home').classList.toggle('hidden',document.body.classList.contains('admin-mode'));
- $('subpage-title').textContent=document.body.classList.contains('admin-mode')?'Administration':pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?'Merchant payments, customer deposits and account security.':pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='history')initHistoryPage();if(id==='profile'){initProfilePhoneUpdate();$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>$('back-home').click());}if(id==='deposit')initDepositPage();if(id==='bonus')initBonusPage();if(id==='support')initSupportPage();if(id==='withdraw')initWithdrawalPage();if(id==='referrals')initReferralPage();if(id==='admin'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
- $('withdraw-support-float')?.classList.toggle('hidden',!['home','withdraw','profile','referrals','history','bonus','support'].includes(id));
+ $('subpage-title').textContent=document.body.classList.contains('admin-mode')?'Administration':pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?'Merchant payments, customer deposits and account security.':pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='history')initHistoryPage();if(id==='profile'){$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>{if(confirmAccountPageLeave())$('back-home').click();});}
+ if(id==='change-name')initChangeNamePage();if(id==='change-password')initChangePasswordPage();if(id==='change-phone')initChangePhonePage();if(id==='deposit')initDepositPage();if(id==='bonus')initBonusPage();if(id==='support')initSupportPage();if(id==='withdraw')initWithdrawalPage();if(id==='referrals')initReferralPage();if(id==='admin'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
+ $('withdraw-support-float')?.classList.toggle('hidden',!['home','withdraw','profile','referrals','history','bonus','support','change-name','change-password','change-phone'].includes(id));
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
- $('mobile-more')?.classList.toggle('active',id==='support');
+ $('mobile-more')?.classList.toggle('active',id==='support'||['change-name','change-password','change-phone'].includes(id));
+ $('account-settings-toggle')?.classList.toggle('selected',['change-name','change-password','change-phone'].includes(id));
+ document.querySelectorAll('.drawer-submenu-item').forEach(button=>button.classList.toggle('selected',button.dataset.page===id));
  document.querySelectorAll('[data-home]').forEach(b=>b.classList.remove('active'));
  
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));
-$('back-home').onclick=()=>{document.body.classList.remove('profile-page-active','history-page-active','bonus-page-active','support-page-active');$('ai-scanner-float')?.classList.remove('hidden');if(document.body.classList.contains('admin-mode'))return;$('subpage').classList.remove('active');$('home-page').classList.add('active');document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('[data-home]').forEach(b=>b.classList.add('active'));};document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('back-home').click()}));
+$('back-home').onclick=()=>{if(currentPageId!=='home'&&!confirmAccountPageLeave())return;currentPageId='home';accountProfile=accountProfile;document.body.classList.remove('profile-page-active','history-page-active','bonus-page-active','support-page-active','account-settings-page-active','account-change-name-active','account-change-password-active','account-change-phone-active');$('ai-scanner-float')?.classList.remove('hidden');if(document.body.classList.contains('admin-mode'))return;$('subpage').classList.remove('active');$('home-page').classList.add('active');document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('[data-home]').forEach(b=>b.classList.add('active'));};document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();$('back-home').click()}));
 function applyTheme(light){
  document.documentElement.classList.toggle('light',light);
  document.body.classList.toggle('light',light);
@@ -1321,6 +1447,7 @@ setAccountMode('demo');setSide('buy');refreshCurrencyLabels();renderWallet();loa
   },0);
  }
  if(['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT'].includes(event)){
+  if(event==='SIGNED_IN'&&['change-name','change-password','change-phone'].includes(currentPageId)){updateDrawerAccount();return;}
   // Leave Supabase's auth callback/lock before running app work that may
   // request or refresh the session.
   window.setTimeout(()=>showSession(nextSession).catch(error=>{
