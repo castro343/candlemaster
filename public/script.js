@@ -223,6 +223,7 @@ async function showSession(s){
  }
  const email=String(s?.user?.email||'').trim().toLowerCase();
  const isDesignatedAdmin=email==='candlemaster.admin@gmail.com';
+ const isPotentialAdmin=isDesignatedAdmin||String(s?.user?.app_metadata?.role||'').trim().toLowerCase()==='admin';
  document.body.classList.toggle('auth-required',!s);
  $('open-login').classList.toggle('hidden',!!s);$('open-register').classList.toggle('hidden',!!s);$('logout')?.classList.toggle('hidden',!s);$('drawer-logout')?.classList.toggle('hidden',!s);
  if(!s){
@@ -234,7 +235,7 @@ async function showSession(s){
  }
  $('auth').classList.add('hidden');
  updateDrawerAccount();
- if(isDesignatedAdmin){
+ if(isPotentialAdmin){
   document.body.classList.add('admin-mode');
   $('home-page').classList.remove('active');$('subpage').classList.add('active');
   $('back-home').classList.add('hidden');
@@ -1277,13 +1278,17 @@ function pageContent(id){
 }
 async function checkAdminAccess(){
  const nav=$('admin-nav');
- if(!session||String(session.user?.email||'').trim().toLowerCase()!=='candlemaster.admin@gmail.com'){
-  if(nav)nav.classList.add('hidden');return false;
- }
+ if(!session){nav?.classList.add('hidden');return false;}
  try{
   await api('/api/admin/me');
   nav?.classList.remove('hidden');return true;
  }catch(firstError){
+  const email=String(session.user?.email||'').trim().toLowerCase();
+  // One-time bootstrap remains restricted to the original owner identity.
+  if(email!=='candlemaster.admin@gmail.com'){
+   nav?.classList.add('hidden');
+   throw firstError;
+  }
   try{
    await api('/api/admin/bootstrap',{method:'POST',body:'{}'});
    await getValidSession(true);
@@ -1318,12 +1323,44 @@ async function loadAdminDashboard(){
   }).join('');
   root.innerHTML='<div class="admin-console-head"><div><p class="eyebrow">CANDLEMASTER · ADMIN OPERATIONS</p><h2>Payments Monitor</h2><span>'+safe(session?.user?.email||'')+'</span></div><button id="admin-logout" type="button">Log out</button></div>'+
    '<div class="admin-security-note"><span class="admin-live-dot"></span> Administrator access verified · restricted administrator session</div>'+
+   '<section class="admin-section admin-manage-admins"><div class="admin-section-head"><div><h3>Administrator accounts</h3><p>Invite another trusted person to access this admin workspace.</p></div><span class="admin-status succeeded">OWNER CONTROLLED</span></div><form id="admin-invite-form" class="admin-invite-form"><label for="admin-invite-email">NEW ADMIN EMAIL ADDRESS</label><div class="admin-invite-controls"><input id="admin-invite-email" type="email" autocomplete="email" maxlength="254" placeholder="name@example.com" required><button id="admin-invite-submit" type="submit">Send invitation</button></div><p id="admin-invite-status" role="status" aria-live="polite"></p></form><div class="admin-user-list-head">AUTHORIZED ADMINISTRATORS</div><div id="admin-user-list" class="admin-user-list">Loading administrator accounts…</div></section>'+
    '<section class="admin-overview-top"><div><p class="eyebrow">FINANCIAL OVERVIEW</p><h3>Deposit performance</h3><p>Track customer payments and transaction activity.</p></div><div class="admin-range-switch" role="group" aria-label="Deposit date range"><button type="button" data-range="today">Today</button><button type="button" data-range="7d" class="active">7 days</button><button type="button" data-range="30d">30 days</button><button type="button" data-range="all">All time</button></div></section>'+
    '<div class="admin-stat-grid admin-stat-grid-live"><article class="admin-stat"><small>REGISTERED CUSTOMERS</small><strong>'+Number(d.memberCount||0).toLocaleString()+'</strong><span>All registered accounts</span></article><article class="admin-stat"><small>SUCCESSFUL DEPOSITS</small><strong id="admin-kpi-success">'+fmt(moneyTotal(deposits.filter(x=>dateOf(x)>=new Date(Date.now()-7*86400000)),'succeeded'))+'</strong><span id="admin-kpi-success-count">Verified transactions</span></article><article class="admin-stat"><small>PENDING DEPOSITS</small><strong id="admin-kpi-pending">'+fmt(moneyTotal(deposits.filter(x=>dateOf(x)>=new Date(Date.now()-7*86400000)),'pending'))+'</strong><span id="admin-kpi-pending-count">Awaiting confirmation</span></article><article class="admin-stat"><small>FAILED DEPOSITS</small><strong id="admin-kpi-failed">'+fmt(moneyTotal(deposits.filter(x=>dateOf(x)>=new Date(Date.now()-7*86400000)),'failed'))+'</strong><span id="admin-kpi-failed-count">Unsuccessful attempts</span></article></div>'+
    '<div class="admin-analytics-grid"><section class="admin-section admin-chart-card"><div class="admin-section-head"><div><h3>Successful deposit volume</h3><p>Daily confirmed payments · last 7 days</p></div><span class="admin-chart-total">'+fmt(last7.reduce((a,b)=>a+b.total,0))+'</span></div><div class="admin-volume-chart">'+bars+'</div></section><section class="admin-section admin-quick-summary"><div class="admin-section-head"><h3>Payment health</h3><span class="admin-status '+(deposits.some(x=>x.status==='pending')?'pending':'succeeded')+'">'+(deposits.some(x=>x.status==='pending')?'IN PROGRESS':'STABLE')+'</span></div><div class="admin-health-row"><span>Successful</span><b>'+deposits.filter(x=>x.status==='succeeded').length+'</b></div><div class="admin-health-row"><span>Pending</span><b>'+deposits.filter(x=>x.status==='pending').length+'</b></div><div class="admin-health-row"><span>Failed</span><b>'+deposits.filter(x=>x.status==='failed').length+'</b></div><div class="admin-health-row"><span>Active records</span><b>'+Number(d.depositCount||deposits.length)+'</b></div></section></div>'+
    '<section class="admin-section"><div class="admin-section-head"><div><h3>Merchant withdrawals</h3><p>Verified merchant settlement balance</p></div><span class="admin-status '+(verified?'succeeded':'pending')+'">'+(verified?'BALANCE VERIFIED':'PAYOUTS LOCKED')+'</span></div><div class="admin-funds-value">'+(verified?fmt(funds.available_kes):'KSh 0.00')+'</div><p>'+(verified?'Source: '+safe(funds.source)+' · Verified '+new Date(funds.verified_at).toLocaleString():'No live merchant settlement feed is connected. Successful deposit totals are not the same as cash available to withdraw.')+'</p><div class="admin-payout-form"><label for="admin-payout-amount">WITHDRAWAL AMOUNT (KES)</label><input id="admin-payout-amount" type="number" min="1" step="1" placeholder="Enter amount" disabled><label for="admin-payout-destination">PAYOUT DESTINATION</label><input id="admin-payout-destination" type="text" placeholder="Merchant payout account" disabled><button class="admin-payout-disabled" type="button" disabled>Withdraw merchant funds</button></div><small>Only this administrator can initiate withdrawals. Payout controls unlock after Safaricom production payout approval and verified merchant settlement are connected.</small></section>'+
    '<section class="admin-section admin-payment-section"><div class="admin-section-head"><div><h3>Payment transactions</h3><p>Search, filter and manage customer deposit records.</p></div><button type="button" class="admin-remove-btn" data-archive-all>Clear all deposit history</button></div><div class="admin-table-tools"><input id="admin-deposit-search" type="search" placeholder="Search name, email, phone or receipt…" aria-label="Search deposit records"><select id="admin-status-filter" aria-label="Filter by payment status"><option value="all">All statuses</option><option value="succeeded">Successful</option><option value="pending">Pending</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option><option value="reversed">Reversed</option></select><span id="admin-visible-count">'+deposits.length+' records</span></div><p class="admin-archive-note">Removed records disappear from this active list, but original payment data is retained securely for audit and financial reconciliation.</p><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Customer</th><th>Phone</th><th>Amount</th><th>Status</th><th>M-PESA receipt</th><th>Date & time</th><th>Actions</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7">No active deposit records.</td></tr>')+'</tbody></table></div></section>'+
    '<section class="admin-section"><div class="admin-section-head"><div><h3>Security & audit</h3><p>Administrator actions and record changes.</p></div></div><div id="admin-audit-list" class="page-copy">Loading audit history…</div></section>';
+  const inviteForm=$('admin-invite-form');
+  const inviteInput=$('admin-invite-email');
+  const inviteButton=$('admin-invite-submit');
+  const inviteStatus=$('admin-invite-status');
+  const refreshAdminUsers=async()=>{
+   const list=$('admin-user-list');
+   if(!list)return;
+   try{
+    const result=await api('/api/admin/users');
+    const admins=Array.isArray(result.admins)?result.admins:[];
+    list.innerHTML=admins.length?admins.map(user=>'<div class="admin-user-row"><div><strong>'+safe(user.email||'Unknown email')+'</strong><small>Added '+(user.created_at?new Date(user.created_at).toLocaleDateString():'—')+'</small></div><span class="admin-status '+(user.email_confirmed_at?'succeeded':'pending')+'">'+(user.email_confirmed_at?'ACTIVE':'INVITED')+'</span></div>').join(''):'No administrator accounts were returned.';
+   }catch(error){list.textContent='Could not load administrator accounts: '+error.message;}
+  };
+  inviteForm?.addEventListener('submit',async event=>{
+   event.preventDefault();
+   const email=String(inviteInput?.value||'').trim().toLowerCase();
+   if(!email||!inviteForm.reportValidity())return;
+   if(inviteButton){inviteButton.disabled=true;inviteButton.textContent='Sending…';}
+   if(inviteStatus)inviteStatus.textContent='';
+   try{
+    const result=await api('/api/admin/invitations',{method:'POST',body:JSON.stringify({email})});
+    if(inviteStatus)inviteStatus.textContent=result.message||'Invitation sent successfully.';
+    if(inviteInput)inviteInput.value='';
+    await refreshAdminUsers();
+   }catch(error){
+    if(inviteStatus)inviteStatus.textContent=error.message||'Could not send administrator invitation.';
+   }finally{
+    if(inviteButton){inviteButton.disabled=false;inviteButton.textContent='Send invitation';}
+   }
+  });
+  await refreshAdminUsers();
   let selectedRange='7d';
   const applyFilters=()=>{
    const now=Date.now(),rangeMs=selectedRange==='today'?null:selectedRange==='7d'?7*86400000:selectedRange==='30d'?30*86400000:null;
