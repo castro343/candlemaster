@@ -1281,6 +1281,7 @@ async function openPage(id){
  $('subpage-title').textContent=document.body.classList.contains('admin-mode')?'Administration':pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?'Merchant payments, customer deposits and account security.':pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='history')initHistoryPage();if(id==='profile'){initProfilePhoneUpdate();$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>$('back-home').click());}if(id==='deposit')initDepositPage();if(id==='bonus')initBonusPage();if(id==='support')initSupportPage();if(id==='withdraw')initWithdrawalPage();if(id==='referrals')initReferralPage();if(id==='admin'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
  $('withdraw-support-float')?.classList.toggle('hidden',!['home','withdraw','profile','referrals','history','bonus','support'].includes(id));
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+ $('mobile-more')?.classList.toggle('active',id==='support');
  document.querySelectorAll('[data-home]').forEach(b=>b.classList.remove('active'));
  
 }
