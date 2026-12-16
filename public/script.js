@@ -288,10 +288,10 @@ function setAuthMode(mode){
  $('auth-title').textContent=registering?'Create your account':recovering?'Choose a new password':inviting?'Accept your administrator invitation':'Welcome back';
  $('auth-submit').textContent=registering?'Create Account':recovering?'Reset Password':inviting?'Set Password & Activate':'Log In';
  $('register-fields').classList.toggle('hidden',!registering);
- $('confirm-password-field').classList.toggle('hidden',!registering&&!recovering);
+ $('confirm-password-field').classList.toggle('hidden',!registering&&!recovering&&!inviting);
  $('terms-row').classList.toggle('hidden',!registering);
  $('display-name').required=registering;$('phone-number').required=registering;
- $('confirm-password').required=registering||recovering;$('terms-accepted').required=registering;
+ $('confirm-password').required=registering||recovering||inviting;$('terms-accepted').required=registering;
  $('auth-mode-register').classList.toggle('active',registering);
  $('auth-mode-login').classList.toggle('active',!registering&&!recovering);
  $('auth-mode-register').classList.toggle('hidden',recovering||inviting);
