@@ -1077,25 +1077,6 @@ function initHistoryPage(){
  $('history-back-trading')?.addEventListener('click',()=>$('back-home').click());
  root.querySelectorAll('[data-history-tab]').forEach(tab=>{const active=tab.dataset.historyTab===historyTab;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));});
  loadHistoryTab(historyTab,true);
- loadRecentDemoWins();
-}
-function renderRecentDemoWins(wins,error=''){
- const el=$('history-recent-wins-list');if(!el)return;
- if(error){el.innerHTML='<div class="history-recent-wins-empty">'+safe(error)+'</div>';return;}
- if(!wins.length){el.innerHTML='<div class="history-recent-wins-empty">No completed demo profits recorded yet.</div>';return;}
- el.innerHTML='<div class="history-recent-wins-list">'+wins.map(win=>{
-  const amount=Number(win.amount);
-  return '<div class="history-recent-win-row"><div class="history-recent-win-person"><strong>'+safe(win.name||'Member')+'</strong><small>Completed demo trade</small></div><strong class="history-recent-win-amount">+'+safe(money(amount))+'</strong></div>';
- }).join('')+'</div>';
-}
-async function loadRecentDemoWins(){
- try{
-  const response=await fetch(API_BASE+'/api/activity/recent-wins',{cache:'no-store'});
-  if(!response.ok)throw Error('Recent demo activity is temporarily unavailable.');
-  const data=await response.json();
-  const wins=(data.wins||[]).filter(win=>Number.isFinite(Number(win.amount))&&Number(win.amount)>0);
-  renderRecentDemoWins(wins);
- }catch(error){renderRecentDemoWins([],error.message||'Could not load recent demo activity.');}
 }
 function renderHistoryPage(){
  return '<section id="history-page" class="history-page-shell">'+
@@ -1103,7 +1084,7 @@ function renderHistoryPage(){
  '<div class="history-page-heading"><h1>Transaction History</h1><p>Your trades, deposits, and withdrawals</p></div>'+
  '<div class="history-tabs" role="tablist" aria-label="Transaction category"><button type="button" data-history-tab="trades" class="active" role="tab" aria-selected="true">Trades</button><button type="button" data-history-tab="deposits" role="tab" aria-selected="false">Deposits</button><button type="button" data-history-tab="withdrawals" role="tab" aria-selected="false">Withdrawals</button></div>'+
  '<section class="history-table-card" aria-live="polite"><div id="history-table-content">'+historyEmpty('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>','Loading history…')+'</div></section>'+
- '<section class="history-recent-wins-card"><div class="history-recent-wins-head"><div><h2>Recent demo profits</h2><p>Completed simulated trades</p></div><span>SIMULATED</span></div><div id="history-recent-wins-list"><div class="history-recent-wins-empty">Loading recent activity…</div></div></section></section>';
+ '</section>';
 }
 
 function renderBonusPage(){
