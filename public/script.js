@@ -748,11 +748,11 @@ function initDepositPage(){
 }
 
 function renderWithdrawalPage(){
- const meta=session?.user?.user_metadata||{};
- const rawPhone=String(meta.phone_e164||meta.phone||'');
- const digits=rawPhone.replace(/\D/g,'');
+ const verifiedPhone=String(accountProfile?.phone_e164||'');
+ const digits=verifiedPhone.replace(/\D/g,'');
  const localPhone=digits.startsWith('254')?'0'+digits.slice(3):digits.startsWith('0')?digits:'0'+digits;
- const maskedPhone=localPhone.length>=10?localPhone.slice(0,4)+'***'+localPhone.slice(-3):'No M-Pesa number on file';
+ const isPhoneVerified=!!(verifiedPhone&&accountProfile?.phone_verified_at);
+ const maskedPhone=isPhoneVerified&&localPhone.length>=10?localPhone.slice(0,4)+'***'+localPhone.slice(-3):'No verified M-Pesa number';
  return `<div class="withdraw-page-shell">
   <section class="withdraw-balance-card"><div class="withdraw-balance-left"><span class="withdraw-currency-icon">KSh</span><div><strong>Available for Withdrawal</strong><small>Verified payout balance unavailable</small></div></div><div class="withdraw-balance-value"><small>KSh</small><strong>—</strong></div></section>
   <div class="withdraw-method-tabs" role="tablist" aria-label="Withdrawal method">
@@ -800,7 +800,7 @@ function initWithdrawalPage(){
   mpesa.hidden=isBank;bank.hidden=!isBank;
   root.querySelectorAll('[data-withdraw-method]').forEach(tab=>{const active=tab===button;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));});
  }));
- $('withdraw-update-phone')?.addEventListener('click',()=>openPage('profile'));
+ $('withdraw-update-phone')?.addEventListener('click',()=>openPage('change-phone'));
  const mpesaAmount=$('withdraw-amount'),mpesaSubmit=$('withdraw-mpesa-submit');
  const mpesaPreview=$('withdraw-mpesa-preview'),mpesaPreviewAmount=$('withdraw-mpesa-preview-amount'),mpesaFeedback=$('withdraw-mpesa-feedback');
  const validateMpesaAmount=()=>{
@@ -900,11 +900,12 @@ function initProfilePhoneUpdate(){
 }
 
 function profilePhoneDisplay(){
- const raw=String(session?.user?.user_metadata?.phone_e164||session?.user?.user_metadata?.phone||'').trim();
+ const raw=String(accountProfile?.phone_e164||session?.user?.user_metadata?.phone_e164||session?.user?.user_metadata?.phone||'').trim();
  const digits=raw.replace(/\D/g,'');
  if(!digits)return 'Phone number not added';
- const local=digits.startsWith('254')?'0'+digits.slice(3):digits.startsWith('0')?digits:digits;
- return local.length>=7?local.slice(0,4)+'***'+local.slice(-3):'•••••••';
+ const local=digits.startsWith('254')?'0'+digits.slice(3):digits.startsWith('0')?digits:'0'+digits;
+ const masked=local.length>=10?local.slice(0,4)+'***'+local.slice(-3):'•••••••';
+ return accountProfile?.phone_verified_at?masked:masked+' · unverified';
 }
 function renderProfilePage(){
  if(!session)return '<div class="status-note">Sign in to view your account details.</div>';
@@ -927,7 +928,7 @@ function renderProfilePage(){
     '<article class="profile-info-card"><span class="profile-info-icon"><svg viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.6-2.9 8-7 10-4.1-2-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span><div><small>Account Type</small><strong>'+safe(accountType)+'</strong></div></article>'+
    '</div>'+
   '</section>'+
-  '<section class="profile-edit-card"><div class="profile-edit-heading"><h3>Phone number management</h3><p>Keep your registered M-Pesa number up to date.</p></div><label class="withdraw-label" for="profile-phone-number">KENYAN PHONE NUMBER</label><div class="auth-phone-wrap"><span>+254</span><input id="profile-phone-number" type="tel" inputmode="numeric" maxlength="9" placeholder="7XX XXX XXX" value="'+safe(phoneDigits)+'"></div><button id="profile-phone-save" class="withdraw-submit" type="button">Update phone number</button><p id="profile-phone-status" class="bank-save-status" role="status" aria-live="polite"></p></section>'+
+  '<section class="profile-edit-card"><div class="profile-edit-heading"><h3>Account settings</h3><p>Update your display name, password and verified M-Pesa number.</p></div><button id="profile-account-settings" class="account-profile-settings-link" type="button">Manage account settings <span>›</span></button></section>'+
  '</div>';
 }
 function renderReferralPage(){
@@ -1191,14 +1192,14 @@ function renderChangePasswordPage(){
 }
 function renderChangePhonePage(){
  const raw=String(accountProfile?.phone_e164||session?.user?.user_metadata?.phone_e164||session?.user?.user_metadata?.phone||'');
- let digits=raw.replace(/\\D/g,'');if(digits.startsWith('254'))digits=digits.slice(3);else if(digits.startsWith('0'))digits=digits.slice(1);
+ let digits=raw.replace(/\D/g,'');if(digits.startsWith('254'))digits=digits.slice(3);else if(digits.startsWith('0'))digits=digits.slice(1);
  const verified=!!(accountProfile?.phone_e164&&accountProfile?.phone_verified_at);
  const state=verified?'Verified M-Pesa number on file.':'A new number must be verified by SMS before it can be used for withdrawals.';
  return accountEditShell('Change Phone Number','Update the M-Pesa phone number linked to your account','<section class="account-edit-card"><form id="change-phone-form"><label for="change-phone-number">M-PESA PHONE NUMBER</label><div class="account-phone-wrap"><span>+254</span><input id="change-phone-number" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="9" required placeholder="7XX XXX XXX" value="'+safe(digits)+'" data-initial="'+safe(digits)+'"></div><p class="account-edit-help">This number will be used for all M-Pesa withdrawals</p><p class="account-phone-state '+(verified?'verified':'unverified')+'">'+state+'</p><div id="change-phone-otp-wrap" class="account-edit-field account-otp-field" hidden><label for="change-phone-otp">SMS VERIFICATION CODE</label><input id="change-phone-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code"></div><button class="account-edit-submit" id="change-phone-submit" type="submit">Save Phone Number</button><p class="account-edit-feedback" id="change-phone-feedback" role="status" aria-live="polite"></p></form></section>');
 }
 function accountPageIsDirty(){
  if(currentPageId==='change-name'){const el=$('change-display-name');return !!el&&el.value.trim()!==el.dataset.initial;}
- if(currentPageId==='change-phone'){const el=$('change-phone-number'),otp=$('change-phone-otp');return (!!el&&el.value.replace(/\\D/g,'')!==el.dataset.initial)||!!otp?.value;}
+ if(currentPageId==='change-phone'){const el=$('change-phone-number'),otp=$('change-phone-otp');return (!!el&&el.value.replace(/\D/g,'')!==el.dataset.initial)||!!otp?.value;}
  if(currentPageId==='change-password')return ['current-password','new-password','confirm-new-password'].some(id=>!!$(id)?.value);
  return false;
 }
@@ -1206,7 +1207,7 @@ function confirmAccountPageLeave(){return !accountPageIsDirty()||window.confirm(
 function initAccountEditHeader(){
  $('account-edit-menu')?.addEventListener('click',()=>showDrawer(true));
  $('account-edit-back')?.addEventListener('click',()=>showDrawer(true));
- $('account-edit-trading')?.addEventListener('click',()=>{if(confirmAccountPageLeave())$('back-home').click();});
+ $('account-edit-trading')?.addEventListener('click',()=>$('back-home').click());
 }
 function initChangeNamePage(){
  initAccountEditHeader();
@@ -1249,9 +1250,9 @@ function initChangePasswordPage(){
  });
 }
 function normalizeKenyanPhone(value){
- let digits=String(value||'').replace(/\\D/g,'');
+ let digits=String(value||'').replace(/\D/g,'');
  if(digits.startsWith('0'))digits='254'+digits.slice(1);else if(digits.startsWith('7')||digits.startsWith('1'))digits='254'+digits;
- if(!/^254[17]\\d{8}$/.test(digits))throw Error('Enter a valid Kenyan number, such as 0712 345 678.');
+ if(!/^254[17]\d{8}$/.test(digits))throw Error('Enter a valid Kenyan number, such as 0712 345 678.');
  return '+'+digits;
 }
 function initChangePhonePage(){
@@ -1265,7 +1266,7 @@ function initChangePhonePage(){
   if(metaUpdate.error)throw Error('Your number is verified and saved, but the account display could not refresh. Please reload the page.');
   if(metaUpdate.data?.user&&session)session.user=metaUpdate.data.user;
   verifiedPendingSave=false;otpRequested=false;otpWrap.hidden=true;otp.value='';
-  input.dataset.initial=input.value.replace(/\\D/g,'');updateDrawerAccount();
+  input.dataset.initial=input.value.replace(/\D/g,'');updateDrawerAccount();
   feedback.textContent='Your M-Pesa number has been verified and saved successfully.';feedback.classList.add('success');
  };
  form?.addEventListener('submit',async event=>{
@@ -1401,7 +1402,7 @@ async function openPage(id){
  if(document.body.classList.contains('admin-mode')&&id!=='admin')return;
  showDrawer(false);$('home-page').classList.remove('active');$('subpage').classList.add('active');
  $('back-home').classList.toggle('hidden',document.body.classList.contains('admin-mode'));
- $('subpage-title').textContent=document.body.classList.contains('admin-mode')?'Administration':pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?'Merchant payments, customer deposits and account security.':pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='history')initHistoryPage();if(id==='profile'){$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>{if(confirmAccountPageLeave())$('back-home').click();});}
+ $('subpage-title').textContent=document.body.classList.contains('admin-mode')?'Administration':pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?'Merchant payments, customer deposits and account security.':pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='history')initHistoryPage();if(id==='profile'){$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>{if(confirmAccountPageLeave())$('back-home').click();});$('profile-account-settings')?.addEventListener('click',()=>{accountSettingsExpanded=true;$('account-settings-toggle')?.classList.add('expanded');$('account-settings-toggle')?.setAttribute('aria-expanded','true');$('account-settings-submenu')?.classList.add('expanded');$('account-settings-submenu')?.setAttribute('aria-hidden','false');if($('account-settings-submenu'))$('account-settings-submenu').inert=false;showDrawer(true);});}
  if(id==='change-name')initChangeNamePage();if(id==='change-password')initChangePasswordPage();if(id==='change-phone')initChangePhonePage();if(id==='deposit')initDepositPage();if(id==='bonus')initBonusPage();if(id==='support')initSupportPage();if(id==='withdraw')initWithdrawalPage();if(id==='referrals')initReferralPage();if(id==='admin'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
  $('withdraw-support-float')?.classList.toggle('hidden',!['home','withdraw','profile','referrals','history','bonus','support','change-name','change-password','change-phone'].includes(id));
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
