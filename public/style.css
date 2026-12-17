@@ -3182,3 +3182,15 @@ body.admin-mode .admin-user-row{display:flex;align-items:center;gap:10px;flex-wr
 body.admin-mode .admin-user-row>div{flex:1 1 150px}
 body.admin-mode .admin-user-row .admin-remove-btn{flex:0 0 auto;min-height:34px;padding:7px 10px;white-space:nowrap}
 @media(max-width:480px){body.admin-mode .admin-user-row .admin-remove-btn{margin-left:auto}}
+
+
+/* Supreme administrator: direct admin account creation */
+.admin-create-admin-section{margin-bottom:14px}
+.admin-create-admin-form{display:grid;gap:8px;margin:12px 0 4px}
+.admin-create-admin-form label{font-size:9px;font-weight:800;letter-spacing:.09em;color:var(--muted)}
+.admin-create-admin-form input{width:100%;min-width:0;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);color:var(--text);font:inherit;font-size:12px}
+.admin-create-admin-form input:focus{outline:2px solid rgba(37,99,235,.3);border-color:#2563eb}
+.admin-create-admin-form button{min-height:45px;padding:0 16px;border:1px solid #2563eb;border-radius:9px;background:#2563eb;color:#fff;font-size:11px;font-weight:800}
+.admin-create-admin-form button:disabled{opacity:.6;cursor:wait}
+#admin-create-admin-status{min-height:17px;margin:2px 0 0;color:var(--muted);font-size:11px;line-height:1.45}
+@media(min-width:600px){.admin-create-admin-form{grid-template-columns:1fr 1fr;column-gap:12px}.admin-create-admin-form>small,.admin-create-admin-form>button,.admin-create-admin-form>p{grid-column:1/-1}}
