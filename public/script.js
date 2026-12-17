@@ -1348,6 +1348,7 @@ async function loadAdminDashboard(){
   root.innerHTML='<div class="admin-console-head"><div><p class="eyebrow">CANDLEMASTER · ADMIN OPERATIONS</p><h2>Payments Monitor</h2><span>'+safe(session?.user?.email||'')+'</span></div><button id="admin-logout" type="button">Log out</button></div>'+
    '<div class="admin-security-note"><span class="admin-live-dot"></span> Administrator access verified · restricted administrator session</div>'+
    '<section class="admin-section admin-manage-admins"><div class="admin-section-head"><div><h3>Administrator accounts</h3><p>Invite another trusted person to access this admin workspace.</p></div><span class="admin-status succeeded">OWNER CONTROLLED</span></div><form id="admin-invite-form" class="admin-invite-form"><label for="admin-invite-email">ADMIN EMAIL ADDRESSES</label><textarea id="admin-invite-email" rows="4" autocomplete="off" maxlength="5000" placeholder="alex@example.com&#10;sam@example.com&#10;lee@example.com" required></textarea><small class="admin-invite-hint">Enter one email per line. You can also separate addresses with commas or semicolons.</small><div class="admin-invite-controls"><button id="admin-invite-submit" type="submit">Send invitations</button></div><p id="admin-invite-status" role="status" aria-live="polite"></p></form><div class="admin-user-list-head">AUTHORIZED ADMINISTRATORS</div><div id="admin-user-list" class="admin-user-list">Loading administrator accounts…</div></section>'+
+   '<section id="admin-create-admin-section" class="admin-section admin-create-admin-section hidden"><div class="admin-section-head"><div><h3>Create Admin Account</h3><p>Create and activate an administrator account directly. No invitation link is required.</p></div><span class="admin-status succeeded">SUPREME ADMIN ONLY</span></div><form id="admin-create-admin-form" class="admin-create-admin-form"><label for="admin-new-name">FULL NAME</label><input id="admin-new-name" type="text" minlength="2" maxlength="80" autocomplete="name" placeholder="Enter full name" required><label for="admin-new-email">EMAIL ADDRESS</label><input id="admin-new-email" type="email" maxlength="254" autocomplete="email" placeholder="newadmin@example.com" required><label for="admin-new-password">TEMPORARY PASSWORD</label><input id="admin-new-password" type="password" minlength="10" maxlength="72" autocomplete="new-password" placeholder="At least 10 characters" required><label for="admin-new-password-confirm">CONFIRM PASSWORD</label><input id="admin-new-password-confirm" type="password" minlength="10" maxlength="72" autocomplete="new-password" placeholder="Re-enter password" required><small class="admin-invite-hint">The account will be activated immediately. Share the password with the new administrator through a private channel; it is not emailed.</small><button id="admin-create-admin-submit" type="submit">Create Admin Account</button><p id="admin-create-admin-status" role="status" aria-live="polite"></p></form></section>'+
    '<section class="admin-section admin-share-section"><div class="admin-section-head"><div><h3>Shared Deposit Dashboard</h3><p>Create a separate read-only link for people you choose to share it with.</p></div><span class="admin-status succeeded">READ ONLY</span></div><div class="admin-share-actions"><button type="button" id="admin-create-deposit-share">Generate share link</button><button type="button" id="admin-copy-deposit-share" disabled>Copy link</button><button type="button" id="admin-revoke-deposit-share" class="admin-remove-btn" disabled>Revoke link</button></div><input id="admin-deposit-share-url" class="admin-share-url" type="url" readonly placeholder="Your secure deposit dashboard link will appear here"><p id="admin-deposit-share-status" class="admin-share-status" role="status" aria-live="polite">No shared dashboard link has been generated.</p><small>The shared page shows successful deposits only. Customer phone numbers, emails and full receipt references are not displayed. Generating a new link automatically revokes the previous one.</small></section>'+
    '<section class="admin-overview-top"><div><p class="eyebrow">FINANCIAL OVERVIEW</p><h3>Deposit performance</h3><p>Track customer payments and transaction activity.</p></div><div class="admin-range-switch" role="group" aria-label="Deposit date range"><button type="button" data-range="today">Today</button><button type="button" data-range="7d" class="active">7 days</button><button type="button" data-range="30d">30 days</button><button type="button" data-range="all">All time</button></div></section>'+
    '<div class="admin-stat-grid admin-stat-grid-live"><article class="admin-stat"><small>REGISTERED CUSTOMERS</small><strong>'+Number(d.memberCount||0).toLocaleString()+'</strong><span>All registered accounts</span></article><article class="admin-stat"><small>SUCCESSFUL DEPOSITS</small><strong id="admin-kpi-success">'+fmt(moneyTotal(deposits.filter(x=>dateOf(x)>=new Date(Date.now()-7*86400000)),'succeeded'))+'</strong><span id="admin-kpi-success-count">Verified transactions</span></article><article class="admin-stat"><small>PENDING DEPOSITS</small><strong id="admin-kpi-pending">'+fmt(moneyTotal(deposits.filter(x=>dateOf(x)>=new Date(Date.now()-7*86400000)),'pending'))+'</strong><span id="admin-kpi-pending-count">Awaiting confirmation</span></article><article class="admin-stat"><small>FAILED DEPOSITS</small><strong id="admin-kpi-failed">'+fmt(moneyTotal(deposits.filter(x=>dateOf(x)>=new Date(Date.now()-7*86400000)),'failed'))+'</strong><span id="admin-kpi-failed-count">Unsuccessful attempts</span></article></div>'+
@@ -1407,6 +1408,31 @@ async function loadAdminDashboard(){
   const inviteInput=$('admin-invite-email');
   const inviteButton=$('admin-invite-submit');
   const inviteStatus=$('admin-invite-status');
+  const createAdminForm=$('admin-create-admin-form');
+  const createAdminStatus=$('admin-create-admin-status');
+  const createAdminButton=$('admin-create-admin-submit');
+  createAdminForm?.addEventListener('submit',async event=>{
+   event.preventDefault();
+   const name=String($('admin-new-name')?.value||'').trim();
+   const email=String($('admin-new-email')?.value||'').trim().toLowerCase();
+   const password=String($('admin-new-password')?.value||'');
+   const confirmation=String($('admin-new-password-confirm')?.value||'');
+   if(!createAdminForm.reportValidity())return;
+   if(password!==confirmation){if(createAdminStatus)createAdminStatus.textContent='The passwords do not match.';return;}
+   if(password.length<10){if(createAdminStatus)createAdminStatus.textContent='Use a password with at least 10 characters.';return;}
+   if(createAdminButton){createAdminButton.disabled=true;createAdminButton.textContent='Creating account…';}
+   if(createAdminStatus)createAdminStatus.textContent='Creating and activating the administrator account…';
+   try{
+    const result=await api('/api/admin/admins/create',{method:'POST',body:JSON.stringify({name,email,password})});
+    createAdminForm.reset();
+    if(createAdminStatus)createAdminStatus.textContent='Admin account created and activated for '+result.email+'. Share the password securely so they can log in.';
+    await refreshAdminUsers();
+   }catch(error){
+    if(createAdminStatus)createAdminStatus.textContent=error.message||'Could not create the administrator account.';
+   }finally{
+    if(createAdminButton){createAdminButton.disabled=false;createAdminButton.textContent='Create Admin Account';}
+   }
+  });
   const refreshAdminUsers=async()=>{
    const list=$('admin-user-list');
    if(!list)return;
@@ -1414,6 +1440,7 @@ async function loadAdminDashboard(){
     const [result,identity]=await Promise.all([api('/api/admin/users'),api('/api/admin/me')]);
     const admins=Array.isArray(result.admins)?result.admins:[];
     const canManageAdmins=identity.isSupremeAdmin===true;
+    $('admin-create-admin-section')?.classList.toggle('hidden',!canManageAdmins);
     list.innerHTML=admins.length?admins.map(user=>{
      const isOwner=String(user.email||'').trim().toLowerCase()==='candlemaster.admin@gmail.com';
      const pending=!user.email_confirmed_at;
