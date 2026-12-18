@@ -13,7 +13,7 @@ body.light{color-scheme:light;--bg:#edf1f4;--surface:#fff;--surface2:#e8edf1;--l
 .market-type-label{font-size:9px;font-weight:800;letter-spacing:1px;color:#a8d7b6;border:1px solid #42634d;background:#20352a;border-radius:4px;padding:8px 10px}.chart-wrap canvas{display:block;width:100%;height:100%}
 
 
-/* CANDLEMASTER professional trading terminal — restrained, solid palette */
+/* WORLDFOREX254 professional trading terminal — restrained, solid palette */
 :root{
  color-scheme:dark;
  --bg:#171b21;--surface:#20262e;--surface2:#272f39;--line:#39434e;
@@ -53,7 +53,7 @@ body.light .chart-controls select,body.light .frame-btn{background:#f0f3f6;color
 @media(max-width:650px){.main-shell{padding-top:18px}.chart-wrap{height:300px}.chart-panel{padding:13px 10px}}
 
 
-/* CANDLEMASTER — Marketsignal-inspired navy trading interface */
+/* WORLDFOREX254 — Marketsignal-inspired navy trading interface */
 :root{color-scheme:dark;--bg:#0F1522;--surface:#141d2d;--surface2:#223251;--line:#343D4D;--text:#FFFFFF;--muted:#949AA5;--blue:#2560E0;--green:#25C55E;--red:#E84647}
 html,body{background:#0F1522;color:#fff;font-family:Inter,Arial,sans-serif}
 .topbar{height:72px;background:#0F1522;border-bottom:1px solid #343D4D;padding:0 14px;gap:8px}
@@ -160,7 +160,7 @@ body.light .topbar,body.light .market-strip,body.light .trade-panel{background:#
 .account-switcher{display:inline-flex;gap:4px;padding:4px;margin-top:10px;background:#172131;border:1px solid #343D4D;border-radius:10px;width:max-content}.mode-btn{min-width:76px;padding:9px 16px;border:0;border-radius:7px;background:transparent;color:#949AA5;font-size:10px;font-weight:800;letter-spacing:.5px}.mode-btn.active{background:#2560E0;color:#fff}.market-status.live-unavailable{background:#30251d;color:#f1bd78;border-color:#6b5032}.market-status.live-unavailable i{background:#d99a45}#trade-submit:disabled{opacity:.55;cursor:not-allowed}@media(max-width:650px){.account-switcher{margin-top:8px}.mode-btn{min-width:68px;padding:8px 13px}}
 
 
-/* CANDLEMASTER professional terminal refinement */
+/* WORLDFOREX254 professional terminal refinement */
 :root{color-scheme:dark;--bg:#0F1522;--surface:#172131;--surface2:#223251;--line:#343D4D;--text:#FFFFFF;--muted:#949AA5;--blue:#2560E0;--green:#25C55E;--red:#E84647}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
@@ -433,7 +433,7 @@ body.light .balance-currency select{background:#f0f3f6;color:#34404c;border-colo
 
 
 /* =========================================================
-   CANDLEMASTER INSTITUTIONAL TERMINAL — VISUAL LAYER ONLY
+   WORLDFOREX254 INSTITUTIONAL TERMINAL — VISUAL LAYER ONLY
    Existing markup, IDs, handlers, state and integrations retained.
    ========================================================= */
 :root{
@@ -634,7 +634,7 @@ body.light{background:var(--bg);color:var(--text)}
 }
 
 
-/* CANDLEMASTER institutional dark terminal */
+/* WORLDFOREX254 institutional dark terminal */
 :root{color-scheme:dark;--bg:#0B0E11;--surface:#11151B;--card:#151A21;--elevated:#1B222D;--line:#2A2E39;--text:#F0F3F6;--muted:#8B95A5;--faint:#5E6878;--blue:#3861F5;--green:#0ECB81;--red:#F6465D;--amber:#F0B90B;--gold:#F0B90B}
 *{box-sizing:border-box}html,body{background:var(--bg);color:var(--text);font-family:Inter,Roboto,Arial,sans-serif}body{font-size:13px;font-variant-numeric:tabular-nums}button,input,select,textarea{font:inherit;font-variant-numeric:tabular-nums}button{transition:background-color .15s,border-color .15s,color .15s,transform .15s}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .topbar{height:68px;padding:0 clamp(14px,2.4vw,36px);gap:clamp(12px,2vw,28px);background:#0D1117;border-bottom:1px solid var(--line);display:flex;align-items:center}
@@ -699,7 +699,7 @@ body.light .profile-access,body.light .menu-trigger{background:#F3F5F8;color:#20
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 
-/* CANDLEMASTER Add Funds modal — live account informational state */
+/* WORLDFOREX254 Add Funds modal — live account informational state */
 .live-deposit-modal{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px max(18px,env(safe-area-inset-right)) 18px max(18px,env(safe-area-inset-left));background:rgba(3,5,8,.86);backdrop-filter:blur(12px);overscroll-behavior:contain}
 .live-deposit-modal.hidden{display:none!important}
 .live-deposit-card{width:min(100%,520px);max-height:85vh;overflow-y:auto;overscroll-behavior:contain;padding:22px;background:#11151B;border:1px solid #2A2E39;border-radius:12px;box-shadow:0 28px 90px rgba(0,0,0,.58);color:#F0F3F6;scrollbar-width:thin;scrollbar-color:#394252 transparent}
@@ -934,7 +934,7 @@ body.light .live-deposit-card{background:#11151B;color:#F0F3F6}
 @media(max-width:370px){.live-payment-options{gap:5px!important}.live-payment-option{font-size:9px!important}}
 
 
-/* CANDLEMASTER strict two-row institutional trading header */
+/* WORLDFOREX254 strict two-row institutional trading header */
 .trading-terminal-header{
   height:116px!important;min-height:116px!important;padding:0 16px!important;margin:0!important;
   display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:stretch!important;
@@ -1014,7 +1014,7 @@ body.light .live-deposit-card{background:#11151B;color:#F0F3F6}
 @media(max-width:650px){.main-shell{padding-left:10px;padding-right:10px}.terminal-grid{margin-top:0!important}}
 
 
-/* CANDLEMASTER compact solid BUY / SELL direction controls */
+/* WORLDFOREX254 compact solid BUY / SELL direction controls */
 .trade-panel .trade-buttons{
   display:grid!important;
   grid-template-columns:repeat(2,minmax(0,1fr))!important;
@@ -1082,7 +1082,7 @@ body.light .live-deposit-card{background:#11151B;color:#F0F3F6}
 @media(prefers-reduced-motion:reduce){.trade-loading-track i{animation-duration:5s;}}
 
 
-/* CANDLEMASTER54 logo and wordmark */
+/* WORLDFOREX254 logo and wordmark */
 .brand-logo-image{width:32px;height:32px;display:block;flex:0 0 32px;object-fit:contain;border-radius:7px;background:transparent}
 .brand{gap:9px;white-space:nowrap}
 .brand>span{ text-transform:none; letter-spacing:.02em; }
@@ -1091,7 +1091,7 @@ body.light .live-deposit-card{background:#11151B;color:#F0F3F6}
 @media(max-width:650px){.brand-logo-image{width:28px;height:28px;flex-basis:28px}.brand{gap:7px}.auth-brand-logo{width:32px;height:32px;flex-basis:32px}}
 
 
-/* Keep the CANDLEMASTER54 wordmark visible on narrow phones */
+/* Keep the WORLDFOREX254 wordmark visible on narrow phones */
 .trading-terminal-header .brand>span:last-child{display:inline-block!important;visibility:visible!important;opacity:1!important;flex:0 0 auto!important;color:#F0F3F6!important;text-transform:none!important;letter-spacing:0!important;}
 @media(max-width:390px){.trading-terminal-header .brand{gap:5px!important;font-size:9px!important}.trading-terminal-header .brand-logo-image{width:24px!important;height:24px!important;flex-basis:24px!important}}
 @media(max-width:350px){.trading-terminal-header .brand>span:last-child{font-size:8px!important}.terminal-header-primary{grid-template-columns:minmax(0,1fr) 80px 55px 30px!important;column-gap:4px!important}}
@@ -1102,7 +1102,7 @@ body.light .live-deposit-card{background:#11151B;color:#F0F3F6}
 #tv-chart-container{isolation:isolate}
 #tv-chart-container canvas{display:block}
 
-/* CANDLEMASTER candlesticks now use the same clean native candle presentation as TRADEMONEY. */
+/* WORLDFOREX254 candlesticks now use the same clean native candle presentation as TRADEMONEY. */
 .tv-chart-wrap{height:330px;min-height:280px;position:relative;overflow:hidden;background:#0b1220;border-radius:8px}
 #tv-chart-container{position:absolute;inset:0;width:100%;height:100%;min-height:0}
 #tv-chart-container canvas{display:block;width:100%;height:100%;touch-action:pan-y}
@@ -1321,7 +1321,7 @@ body.admin-mode .subpage-content{padding:0;background:transparent;border:0;box-s
 .admin-archive-note{margin:0 0 12px;color:#aab5c2;font-size:11px;line-height:1.55}
 
 
-/* CANDLEMASTER admin refresh — amber payments-monitor visual system */
+/* WORLDFOREX254 admin refresh — amber payments-monitor visual system */
 body.admin-mode{background:#060a12;color:#f4f6fb;font-family:'Space Grotesk',Inter,Arial,sans-serif}
 body.admin-mode .main-shell{width:min(100%,1120px);padding:26px 20px 56px;background:transparent}
 body.admin-mode .subpage-content{font-family:'Space Grotesk',Inter,Arial,sans-serif}
@@ -1472,7 +1472,7 @@ body.admin-mode .admin-live-dot{display:inline-block;width:7px;height:7px;margin
 }
 
 
-/* Seamless TradingView integration with the CANDLEMASTER terminal */
+/* Seamless TradingView integration with the WORLDFOREX254 terminal */
 #home-page .chart-panel{
   background:#0b0e11!important;
   border:0!important;
@@ -1610,7 +1610,7 @@ body.light .drawer-nav button i{color:#657581}
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 }
 
-/* CANDLEMASTER54 withdrawal page — mobile-first fintech layout */
+/* WORLDFOREX254 withdrawal page — mobile-first fintech layout */
 .withdraw-page-shell{width:100%;max-width:760px;margin:0 auto;display:grid;gap:16px}
 .withdraw-balance-card,.withdraw-form-card{background:#111827;border:1px solid #273244;border-radius:14px}
 .withdraw-balance-card{padding:20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -1822,7 +1822,7 @@ body.affiliate-page-active #mobile-more small{color:#3980FF}
 }
 
 
-/* CANDLEMASTER54 slide-out navigation redesign */
+/* WORLDFOREX254 slide-out navigation redesign */
 .drawer-backdrop{position:fixed;inset:0;background:rgba(3,7,18,.72);backdrop-filter:blur(2px);z-index:1400;opacity:1;transition:opacity .24s ease}
 .drawer-backdrop.hidden{display:block;opacity:0;pointer-events:none}
 .drawer{position:fixed;top:0;bottom:0;left:0;right:auto;width:min(83vw,370px);max-width:370px;height:100dvh;box-sizing:border-box;padding:0 16px calc(10px + env(safe-area-inset-bottom));background:#111827;border:0;border-right:1px solid #273244;border-radius:0 15px 15px 0;z-index:1401;transform:translateX(-105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;color:#fff;box-shadow:18px 0 50px #0005}
@@ -1953,7 +1953,7 @@ body.light .drawer-footer{color:#64748B}
 }
 
 
-/* CANDLEMASTER54 transaction history */
+/* WORLDFOREX254 transaction history */
 body.history-page-active .trading-terminal-header,
 body.history-page-active .primary-nav{display:none!important}
 body.history-page-active .main-shell{width:100%;max-width:100%;padding:0 0 calc(100px + env(safe-area-inset-bottom))}
@@ -2038,7 +2038,7 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
 }
 
 
-/* CANDLEMASTER54 compact market information strip */
+/* WORLDFOREX254 compact market information strip */
 .trading-terminal-header{background:#080D18!important;border-bottom:1px solid #263244!important}
 .terminal-header-primary{border-bottom-color:#263244!important}
 .terminal-header-financial{
@@ -2078,7 +2078,7 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
 }
 
 
-/* CANDLEMASTER54 branded page-load screen */
+/* WORLDFOREX254 branded page-load screen */
 .brand-loading-screen{
   position:fixed;inset:0;z-index:99999;display:grid;place-items:center;
   padding:24px;background:radial-gradient(ellipse at 50% 42%,#172b3d 0%,#0b111a 48%,#070b11 100%);
@@ -2106,7 +2106,7 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
 #withdraw-mpesa-submit:disabled,#withdraw-bank-submit:disabled{opacity:.55;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){.withdraw-preview-dots i{animation:none;opacity:.8}}
 
-/* CANDLEMASTER54 referral sharing controls */
+/* WORLDFOREX254 referral sharing controls */
 .affiliate-share-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
 .affiliate-share-actions button{min-height:43px;padding:10px 12px;border:1px solid #31527c;border-radius:9px;background:#172b45;color:#dbeafe;font-size:12px;font-weight:800}
 .affiliate-share-actions button span{margin-right:5px;font-size:15px}
@@ -2276,7 +2276,7 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
 #home-page #tv-chart-container iframe{height:100%!important;min-height:0!important}
 
 
-/* CANDLEMASTER54 live bullish / bearish sentiment rail */
+/* WORLDFOREX254 live bullish / bearish sentiment rail */
 #home-page .chart-wrap.tv-chart-wrap{
  display:flex!important;align-items:stretch!important;gap:0!important;
 }
@@ -2409,7 +2409,7 @@ body.history-page-active{background:#080D18;color:#F8FAFC}
 .history-recent-wins-empty{padding:18px 17px;color:#94A3B8;font-size:12px;line-height:1.5}
 
 
-/* CANDLEMASTER54 AI Scanner */
+/* WORLDFOREX254 AI Scanner */
 .ai-scanner-float{position:fixed;right:17px;bottom:calc(145px + env(safe-area-inset-bottom));z-index:28;width:54px;height:54px;border:1px solid #6BA7FF;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#2878F0,#1454C8);color:#fff;box-shadow:0 6px 22px rgba(27,105,232,.38),0 0 0 4px rgba(48,126,244,.10);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
 .ai-scanner-float:hover{transform:translateY(-2px);box-shadow:0 9px 27px rgba(27,105,232,.48),0 0 0 5px rgba(48,126,244,.13)}
 .ai-scanner-float svg{width:25px;height:25px}
@@ -2895,7 +2895,7 @@ body.light .avatar{color:#fff}
 @media(max-width:520px){.demo-winner-demo-label{font-size:4.5px!important;padding:1px 2px!important}}
 
 
-/* CANDLEMASTER54 Bonus Center — MarketSignal-inspired mobile-first layout */
+/* WORLDFOREX254 Bonus Center — MarketSignal-inspired mobile-first layout */
 body.bonus-page-active .main-shell{padding-bottom:112px}
 body.bonus-page-active .subpage-head{margin:0 0 18px;padding:0 19px}
 body.bonus-page-active .subpage-head .eyebrow{display:none}
@@ -2961,7 +2961,7 @@ body.bonus-page-active .mobile-bottom-nav{z-index:23}
 }
 
 
-/* CANDLEMASTER54 Help Centre — mobile-first ticket experience */
+/* WORLDFOREX254 Help Centre — mobile-first ticket experience */
 body.support-page-active .main-shell{padding:14px 10px calc(132px + env(safe-area-inset-bottom));background:#080D18}
 body.support-page-active .subpage-head{margin:0 0 38px;padding:0 19px}
 body.support-page-active .subpage-head .back-btn,
@@ -3196,7 +3196,7 @@ body.admin-mode .admin-user-row .admin-remove-btn{flex:0 0 auto;min-height:34px;
 @media(min-width:600px){.admin-create-admin-form{grid-template-columns:1fr 1fr;column-gap:12px}.admin-create-admin-form>small,.admin-create-admin-form>button,.admin-create-admin-form>p{grid-column:1/-1}}
 
 
-/* CANDLEMASTER54 full-banner loading screen */
+/* WORLDFOREX254 full-banner loading screen */
 .brand-loading-screen{
   background:#020604;
   padding:clamp(12px,3vw,30px);
