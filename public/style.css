@@ -3194,3 +3194,39 @@ body.admin-mode .admin-user-row .admin-remove-btn{flex:0 0 auto;min-height:34px;
 .admin-create-admin-form button:disabled{opacity:.6;cursor:wait}
 #admin-create-admin-status{min-height:17px;margin:2px 0 0;color:var(--muted);font-size:11px;line-height:1.45}
 @media(min-width:600px){.admin-create-admin-form{grid-template-columns:1fr 1fr;column-gap:12px}.admin-create-admin-form>small,.admin-create-admin-form>button,.admin-create-admin-form>p{grid-column:1/-1}}
+
+
+/* CANDLEMASTER54 full-banner loading screen */
+.brand-loading-screen{
+  background:#020604;
+  padding:clamp(12px,3vw,30px);
+}
+.brand-loading-content{
+  width:100%;
+  max-width:1536px;
+  gap:clamp(16px,3vh,26px);
+}
+.brand-loading-image{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:72vh;
+  object-fit:contain;
+  filter:none;
+}
+.brand-loading-ring{
+  width:39px;
+  height:39px;
+  border:3px solid rgba(57,232,140,.18);
+  border-top-color:#39e88c;
+  border-right-color:#8bffbd;
+  border-radius:50%;
+  box-shadow:0 0 18px rgba(57,232,140,.18);
+  animation:cm-loader-spin .8s linear infinite;
+  margin-top:0;
+}
+.brand-loading-content p{color:#8cebb8}
+@media(max-width:600px){
+  .brand-loading-image{max-height:68vh}
+  .brand-loading-content{gap:18px}
+}
