@@ -299,7 +299,7 @@ function setAuthMode(mode){
  $('auth-mode-register').classList.toggle('hidden',recovering||inviting);
  $('auth-mode-login').classList.toggle('hidden',recovering||inviting);
  $('forgot-password').classList.toggle('hidden',authMode!=='login');
- $('auth-switch-prompt').textContent=registering?'Already have an account?':recovering?'Already reset it?':'New to CANDLEMASTER?';
+ $('auth-switch-prompt').textContent=registering?'Already have an account?':recovering?'Already reset it?':'New to WORLDFOREX254?';
  $('auth-switch-action').textContent=registering?'Log In':recovering?'Back to Log In':'Create Account';
  $('auth-switch-copy')?.classList.toggle('hidden',inviting);
  $('password').autocomplete=registering||recovering||inviting?'new-password':'current-password';
@@ -343,7 +343,7 @@ $('auth-form').onsubmit=async e=>{
    if(data?.user&&session)session={...session,user:data.user};
    inviteFlow=false;history.replaceState(null,'',window.location.pathname);
    $('password').value='';$('confirm-password').value='';$('auth').classList.add('hidden');
-   $('auth-message').textContent='Your administrator account is active. Welcome to CANDLEMASTER54.';
+   $('auth-message').textContent='Your administrator account is active. Welcome to WORLDFOREX254.';
    await showSession(session);
   }else if(authMode==='recovery'){
    if(!recoveryFlow)throw Error('This password reset link is not active. Please request a fresh reset email.');
@@ -377,7 +377,7 @@ $('auth-form').onsubmit=async e=>{
  }catch(error){$('auth-message').textContent=friendlyAuthError(error,authMode)}
  finally{setAuthBusy(false)}
 };
-async function performLogout(){if(!session)return;const ok=window.confirm('Are you sure you want to log out of CANDLEMASTER54?');if(!ok)return;const button=$('drawer-logout');if(button){button.disabled=true}try{const {error}=await supabase.auth.signOut();if(error)throw error;showDrawer(false)}catch(error){window.alert(error.message||'Could not sign out. Please try again.')}finally{if(button)button.disabled=false}}
+async function performLogout(){if(!session)return;const ok=window.confirm('Are you sure you want to log out of WORLDFOREX254?');if(!ok)return;const button=$('drawer-logout');if(button){button.disabled=true}try{const {error}=await supabase.auth.signOut();if(error)throw error;showDrawer(false)}catch(error){window.alert(error.message||'Could not sign out. Please try again.')}finally{if(button)button.disabled=false}}
 $('drawer-logout').onclick=performLogout;
 $('logout')?.addEventListener('click',performLogout);
 function setSide(v){side=v;$('buy').classList.toggle('active',v==='buy');$('sell').classList.toggle('active',v==='sell');$('buy').setAttribute('aria-pressed',String(v==='buy'));$('sell').setAttribute('aria-pressed',String(v==='sell'));}
@@ -403,7 +403,7 @@ $('amount-minus').onclick=()=>setAmountUsd(amountUsdFromField()-(displayCurrency
   if(modal)return modal;
   modal=document.createElement('div');modal.id='ai-scanner-overlay';modal.className='ai-scanner-overlay';
   modal.innerHTML='<section class="ai-scanner-modal ai-scanner-modal-results" role="dialog" aria-modal="true" aria-labelledby="ai-scanner-title" tabindex="-1">'+
-   '<header class="ai-scanner-header"><div><p class="ai-scanner-eyebrow">CANDLEMASTER54 · MARKET INTELLIGENCE</p><h2 id="ai-scanner-title">'+safe(title())+'</h2></div><button type="button" class="ai-scanner-close" aria-label="Close AI Scanner">×</button></header>'+
+   '<header class="ai-scanner-header"><div><p class="ai-scanner-eyebrow">WORLDFOREX254 · MARKET INTELLIGENCE</p><h2 id="ai-scanner-title">'+safe(title())+'</h2></div><button type="button" class="ai-scanner-close" aria-label="Close AI Scanner">×</button></header>'+
    '<div class="ai-scanner-select-view"><p class="ai-scanner-question">Which market do you want to scan?</p>'+
    '<button type="button" class="ai-scan-choice ai-scan-buy" data-scan-direction="BUY"><span class="ai-scan-arrow">↗</span><span>Scan BUY Market</span></button>'+
    '<button type="button" class="ai-scan-choice ai-scan-sell" data-scan-direction="SELL"><span class="ai-scan-arrow">↘</span><span>Scan SELL Market</span></button>'+
@@ -703,7 +703,7 @@ async function executeTrade(requestedSide=side){
  }catch(e){
   if(progressTimer)clearInterval(progressTimer);
   const card=$('current-trade-card');if(card)card.classList.add('hidden');
-  showTradeToast('Trade needs attention','CANDLEMASTER demo order',e.message||'The order could not be completed.','error');
+  showTradeToast('Trade needs attention','WORLDFOREX254 demo order',e.message||'The order could not be completed.','error');
   $('trade-message').textContent=e.message;await refreshPositions();
   return false;
  }finally{
@@ -727,7 +727,7 @@ $('withdraw-support-float')?.addEventListener('click',()=>openPage('support'));
 function showLiveDepositModal(){openPage('deposit')}
 function setAccountMode(m){const previous=accountMode;accountMode=m;const live=m==='live';$('demo-mode').classList.toggle('active',!live);$('live-mode').classList.toggle('active',live);$('demo-mode').setAttribute('aria-pressed',String(!live));$('live-mode').setAttribute('aria-pressed',String(live));$('account-mode-label').textContent=live?'LIVE':'DEMO';$('account-description').textContent='Market access and account activity.';$('market-status').classList.toggle('live-unavailable',live);$('market-status').textContent=live?'Live account':'Demo account';renderWallet();syncTradeButton();if(live&&previous!=='live')openPage('deposit');}
 $('demo-mode').onclick=()=>setAccountMode('demo');$('live-mode').onclick=()=>setAccountMode('live');$('header-deposit').onclick=()=>openPage('deposit');
-const pages={profile:['Profile','Account details and preferences.'],'change-name':['Change Name','Update your display name.'],'change-password':['Change Password','Update your account password.'],'change-phone':['Change Phone Number','Update the M-Pesa phone number linked to your account.'],deposit:['Deposit','Funding options and account availability.'],withdraw:['Withdraw Funds','Withdraw to M-Pesa or your linked bank account.'],admin:['CANDLEMASTER ADMIN','Merchant payments, balances and security activity.'],history:['History','Review your previous trades and results.'],referrals:['Referrals','Referral programme information.'],support:['Support','Help and account assistance.'],bonus:['Bonus Center','Redeem promo codes and claim your bonuses.'],'how-to-trade':['How to trade','Order types, position sizing and platform basics.']};
+const pages={profile:['Profile','Account details and preferences.'],'change-name':['Change Name','Update your display name.'],'change-password':['Change Password','Update your account password.'],'change-phone':['Change Phone Number','Update the M-Pesa phone number linked to your account.'],deposit:['Deposit','Funding options and account availability.'],withdraw:['Withdraw Funds','Withdraw to M-Pesa or your linked bank account.'],admin:['WORLDFOREX254 ADMIN','Merchant payments, balances and security activity.'],history:['History','Review your previous trades and results.'],referrals:['Referrals','Referral programme information.'],support:['Support','Help and account assistance.'],bonus:['Bonus Center','Redeem promo codes and claim your bonuses.'],'how-to-trade':['How to trade','Order types, position sizing and platform basics.']};
 function renderDepositPage(){
  return '<div class="deposit-page-shell">'+
  '<section class="deposit-balance-card"><span>Real KES Wallet Balance</span><strong id="real-kes-wallet-balance">KSh —</strong><small>Separate from demo trading funds</small></section>'+
@@ -930,7 +930,7 @@ function renderProfilePage(){
  const balance=accountMode==='live'?'—':money(walletUsd);
  const phoneDigits=String(meta.phone_e164||meta.phone||'').replace(/^\+254/,'').replace(/^0/,'');
  return '<div class="profile-page-shell">'+
-  '<header class="profile-page-topbar"><button type="button" class="profile-menu-button" id="profile-menu-open" aria-label="Open account menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><strong class="profile-brand">CANDLEMASTER54</strong><button type="button" class="profile-trading-link" id="profile-back-trading"><span>‹</span> TRADING</button></header>'+
+  '<header class="profile-page-topbar"><button type="button" class="profile-menu-button" id="profile-menu-open" aria-label="Open account menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><strong class="profile-brand">WORLDFOREX254</strong><button type="button" class="profile-trading-link" id="profile-back-trading"><span>‹</span> TRADING</button></header>'+
   '<div class="profile-page-heading"><h1>Account Profile</h1><p>Manage your account details and security</p></div>'+
   '<section class="profile-main-card">'+
    '<div class="profile-identity"><div class="profile-avatar">'+initial+'</div><div class="profile-identity-copy"><h2>'+safe(username)+'</h2><p>'+safe(phone)+'</p><span class="profile-account-badge">'+safe(accountType.toUpperCase())+' ACCOUNT</span></div></div>'+
@@ -949,7 +949,7 @@ function renderReferralPage(){
  const phoneMeta=user?.user_metadata||{};
  const phone=String(phoneMeta.phone_e164||phoneMeta.phone||'');
  return '<div class="affiliate-page-shell">'+
-  '<header class="affiliate-page-heading"><h1>Refer &amp; Earn</h1><p>Invite friends to join CANDLEMASTER54 using your personal link.</p></header>'+
+  '<header class="affiliate-page-heading"><h1>Refer &amp; Earn</h1><p>Invite friends to join WORLDFOREX254 using your personal link.</p></header>'+
   '<section class="affiliate-stats-grid">'+
    '<article class="affiliate-stat-card"><span class="affiliate-stat-icon blue"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/></svg></span><small>Registered Members</small><strong id="affiliate-total-referred">—</strong></article>'+
    '<article class="affiliate-stat-card"><span class="affiliate-stat-icon green"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><small>Active Members</small><strong id="affiliate-active-members">—</strong></article>'+
@@ -999,9 +999,9 @@ async function initReferralPage(){
    try{await navigator.clipboard.writeText(referralUrl);if(status)status.textContent='Referral link copied. Ready to share!';}
    catch(e){field?.focus();field?.select();if(status)status.textContent='Select and copy your referral link.';}
   });
-  const shareText='Join me on CANDLEMASTER54. Create your account using my invite link: '+referralUrl;
+  const shareText='Join me on WORLDFOREX254. Create your account using my invite link: '+referralUrl;
   share?.addEventListener('click',async()=>{
-   if(navigator.share){try{await navigator.share({title:'Join CANDLEMASTER54',text:shareText,url:referralUrl});if(status)status.textContent='Invite shared.';}catch(e){if(e.name!=='AbortError'&&status)status.textContent='Sharing was cancelled or unavailable. You can copy the link instead.';}}
+   if(navigator.share){try{await navigator.share({title:'Join WORLDFOREX254',text:shareText,url:referralUrl});if(status)status.textContent='Invite shared.';}catch(e){if(e.name!=='AbortError'&&status)status.textContent='Sharing was cancelled or unavailable. You can copy the link instead.';}}
    else{try{await navigator.clipboard.writeText(shareText);if(status)status.textContent='Invite message copied. Paste it into your favourite app.';}catch(e){if(status)status.textContent='Use Copy Link to share your invite.';}}
   });
   whatsapp?.addEventListener('click',()=>{window.open('https://wa.me/?text='+encodeURIComponent(shareText),'_blank','noopener,noreferrer');});
@@ -1106,7 +1106,7 @@ function initHistoryPage(){
 }
 function renderHistoryPage(){
  return '<section id="history-page" class="history-page-shell">'+
- '<header class="history-topbar"><button type="button" id="history-menu-open" class="history-menu-button" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><strong class="history-brand">CANDLEMASTER54</strong><button type="button" id="history-back-trading" class="history-trading-link"><svg viewBox="0 0 24 24"><path d="m14 18-6-6 6-6"/></svg><span>TRADING</span></button></header>'+
+ '<header class="history-topbar"><button type="button" id="history-menu-open" class="history-menu-button" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><strong class="history-brand">WORLDFOREX254</strong><button type="button" id="history-back-trading" class="history-trading-link"><svg viewBox="0 0 24 24"><path d="m14 18-6-6 6-6"/></svg><span>TRADING</span></button></header>'+
  '<div class="history-page-heading"><h1>Transaction History</h1><p>Your trades, deposits, and withdrawals</p></div>'+
  '<div class="history-tabs" role="tablist" aria-label="Transaction category"><button type="button" data-history-tab="trades" class="active" role="tab" aria-selected="true">Trades</button><button type="button" data-history-tab="deposits" role="tab" aria-selected="false">Deposits</button><button type="button" data-history-tab="withdrawals" role="tab" aria-selected="false">Withdrawals</button></div>'+
  '<section class="history-table-card" aria-live="polite"><div id="history-table-content">'+historyEmpty('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>','Loading history…')+'</div></section>'+
@@ -1174,7 +1174,7 @@ function initSupportPage(){
  });
  loadSupportTickets();
 }
-function accountEditTopbar(){return '<header class="account-edit-topbar"><button type="button" class="account-edit-menu" id="account-edit-menu" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><strong>CANDLEMASTER54</strong><button type="button" class="account-edit-trading" id="account-edit-trading">‹ TRADING</button></header><button type="button" class="account-edit-back" id="account-edit-back">‹ &nbsp; Back</button>';}
+function accountEditTopbar(){return '<header class="account-edit-topbar"><button type="button" class="account-edit-menu" id="account-edit-menu" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><strong>WORLDFOREX254</strong><button type="button" class="account-edit-trading" id="account-edit-trading">‹ TRADING</button></header><button type="button" class="account-edit-back" id="account-edit-back">‹ &nbsp; Back</button>';}
 function accountEditShell(title,subtitle,card){return '<div class="account-edit-shell">'+accountEditTopbar()+'<header class="account-edit-heading"><h1>'+safe(title)+'</h1><p>'+safe(subtitle)+'</p></header>'+card+'</div>';}
 function renderChangeNamePage(){
  const name=String(session?.user?.user_metadata?.display_name||session?.user?.user_metadata?.username||session?.user?.email?.split('@')[0]||'');
@@ -1346,7 +1346,7 @@ async function loadAdminDashboard(){
    if(firstForUser)seenDepositUsers.add(userId);
    return '<tr data-deposit-row data-status="'+safe(x.status)+'" data-date="'+dateOf(x).getTime()+'" data-search="'+safe([x.customer_name,x.customer_email,x.customer_phone,x.phone_e164,x.provider_receipt].join(' ').toLowerCase())+'"><td><strong>'+safe(x.customer_name||'Customer')+'</strong><small>'+safe(x.customer_email||'—')+'</small></td><td>'+safe(x.customer_phone||x.phone_e164||'—')+'</td><td><b>'+fmt(x.amount_kes)+'</b></td><td><span class="admin-status '+safe(x.status)+'">'+safe(x.status)+'</span></td><td>'+safe(x.provider_receipt||'—')+'</td><td>'+dateOf(x).toLocaleString()+'</td><td class="admin-row-actions"><button type="button" class="admin-remove-btn" data-archive-deposit="'+safe(x.id)+'">Remove record</button>'+(firstForUser?'<button type="button" class="admin-remove-btn secondary" data-archive-customer="'+safe(userId)+'">Clear customer history</button>':'')+'</td></tr>';
   }).join('');
-  root.innerHTML='<div class="admin-console-head"><div><p class="eyebrow">CANDLEMASTER · ADMIN OPERATIONS</p><h2>Payments Monitor</h2><span>'+safe(session?.user?.email||'')+'</span></div><button id="admin-logout" type="button">Log out</button></div>'+
+  root.innerHTML='<div class="admin-console-head"><div><p class="eyebrow">WORLDFOREX254 · ADMIN OPERATIONS</p><h2>Payments Monitor</h2><span>'+safe(session?.user?.email||'')+'</span></div><button id="admin-logout" type="button">Log out</button></div>'+
    '<div class="admin-security-note"><span class="admin-live-dot"></span> Administrator access verified · restricted administrator session</div>'+
    '<section class="admin-section admin-manage-admins"><div class="admin-section-head"><div><h3>Administrator accounts</h3><p>Invite another trusted person to access this admin workspace.</p></div><span class="admin-status succeeded">OWNER CONTROLLED</span></div><form id="admin-invite-form" class="admin-invite-form"><label for="admin-invite-email">ADMIN EMAIL ADDRESSES</label><textarea id="admin-invite-email" rows="4" autocomplete="off" maxlength="5000" placeholder="alex@example.com&#10;sam@example.com&#10;lee@example.com" required></textarea><small class="admin-invite-hint">Enter one email per line. You can also separate addresses with commas or semicolons.</small><div class="admin-invite-controls"><button id="admin-invite-submit" type="submit">Send invitations</button></div><p id="admin-invite-status" role="status" aria-live="polite"></p></form><div class="admin-user-list-head">AUTHORIZED ADMINISTRATORS</div><div id="admin-user-list" class="admin-user-list">Loading administrator accounts…</div></section>'+
    '<section id="admin-create-admin-section" class="admin-section admin-create-admin-section hidden"><div class="admin-section-head"><div><h3>Create Admin Account</h3><p>Create and activate an administrator account directly. No invitation link is required.</p></div><span class="admin-status succeeded">SUPREME ADMIN ONLY</span></div><form id="admin-create-admin-form" class="admin-create-admin-form"><label for="admin-new-name">FULL NAME</label><input id="admin-new-name" type="text" minlength="2" maxlength="80" autocomplete="name" placeholder="Enter full name" required><label for="admin-new-email">EMAIL ADDRESS</label><input id="admin-new-email" type="email" maxlength="254" autocomplete="email" placeholder="newadmin@example.com" required><label for="admin-new-password">TEMPORARY PASSWORD</label><input id="admin-new-password" type="password" minlength="10" maxlength="72" autocomplete="new-password" placeholder="At least 10 characters" required><label for="admin-new-password-confirm">CONFIRM PASSWORD</label><input id="admin-new-password-confirm" type="password" minlength="10" maxlength="72" autocomplete="new-password" placeholder="Re-enter password" required><small class="admin-invite-hint">The account will be activated immediately. Share the password with the new administrator through a private channel; it is not emailed.</small><button id="admin-create-admin-submit" type="submit">Create Admin Account</button><p id="admin-create-admin-status" role="status" aria-live="polite"></p></form></section>'+
@@ -1667,7 +1667,7 @@ window.addEventListener('load',()=>{
     el.setAttribute('role','status');
     el.setAttribute('aria-live','polite');
     el.setAttribute('aria-atomic','true');
-    el.innerHTML='<span class="demo-winner-coin" aria-hidden="true">$</span><div class="demo-winner-copy"><div class="demo-winner-line"><strong class="demo-winner-name"></strong><span class="demo-winner-won">won</span></div><b class="demo-winner-amount"></b><span class="demo-winner-source">verified by candlemaster54 . <span class="demo-winner-abbr">s.m.a</span></span></div><span class="demo-winner-demo-label" aria-label="S.M. — simulated activity">S.M</span>';
+    el.innerHTML='<span class="demo-winner-coin" aria-hidden="true">$</span><div class="demo-winner-copy"><div class="demo-winner-line"><strong class="demo-winner-name"></strong><span class="demo-winner-won">won</span></div><b class="demo-winner-amount"></b><span class="demo-winner-source">verified by worldforex254 . <span class="demo-winner-abbr">s.m.a</span></span></div><span class="demo-winner-demo-label" aria-label="S.M. — simulated activity">S.M</span>';
     document.body.appendChild(el);
     return el;
   }
