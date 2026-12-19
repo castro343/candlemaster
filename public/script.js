@@ -6,7 +6,7 @@ const invitationTokenHash=initialAuthQuery.get('token_hash')||initialAuthHash.ge
 const invitationTokenType=initialAuthQuery.get('type')||initialAuthHash.get('type');
 let inviteFlow=initialAuthQuery.get('auth')==='invite'||invitationTokenType==='invite';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
-let tradeInProgress=false,session=null,accountProfile=null,realKesBalance=null,realWalletUpdatedAt=null,currentPageId='home',accountSettingsExpanded=false,walletUsd=1000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',chartSymbol='BTC/USDT',price=null,lastQuoteAt=0,displayCurrency='KES',headerCurrency='KES',kesPerUsd=null,exchangeRates={USD:1},quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,lastCandle=null,chartData=[];
+let tradeInProgress=false,session=null,accountProfile=null,realKesBalance=null,liveTestBalance=null,realWalletUpdatedAt=null,currentPageId='home',accountSettingsExpanded=false,walletUsd=1000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',chartSymbol='BTC/USDT',price=null,lastQuoteAt=0,displayCurrency='KES',headerCurrency='KES',kesPerUsd=null,exchangeRates={USD:1},quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,lastCandle=null,chartData=[];
 const money=n=>{if(!Number.isFinite(kesPerUsd)||kesPerUsd<=0)return'KSh —';const v=Number(n||0)*kesPerUsd;return'KSh '+v.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -78,7 +78,7 @@ async function loadExchangeRate(){
   const note=$('currency-rate-note');if(note)note.textContent='Currency conversion is temporarily unavailable.';
  }
 }
-function syncTradeButton(){const b=$('trade-submit');if(b){if(accountMode==='live'){b.disabled=false;b.textContent='DEPOSIT TO TRADE'}else if(!session){b.disabled=false;b.textContent='LOGIN TO TRADE'}else{b.disabled=false;b.textContent='OPEN DEMO POSITION'}}const buy=$('buy'),sell=$('sell');if(buy)buy.disabled=tradeInProgress;if(sell)sell.disabled=tradeInProgress}
+function syncTradeButton(){const b=$('trade-submit');if(b){if(!session){b.disabled=false;b.textContent='LOGIN TO TRADE'}else if(accountMode==='live'){b.disabled=false;b.textContent=liveTestBalance===null?'LOADING LIVE TEST…':liveTestBalance<=0?'DEPOSIT TO ADD TEST CREDITS':'OPEN LIVE TEST TRADE'}else{b.disabled=false;b.textContent='OPEN DEMO POSITION'}}const buy=$('buy'),sell=$('sell');if(buy)buy.disabled=tradeInProgress;if(sell)sell.disabled=tradeInProgress}
 function setFeedState(s,d){
  $('feed-state').textContent=s;$('market-status').textContent=s;
  const status=$('header-market-status');
@@ -211,8 +211,14 @@ function formatHeaderKesBalance(kes){
 }
 function renderWallet(){
  const live=accountMode==='live';
- $('wallet').textContent=live?(realKesBalance===null?'KSh —':formatHeaderKesBalance(realKesBalance)):formatHeaderBalance(walletUsd);
- if($('drawer-balance'))$('drawer-balance').textContent=live?(realKesBalance===null?'KSh —':formatKesBalance(realKesBalance)):money(walletUsd);
+ $('wallet').textContent=live?(liveTestBalance===null?'KSh —':formatHeaderKesBalance(liveTestBalance)):formatHeaderBalance(walletUsd);
+ if($('drawer-balance'))$('drawer-balance').textContent=live?(liveTestBalance===null?'KSh —':formatKesBalance(liveTestBalance)):money(walletUsd);
+ syncTradeButton();
+}
+async function loadLiveTestWallet(){
+ const d=await api('/api/wallet/live-test-kes');
+ liveTestBalance=Number(d.balanceKes||0);renderWallet();
+ return liveTestBalance;
 }
 async function loadRealWallet(){
  const d=await api('/api/wallet/real-kes');
@@ -222,10 +228,11 @@ async function loadRealWallet(){
 async function loadWallet(){
  const d=await api('/api/me');accountProfile=d.profile||null;walletUsd=Number(d.virtualWallet.balance_usd);
  try{await loadRealWallet()}catch(error){realKesBalance=null;realWalletUpdatedAt=null;console.warn('[real wallet] Could not load balance:',error.message)}
+ try{await loadLiveTestWallet()}catch(error){liveTestBalance=null;console.warn('[LIVE test wallet] Could not load balance:',error.message)}
  renderWallet();
 }
-async function refreshPositions(){const p=$('positions-preview');if(!p||!session)return;try{const d=await api('/api/trades'),open=(d.trades||[]).filter(t=>t.status==='open');p.innerHTML=open.length?'<div class="positions-heading">OPEN POSITIONS <span>'+open.length+'</span></div>'+open.map(t=>'<article class="position-card"><div class="position-top"><b>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+'</b><strong class="'+(Number(t.floating_pnl_usd)>=0?'pnl-positive':'pnl-negative')+'">'+money(t.floating_pnl_usd)+'</strong></div><div class="position-meta"><span>Stake '+money(t.stake_usd)+'</span><span>Entry '+Number(t.entry_price).toFixed(5)+'</span><span>Now '+Number(t.current_price).toFixed(5)+'</span></div></article>').join(''):'<div class="positions-empty">No open demo positions.</div>'}catch(e){p.innerHTML='<div class="positions-empty">'+safe(e.message)+'</div>'}}
-async function refreshHistory(){const el=$('history-list');if(!el||!session)return;const d=await api('/api/trades');el.innerHTML=(d.trades||[]).length?d.trades.map(t=>{const pnl=Number(t.virtual_pnl_usd||0);return '<div class="history-row"><span>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+' · '+money(t.stake_usd)+'<small>'+safe(t.status.toUpperCase())+' · '+new Date(t.created_at).toLocaleString()+'</small></span><b class="'+(pnl>=0?'pnl-positive':'pnl-negative')+'">'+(pnl>0?'+':'')+money(pnl)+'</b></div>'}).join(''):'No orders yet.'}
+async function refreshPositions(){const p=$('positions-preview');if(!p||!session)return;try{if(accountMode==='live'){const d=await api('/api/live-test/trades'),open=(d.trades||[]).filter(t=>t.status==='open');p.innerHTML=open.length?'<div class="positions-heading">OPEN LIVE TEST TRADES <span>'+open.length+'</span></div>'+open.map(t=>'<article class="position-card"><div class="position-top"><b>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+'</b><strong>SIMULATED · 6S</strong></div><div class="position-meta"><span>Virtual stake '+formatKesBalance(t.stake_kes)+'</span><span>Entry '+Number(t.entry_price).toFixed(5)+'</span></div></article>').join(''):'<div class="positions-empty">No open LIVE test trades.</div>';return;}const d=await api('/api/trades'),open=(d.trades||[]).filter(t=>t.status==='open');p.innerHTML=open.length?'<div class="positions-heading">OPEN DEMO POSITIONS <span>'+open.length+'</span></div>'+open.map(t=>'<article class="position-card"><div class="position-top"><b>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+'</b><strong class="'+(Number(t.floating_pnl_usd)>=0?'pnl-positive':'pnl-negative')+'">'+money(t.floating_pnl_usd)+'</strong></div><div class="position-meta"><span>Stake '+money(t.stake_usd)+'</span><span>Entry '+Number(t.entry_price).toFixed(5)+'</span><span>Now '+Number(t.current_price).toFixed(5)+'</span></div></article>').join(''):'<div class="positions-empty">No open demo positions.</div>'}catch(e){p.innerHTML='<div class="positions-empty">'+safe(e.message)+'</div>'}}
+async function refreshHistory(){const el=$('history-list');if(!el||!session)return;if(accountMode==='live'){const d=await api('/api/live-test/trades');el.innerHTML=(d.trades||[]).length?d.trades.map(t=>{const pnl=Number(t.pnl_kes||0);return '<div class="history-row"><span>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+' · '+formatKesBalance(t.stake_kes)+'<small>LIVE TEST '+safe(t.status.toUpperCase())+' · '+new Date(t.opened_at).toLocaleString()+'</small></span><b class="'+(pnl>=0?'pnl-positive':'pnl-negative')+'">'+(pnl>0?'+':'')+formatKesBalance(pnl)+'</b></div>'}).join(''):'No LIVE test trades yet.';return;}const d=await api('/api/trades');el.innerHTML=(d.trades||[]).length?d.trades.map(t=>{const pnl=Number(t.virtual_pnl_usd||0);return '<div class="history-row"><span>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+' · '+money(t.stake_usd)+'<small>'+safe(t.status.toUpperCase())+' · '+new Date(t.created_at).toLocaleString()+'</small></span><b class="'+(pnl>=0?'pnl-positive':'pnl-negative')+'">'+(pnl>0?'+':'')+money(pnl)+'</b></div>'}).join(''):'No orders yet.'}
 async function showSession(s){
  const nextHistoryUserId=s?.user?.id||null;
  if(nextHistoryUserId!==historyUserId){
@@ -259,7 +266,7 @@ async function showSession(s){
  document.body.classList.toggle('auth-required',!s);
  $('open-login').classList.toggle('hidden',!!s);$('open-register').classList.toggle('hidden',!!s);$('logout')?.classList.toggle('hidden',!s);$('drawer-logout')?.classList.toggle('hidden',!s);
  if(!s){
-  accountProfile=null;realKesBalance=null;realWalletUpdatedAt=null;currentPageId='home';
+  accountProfile=null;realKesBalance=null;liveTestBalance=null;realWalletUpdatedAt=null;currentPageId='home';
   document.body.classList.remove('admin-mode');$('admin-nav')?.classList.add('hidden');
   $('drawer-name').textContent='Guest account';$('drawer-email').textContent='Sign in to access your account';updateDrawerAccount();
   walletUsd=1000;renderWallet();if($('positions-preview'))$('positions-preview').innerHTML='';
@@ -680,53 +687,62 @@ function updateCurrentTradeCard({side,asset,stakeUsd,entryPrice,progress,profitU
 async function executeTrade(requestedSide=side){
  if(tradeInProgress)return false;
  side=requestedSide;setSide(side);
- if(accountMode==='live'){
-  $('trade-message').textContent='Your live balance is '+money(0)+'. Deposit to proceed. Live order execution and deposits are not connected yet.';
-  showLiveDepositModal('Your live balance is '+money(0)+'. Deposit to proceed.');return false;
- }
  if(!session){authOpen();return false}
- if(!Number.isFinite(kesPerUsd)||kesPerUsd<=0){$('trade-message').textContent='Preparing KSh conversion. Please wait before placing a demo trade.';loadExchangeRate();return false}
+ if(accountMode==='live'&&(!Number.isFinite(liveTestBalance)||liveTestBalance<=0)){
+  $('trade-message').textContent='Your virtual LIVE test balance is KSh 0.00. Make a verified deposit to receive test credits.';
+  showLiveDepositModal();return false;
+ }
+ if(!Number.isFinite(kesPerUsd)||kesPerUsd<=0){$('trade-message').textContent='Preparing KSh conversion. Please wait before placing a trade.';loadExchangeRate();return false}
  const amount=amountUsdFromField();
- if(!Number.isFinite(amount)||amount<minStakeUsd()||amount>maxStakeUsd()){$('trade-message').textContent='Choose an amount between '+money(minStakeUsd())+' and '+money(maxStakeUsd())+' (KES equivalent).';return}
+ if(!Number.isFinite(amount)||amount<minStakeUsd()||amount>maxStakeUsd()){$('trade-message').textContent='Choose an amount between '+money(minStakeUsd())+' and '+money(maxStakeUsd())+' (KES equivalent).';return false}
+ const live=accountMode==='live',stakeKes=Math.round(amount*kesPerUsd*100)/100;
+ if(live&&stakeKes>liveTestBalance){$('trade-message').textContent='Your LIVE test balance is '+formatKesBalance(liveTestBalance)+'. Reduce the trade amount or deposit to add more virtual credits.';return false}
  tradeInProgress=true;syncTradeButton();$('trade-message').textContent='';
  let progressTimer=null;
  try{
-  const opened=await api('/api/trades',{method:'POST',body:JSON.stringify({side,amount,symbol:marketSymbol})});
-  try{await loadWallet()}catch{}
-  const entryPrice=Number(opened.referencePrice??opened.trade?.entry_price??100);
-  const asset=marketSymbol;
-  showTradeToast('Market order executed',asset,side.toUpperCase()+' '+money(amount)+' at '+entryPrice.toFixed(5));
+  const opened=await api(live?'/api/live-test/trades':'/api/trades',{method:'POST',body:JSON.stringify({side,amount,symbol:marketSymbol})});
+  if(live){liveTestBalance=Number(opened.balanceKes??liveTestBalance);renderWallet()}else{try{await loadWallet()}catch{}}
+  const entryPrice=Number(opened.referencePrice??opened.trade?.entry_price??100),asset=marketSymbol;
+  showTradeToast(live?'LIVE test trade opened':'Demo trade opened',asset,side.toUpperCase()+' '+(live?formatKesBalance(stakeKes):money(amount))+' · SIMULATED');
   const card=$('current-trade-card');if(card)card.classList.remove('hidden');
   const durationMs=6000,startedAt=Date.now();
-  // Use the exact reward saved by the API; the animation counts up to the final settlement amount.
-  const projectedProfit=Number(opened.rewardUsd??opened.trade?.simulation_metadata?.rewardUsd);
-  if(!Number.isFinite(projectedProfit)||projectedProfit<0)throw Error('The server did not return the saved demo reward. Please try again.');
+  const projectedProfit=live?0:Number(opened.rewardUsd??opened.trade?.simulation_metadata?.rewardUsd);
+  if(!live&&(!Number.isFinite(projectedProfit)||projectedProfit<0))throw Error('The server did not return the saved demo reward. Please try again.');
   const renderProgress=()=>{
    const elapsed=Math.min(durationMs,Date.now()-startedAt),progress=elapsed/durationMs;
    const remaining=Math.ceil(Math.max(0,durationMs-elapsed)/1000);
    updateCurrentTradeCard({side,asset,stakeUsd:amount,entryPrice,progress,profitUsd:projectedProfit*progress,remaining});
+   if(live)$('current-trade-state').textContent='SIMULATED LIVE TEST · '+remaining+'S';
   };
-  renderProgress();
-  progressTimer=setInterval(renderProgress,100);
-  const settlementPromise=api('/api/trades/'+encodeURIComponent(opened.trade.id)+'/settle',{method:'POST',body:JSON.stringify({})});
+  renderProgress();progressTimer=setInterval(renderProgress,100);
+  const settlePath=live?'/api/live-test/trades/'+encodeURIComponent(opened.trade.id)+'/settle':'/api/trades/'+encodeURIComponent(opened.trade.id)+'/settle';
+  const settlementPromise=api(settlePath,{method:'POST',body:JSON.stringify({})});
   const [closed]=await Promise.all([settlementPromise,wait(durationMs)]);
   if(progressTimer){clearInterval(progressTimer);progressTimer=null}
-  const pnl=Number(closed.trade.virtual_pnl_usd||0);
-  updateCurrentTradeCard({side,asset,stakeUsd:amount,entryPrice,progress:1,profitUsd:pnl,remaining:0});
-  await loadWallet();await refreshPositions();if($('history-list'))await refreshHistory();
+  let pnl,profitDisplay;
+  if(live){pnl=Number(closed.trade.pnl_kes||0);profitDisplay=pnl/(kesPerUsd||1);liveTestBalance=Number(closed.balanceKes??liveTestBalance);renderWallet()}
+  else{pnl=Number(closed.trade.virtual_pnl_usd||0);profitDisplay=pnl}
+  updateCurrentTradeCard({side,asset,stakeUsd:amount,entryPrice,progress:1,profitUsd:profitDisplay,remaining:0});
+  $('current-trade-pnl').textContent=(profitDisplay>0?'+':'')+(live?formatKesBalance(pnl):money(pnl));
+  $('current-trade-return').textContent=live?formatKesBalance(Math.max(0,stakeKes+pnl)):money(amount+pnl);
+  await (live?loadLiveTestWallet():loadWallet());await refreshPositions();if($('history-list'))await refreshHistory();
   $('current-trade-card').classList.add('hidden');
-  showTradeToast('Trade closed — Profit',asset,'+'+money(pnl));
-  $('trade-message').textContent='Trade closed successfully.';
+  if(live){
+   const won=pnl>0;
+   showTradeToast(won?'LIVE test win':'LIVE test loss',asset,(pnl>0?'+':'')+formatKesBalance(pnl)+' · virtual result only',won?'success':'error');
+   $('trade-message').textContent=won?'Simulated LIVE test win. No real market order was placed.':'Simulated LIVE test loss. Only virtual test credits were affected.';
+  }else{
+   showTradeToast('Demo trade closed',asset,(pnl>0?'+':'')+money(pnl));
+   $('trade-message').textContent='Demo trade closed successfully.';
+  }
   return true;
  }catch(e){
   if(progressTimer)clearInterval(progressTimer);
   const card=$('current-trade-card');if(card)card.classList.add('hidden');
-  showTradeToast('Trade needs attention','WORLDFOREX254 demo order',e.message||'The order could not be completed.','error');
+  showTradeToast('Trade needs attention',live?'WORLDFOREX254 LIVE test':'WORLDFOREX254 demo order',e.message||'The order could not be completed.','error');
   $('trade-message').textContent=e.message;await refreshPositions();
   return false;
- }finally{
-  tradeInProgress=false;syncTradeButton();
- }
+ }finally{tradeInProgress=false;syncTradeButton();}
 }
 
 function showDrawer(open){
@@ -743,7 +759,7 @@ $('drawer').addEventListener('click',e=>{const b=e.target.closest('button[data-p
 $('menu-open').onclick=()=>showDrawer(true);$('menu-close').onclick=()=>showDrawer(false);$('drawer-backdrop').onclick=()=>showDrawer(false);$('mobile-more')?.addEventListener('click',()=>showDrawer(true));
 $('withdraw-support-float')?.addEventListener('click',()=>openPage('support'));
 function showLiveDepositModal(){openPage('deposit')}
-function setAccountMode(m){accountMode=m;const live=m==='live';$('demo-mode').classList.toggle('active',!live);$('live-mode').classList.toggle('active',live);$('demo-mode').setAttribute('aria-pressed',String(!live));$('live-mode').setAttribute('aria-pressed',String(live));$('account-mode-label').textContent=live?'LIVE':'DEMO';$('account-description').textContent='Market access and account activity.';$('market-status').classList.toggle('live-unavailable',live);$('market-status').textContent=live?'Live account':'Demo account';renderWallet();syncTradeButton();if(live&&session)loadRealWallet().catch(error=>{realKesBalance=null;renderWallet();console.warn('[real wallet] Could not refresh balance:',error.message)});}
+function setAccountMode(m){accountMode=m;const live=m==='live';$('demo-mode').classList.toggle('active',!live);$('live-mode').classList.toggle('active',live);$('demo-mode').setAttribute('aria-pressed',String(!live));$('live-mode').setAttribute('aria-pressed',String(live));$('account-mode-label').textContent=live?'LIVE TEST':'DEMO';$('account-description').textContent=live?'Six-second virtual trading · no broker connection or cash-value trading.':'Practice trading with separate demo credits.';$('market-status').classList.toggle('live-unavailable',false);$('market-status').textContent=live?'LIVE TEST · SIMULATED':'Demo account';renderWallet();syncTradeButton();if(live&&session)loadLiveTestWallet().catch(error=>{liveTestBalance=null;renderWallet();console.warn('[LIVE test wallet] Could not refresh balance:',error.message)});if(live&&session)refreshPositions();}
 $('demo-mode').onclick=()=>setAccountMode('demo');$('live-mode').onclick=()=>setAccountMode('live');$('header-deposit').onclick=()=>openPage('deposit');
 const pages={profile:['Profile','Account details and preferences.'],'change-name':['Change Name','Update your display name.'],'change-password':['Change Password','Update your account password.'],'change-phone':['Change Phone Number','Update the M-Pesa phone number linked to your account.'],deposit:['Deposit','Funding options and account availability.'],withdraw:['Withdraw Funds','Withdraw to M-Pesa or your linked bank account.'],admin:['WORLDFOREX254 ADMIN','Merchant payments, balances and security activity.'],history:['History','Review your previous trades and results.'],referrals:['Referrals','Referral programme information.'],support:['Support','Help and account assistance.'],bonus:['Bonus Center','Redeem promo codes and claim your bonuses.'],'how-to-trade':['How to trade','Order types, position sizing and platform basics.']};
 function renderDepositPage(){
@@ -776,8 +792,8 @@ function initDepositPage(){
    let finalStatus=null;
    for(let attempt=0;attempt<6;attempt++){await wait(12000);const status=await api('/api/deposits/'+encodeURIComponent(started.transactionId)+'/eqopay-status');if(['succeeded','failed','cancelled'].includes(status.status)){finalStatus=status;break}}
    if(finalStatus?.status==='succeeded'){
-    realKesBalance=Number(finalStatus.balanceKes??realKesBalance??0);renderWallet();try{await loadRealWallet()}catch{}
-    showStatus('success','Deposit Successful','Eqopay has verified your M-PESA payment and credited your real KES wallet.','<div><span>Amount received</span><b>'+format(finalStatus.amountKes)+'</b></div><div><span>Payment status</span><b>Confirmed</b></div><p class="deposit-safe-note">This deposit is separate from demo trading funds.</p>','Make Another Deposit',restoreForm);
+    realKesBalance=Number(finalStatus.balanceKes??realKesBalance??0);renderWallet();try{await loadRealWallet()}catch{}try{await loadLiveTestWallet()}catch{}
+    showStatus('success','Deposit Successful','Eqopay has verified your M-PESA payment. Your separate virtual LIVE test balance has also been updated with non-cash test credits.','<div><span>Amount received</span><b>'+format(finalStatus.amountKes)+'</b></div><div><span>Payment status</span><b>Confirmed</b></div><p class="deposit-safe-note">This deposit is separate from demo trading funds.</p>','Make Another Deposit',restoreForm);
     showDepositNotification('Deposit successful',format(finalStatus.amountKes)+' payment confirmed.','success');
    }else if(finalStatus?.status==='failed'||finalStatus?.status==='cancelled'){
     const reason=finalStatus.message||'The payment was not completed. No deposit was credited.';
