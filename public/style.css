@@ -3460,3 +3460,67 @@ body.light .auth-mode-switch button.active{background:#dce9ff;color:#17458e}
  .auth-card-wide .submit-trade{height:49px}
 }
 @media(prefers-reduced-motion:reduce){.auth-mode-switch button,.auth-card-wide .submit-trade{transition:none}.auth-card-wide .auth-button-spinner{animation:none}}
+
+
+/* WORLDFOREX254 — premium institutional launch screen */
+.brand-loading-screen{
+ position:fixed;inset:0;z-index:99999;display:grid;place-items:center;
+ min-height:100vh;min-height:100dvh;overflow:hidden;
+ padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+ background:#080D16;color:#F4F7FC;
+ opacity:1;visibility:visible;transition:opacity .32s ease,visibility .32s ease;
+}
+.brand-loading-screen.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.brand-loading-content{
+ width:min(100%,340px);display:flex;flex-direction:column;align-items:center;
+ text-align:center;gap:0;transform:translateY(-2vh);
+}
+.brand-loading-topline{
+ display:flex;align-items:center;gap:9px;margin:0 0 42px;
+ color:#8291A8;font-size:9px;font-weight:650;letter-spacing:1.65px;
+}
+.brand-loading-mark{width:6px;height:6px;border-radius:50%;background:#2878F0}
+.brand-loading-image{
+ display:block;width:clamp(76px,22vw,104px);height:clamp(76px,22vw,104px);
+ max-width:100%;object-fit:contain;object-position:center;
+ image-rendering:auto;filter:none;
+}
+.brand-loading-identity{margin-top:24px}
+.brand-loading-identity h1{
+ margin:0;color:#F4F7FC;font-size:clamp(20px,5.7vw,25px);
+ line-height:1.2;font-weight:750;letter-spacing:1.65px;
+}
+.brand-loading-identity p{
+ margin:9px 0 0;color:#8291A8;font-size:9px;
+ line-height:1.4;font-weight:650;letter-spacing:2.6px;
+}
+.brand-loading-progress{
+ position:relative;width:min(100%,210px);height:3px;margin-top:55px;
+ overflow:hidden;border-radius:3px;background:#1c293a;
+}
+.brand-loading-progress span{
+ position:absolute;top:0;left:-38%;width:38%;height:100%;
+ border-radius:inherit;background:#2878F0;
+ animation:worldforex-loader-sweep 1.35s cubic-bezier(.45,.05,.55,.95) infinite;
+}
+@keyframes worldforex-loader-sweep{
+ 0%{left:-38%}55%{left:58%}100%{left:110%}
+}
+.brand-loading-status{
+ min-height:12px;margin:14px 0 0;color:#8291A8;
+ font-size:9px;font-weight:600;letter-spacing:1.25px;line-height:1.5;
+}
+@media(min-width:700px){
+ .brand-loading-content{transform:translateY(-1vh)}
+ .brand-loading-topline{margin-bottom:48px}
+ .brand-loading-progress{margin-top:60px}
+}
+@media(max-height:600px){
+ .brand-loading-topline{margin-bottom:20px}
+ .brand-loading-identity{margin-top:15px}
+ .brand-loading-progress{margin-top:28px}
+}
+@media(prefers-reduced-motion:reduce){
+ .brand-loading-screen{transition:none}
+ .brand-loading-progress span{left:0;width:100%;animation:none;opacity:.85}
+}
