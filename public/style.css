@@ -3255,3 +3255,18 @@ body.admin-mode .admin-user-row .admin-remove-btn{flex:0 0 auto;min-height:34px;
 .wf-deposit-primary,.wf-deposit-later{width:100%;min-height:45px;border-radius:8px;font-size:12px;font-weight:800}.wf-deposit-primary{border:1px solid #22c55e;background:#22c55e;color:#06120a}.wf-deposit-primary:disabled{opacity:.5;cursor:not-allowed}.wf-deposit-later{margin-top:8px;border:1px solid #3b4a60;background:#172235;color:#cbd5e1}
 @media(max-width:600px){.wf-deposit-overlay{padding:9px}.wf-deposit-modal{width:100%;max-height:94dvh;padding:23px 15px 16px;border-radius:15px}.wf-deposit-header h2{font-size:22px}.wf-deposit-promo{padding:13px 11px}.wf-deposit-tiers{gap:5px}.wf-deposit-tiers>div{padding:8px 2px}.wf-deposit-methods{gap:5px}.wf-deposit-methods button{font-size:8px;padding:9px 1px}}
 @media(prefers-reduced-motion:reduce){.wf-deposit-overlay,.wf-deposit-modal{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Deposit-page promotion card: subtle left-to-right 3D spin */
+.deposit-bonus-card{
+  transform-origin:center;
+  transform-style:preserve-3d;
+  animation:depositBonusFlip 8s ease-in-out 2s infinite;
+}
+@keyframes depositBonusFlip{
+  0%,100%{transform:perspective(900px) rotateY(0deg)}
+  6%{transform:perspective(900px) rotateY(360deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  .deposit-bonus-card{animation:none}
+}
