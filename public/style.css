@@ -3312,3 +3312,7 @@ body.admin-mode .admin-security-note{
   background:transparent!important;
   box-shadow:none!important;
 }
+
+
+/* Set administrator verification text to clean white while retaining the green status dot. */
+body.admin-mode .admin-security-note{color:#ffffff!important}
