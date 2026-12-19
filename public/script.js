@@ -219,7 +219,7 @@ function renderInsufficientBalanceNotice(){
   notice.replaceChildren(...Array.from('Insufficient balance', (character,index)=>{
    const letter=document.createElement('span');
    letter.className='insufficient-balance-letter';
-   letter.textContent=character===' '?'\\u00a0':character;
+   letter.textContent=character===' '?'\u00a0':character;
    letter.style.setProperty('--letter-delay',(index*0.075)+'s');
    return letter;
   }));
