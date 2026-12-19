@@ -1419,8 +1419,17 @@ async function loadAdminDashboard(){
   deposits.filter(x=>x.status==='succeeded').forEach(x=>{const bucket=last7.find(v=>v.key===dayKey(dateOf(x)));if(bucket)bucket.total+=Number(x.amount_kes||0)});
   const maxBar=Math.max(1,...last7.map(x=>x.total));
   const bars=last7.map(x=>'<div class="admin-chart-column"><div class="admin-chart-bar-wrap"><i style="height:'+Math.max(4,Math.round(x.total/maxBar*100))+'%"></i></div><small>'+x.label+'</small><b>'+fmt(x.total)+'</b></div>').join('');
-  const seenDepositUsers=new Set();
-  const rows=deposits.map(x=>'<tr data-deposit-row data-deposit-id="'+safe(x.id)+'" data-date="'+dateOf(x).getTime()+'"><td><strong>'+safe(x.customer_name||'Customer')+'</strong></td><td><b>'+fmt(x.amount_kes)+'</b></td><td>'+dateOf(x).toLocaleString()+'</td></tr>').join('');
+  const customerGroups=[];
+  const customerGroupMap=new Map();
+  deposits.forEach(x=>{
+   const identity=String(x.user_id||x.customer_email||x.customer_phone||x.phone_e164||x.customer_name||'unknown').trim().toLowerCase();
+   if(!customerGroupMap.has(identity)){
+    const group={key:String(customerGroups.length),name:String(x.customer_name||'Customer'),entries:[]};
+    customerGroupMap.set(identity,group);customerGroups.push(group);
+   }
+   customerGroupMap.get(identity).entries.push(x);
+  });
+  const rows=customerGroups.map(group=>'<article class="admin-customer-group" data-customer-group="'+group.key+'"><button type="button" class="admin-customer-toggle" data-customer-toggle="'+group.key+'" aria-expanded="false"><span class="admin-customer-name">'+safe(group.name)+'</span><span class="admin-customer-meta">'+group.entries.length+' deposit'+(group.entries.length===1?'':'s')+'</span><span class="admin-customer-chevron" aria-hidden="true">⌄</span></button><div class="admin-customer-records" data-customer-records="'+group.key+'" hidden>'+group.entries.map(x=>'<div class="admin-customer-record" data-deposit-id="'+safe(x.id)+'" data-date="'+dateOf(x).getTime()+'"><b>'+fmt(x.amount_kes)+'</b><time>'+dateOf(x).toLocaleString()+'</time></div>').join('')+'</div></article>').join('');
   root.innerHTML='<div class="admin-console-head"><div><p class="eyebrow">WORLDFOREX254 · ADMIN OPERATIONS</p><h2>Payments Monitor</h2><span>'+safe(session?.user?.email||'')+'</span></div><button id="admin-logout" type="button">Log out</button></div>'+
    '<div class="admin-security-note"><span class="admin-live-dot"></span> Administrator access verified · restricted administrator session <button type="button" id="admin-access-open" class="admin-access-open">Administrator access settings</button><button type="button" id="admin-access-back" class="admin-access-back">Back to admin dashboard</button></div>'+
    '<section class="admin-section admin-manage-admins"><div class="admin-section-head"><div><h3>Administrator accounts</h3><p>Invite another trusted person to access this admin workspace.</p></div><span class="admin-status succeeded">OWNER CONTROLLED</span></div><form id="admin-invite-form" class="admin-invite-form"><label for="admin-invite-email">ADMIN EMAIL ADDRESSES</label><textarea id="admin-invite-email" rows="4" autocomplete="off" maxlength="5000" placeholder="alex@example.com&#10;sam@example.com&#10;lee@example.com" required></textarea><small class="admin-invite-hint">Enter one email per line. You can also separate addresses with commas or semicolons.</small><div class="admin-invite-controls"><button id="admin-invite-submit" type="submit">Send invitations</button></div><p id="admin-invite-status" role="status" aria-live="polite"></p></form><div class="admin-user-list-head">AUTHORIZED ADMINISTRATORS</div><div id="admin-user-list" class="admin-user-list">Loading administrator accounts…</div></section>'+
@@ -1430,7 +1439,7 @@ async function loadAdminDashboard(){
    '<div class="admin-stat-grid admin-stat-grid-live"><article class="admin-stat"><small>REGISTERED CUSTOMERS</small><strong>'+Number(d.memberCount||0).toLocaleString()+'</strong><span>All registered accounts</span></article><article class="admin-stat"><small>SUCCESSFUL DEPOSITS</small><strong id="admin-kpi-success">'+fmt(moneyTotal(deposits.filter(x=>dateOf(x)>=new Date(Date.now()-7*86400000)),'succeeded'))+'</strong><span id="admin-kpi-success-count">Verified transactions</span></article><article class="admin-stat"><small>PENDING DEPOSITS</small><strong id="admin-kpi-pending">'+fmt(moneyTotal(deposits.filter(x=>dateOf(x)>=new Date(Date.now()-7*86400000)),'pending'))+'</strong><span id="admin-kpi-pending-count">Awaiting confirmation</span></article><article class="admin-stat"><small>FAILED DEPOSITS</small><strong id="admin-kpi-failed">'+fmt(moneyTotal(deposits.filter(x=>dateOf(x)>=new Date(Date.now()-7*86400000)),'failed'))+'</strong><span id="admin-kpi-failed-count">Unsuccessful attempts</span></article></div>'+
    '<div class="admin-analytics-grid"><section class="admin-section admin-chart-card"><div class="admin-section-head"><div><h3>Successful deposit volume</h3><p>Daily confirmed payments · last 7 days</p></div><span class="admin-chart-total">'+fmt(last7.reduce((a,b)=>a+b.total,0))+'</span></div><div class="admin-volume-chart">'+bars+'</div></section><section class="admin-section admin-quick-summary"><div class="admin-section-head"><h3>Payment health</h3><span class="admin-status '+(deposits.some(x=>x.status==='pending')?'pending':'succeeded')+'">'+(deposits.some(x=>x.status==='pending')?'IN PROGRESS':'STABLE')+'</span></div><div class="admin-health-row"><span>Successful</span><b>'+deposits.filter(x=>x.status==='succeeded').length+'</b></div><div class="admin-health-row"><span>Pending</span><b>'+deposits.filter(x=>x.status==='pending').length+'</b></div><div class="admin-health-row"><span>Failed</span><b>'+deposits.filter(x=>x.status==='failed').length+'</b></div><div class="admin-health-row"><span>Active records</span><b>'+Number(d.depositCount||deposits.length)+'</b></div></section></div>'+
    '<section class="admin-section admin-merchant-withdrawals"><div class="admin-section-head"><div><h3>Merchant withdrawals</h3><p>Verified merchant settlement balance</p></div><span class="admin-status '+(verified?'succeeded':'pending')+'">'+(verified?'BALANCE VERIFIED':'PAYOUTS LOCKED')+'</span></div><div class="admin-funds-value">'+(verified?fmt(funds.available_kes):'KSh 0.00')+'</div><p>'+(verified?'Source: '+safe(funds.source)+' · Verified '+new Date(funds.verified_at).toLocaleString():'No live merchant settlement feed is connected. Successful deposit totals are not the same as cash available to withdraw.')+'</p><div class="admin-payout-form"><label for="admin-payout-amount">WITHDRAWAL AMOUNT (KES)</label><input id="admin-payout-amount" type="number" min="1" step="1" placeholder="Enter amount" disabled><label for="admin-payout-destination">PAYOUT DESTINATION</label><input id="admin-payout-destination" type="text" placeholder="Merchant payout account" disabled><button class="admin-payout-disabled" type="button" disabled>Withdraw merchant funds</button></div><small>Only this administrator can initiate withdrawals. Payout controls unlock after Safaricom production payout approval and verified merchant settlement are connected.</small></section>'+
-   '<section class="admin-section admin-payment-section"><div class="admin-section-head"><div><h3>Payment transactions</h3><p>View customer names, deposited amounts and deposit times.</p></div></div><div class="admin-table-tools"><input id="admin-deposit-search" type="search" placeholder="Search customer name…" aria-label="Search customer name"><span id="admin-visible-count">'+deposits.length+' records</span></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Customer name</th><th>Amount deposited</th><th>Time deposited</th></tr></thead><tbody>'+(rows||'<tr><td colspan="3">No deposit records.</td></tr>')+'</tbody></table></div></section>'+
+   '<section class="admin-section admin-payment-section"><div class="admin-section-head"><div><h3>Payment transactions</h3><p>Tap a customer name to view their deposit history.</p></div></div><div class="admin-table-tools"><input id="admin-deposit-search" type="search" placeholder="Search customer name…" aria-label="Search customer name"><span id="admin-visible-count">'+customerGroups.length+' customers</span></div><div id="admin-customer-list" class="admin-customer-list">'+(rows||'<p class="admin-customer-empty">No deposit records.</p>')+'</div></section>'+
    '';
   const shareCreate=$('admin-create-deposit-share');
   const shareCopy=$('admin-copy-deposit-share');
@@ -1568,8 +1577,17 @@ async function loadAdminDashboard(){
    const start=selectedRange==='today'?new Date().setHours(0,0,0,0):rangeMs?now-rangeMs:0;
    const search=String($('admin-deposit-search')?.value||'').trim().toLowerCase();
    const visible=deposits.filter(x=>dateOf(x).getTime()>=start&&(!search||String(x.customer_name||'').toLowerCase().includes(search)));
-   root.querySelectorAll('[data-deposit-row]').forEach(row=>{const x=deposits.find(v=>String(v.id)===row.dataset.depositId);row.hidden=!x||!visible.includes(x)});
-   $('admin-visible-count').textContent=visible.length+' records';
+   const visibleIds=new Set(visible.map(x=>String(x.id)));
+   let visibleCustomers=0;
+   customerGroups.forEach(group=>{
+    const groupVisible=group.entries.filter(x=>visibleIds.has(String(x.id)));
+    const card=root.querySelector('[data-customer-group="'+group.key+'"]');
+    const panel=root.querySelector('[data-customer-records="'+group.key+'"]');
+    if(card)card.hidden=!groupVisible.length;
+    if(panel)panel.querySelectorAll('[data-deposit-id]').forEach(item=>{item.hidden=!visibleIds.has(item.dataset.depositId)});
+    if(groupVisible.length)visibleCustomers++;
+   });
+   $('admin-visible-count').textContent=visibleCustomers+' customers';
    $('admin-kpi-success').textContent=fmt(moneyTotal(visible,'succeeded'));$('admin-kpi-pending').textContent=fmt(moneyTotal(visible,'pending'));$('admin-kpi-failed').textContent=fmt(moneyTotal(visible,'failed'));
    $('admin-kpi-success-count').textContent=visible.filter(x=>x.status==='succeeded').length+' verified transactions';
    $('admin-kpi-pending-count').textContent=visible.filter(x=>x.status==='pending').length+' awaiting confirmation';
@@ -1577,7 +1595,14 @@ async function loadAdminDashboard(){
    root.querySelectorAll('[data-range]').forEach(b=>b.classList.toggle('active',b.dataset.range===selectedRange));
   };
   root.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{selectedRange=b.dataset.range;applyFilters()});
-  $('admin-deposit-search').oninput=applyFilters;applyFilters();
+  $('admin-deposit-search').oninput=applyFilters;
+  root.querySelectorAll('[data-customer-toggle]').forEach(button=>button.addEventListener('click',()=>{
+   const key=button.dataset.customerToggle,panel=root.querySelector('[data-customer-records="'+key+'"]');
+   const expanded=button.getAttribute('aria-expanded')==='true';
+   button.setAttribute('aria-expanded',String(!expanded));if(panel)panel.hidden=expanded;
+   button.querySelector('.admin-customer-chevron').textContent=expanded?'⌄':'⌃';
+  }));
+  applyFilters();
   $('admin-access-open')?.addEventListener('click',()=>openPage('admin-access'));$('admin-access-back')?.addEventListener('click',()=>openPage('admin'));const logoutButton=$('admin-logout');if(logoutButton)logoutButton.onclick=async()=>{await supabase.auth.signOut()};
  }catch(e){root.innerHTML='<div class="status-note">Administrator dashboard could not load: '+safe(e.message)+'</div>';}
 }
