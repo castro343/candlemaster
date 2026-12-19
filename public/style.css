@@ -3507,7 +3507,7 @@ body.light .auth-mode-switch button.active{background:#dce9ff;color:#17458e}
  0%{left:-38%}55%{left:58%}100%{left:110%}
 }
 .brand-loading-status{
- min-height:12px;margin:14px 0 0;color:#8291A8;
+ min-height:12px;margin:14px 0 0;color:#F4F7FC;
  font-size:9px;font-weight:600;letter-spacing:1.25px;line-height:1.5;
 }
 @media(min-width:700px){
