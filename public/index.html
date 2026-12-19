@@ -169,29 +169,30 @@
 <button type="button" id="mobile-more" aria-label="More" aria-haspopup="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><small>More</small></button>
 </nav>
 
-<section id="auth" class="auth-overlay" aria-modal="true" role="dialog">
+<section id="auth" class="auth-overlay" aria-modal="true" role="dialog" aria-labelledby="auth-title">
   <div class="auth-card auth-card-wide">
-    <div class="auth-brand"><img class="auth-brand-logo" src="/branding/logo/logo.jpg" alt=""> WORLDFOREX254</div>
-    <p class="eyebrow">WELCOME TO WORLDFOREX254</p><h2 id="auth-title">Create your account</h2>
-    <div class="auth-mode-switch"><button id="auth-mode-register" class="active" type="button">Create account</button><button id="auth-mode-login" type="button">Log in</button></div>
-    <form id="auth-form">
-      <div id="register-fields">
-        <label for="display-name">Full Name</label><input id="display-name" autocomplete="name" placeholder="Enter your full name">
-        <label for="phone-number">Phone Number</label><div class="auth-phone-wrap"><span>+254</span><input id="phone-number" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="7XX XXX XXX"></div>
-        <label for="referral-source">How did you hear about us?</label><select id="referral-source"><option value="">Select an option</option><option>WhatsApp</option><option>Instagram</option><option>TikTok</option><option>Friend</option><option>Other</option></select>
+    <div class="auth-brand"><img class="auth-brand-logo" src="/branding/logo/logo.jpg" alt="WORLDFOREX254 logo"><span>WORLDFOREX254</span></div>
+    <div class="auth-intro"><p class="eyebrow">SECURE ACCOUNT ACCESS</p><h2 id="auth-title">Create your account</h2><p>Access your trading workspace with a secure WORLDFOREX254 account.</p></div>
+    <div class="auth-mode-switch" role="group" aria-label="Choose authentication mode"><button id="auth-mode-register" class="active" type="button" aria-pressed="true">Create account</button><button id="auth-mode-login" type="button" aria-pressed="false">Log in</button></div>
+    <form id="auth-form" novalidate>
+      <div id="register-fields" class="auth-register-fields">
+        <div class="auth-field"><label for="display-name">Full name</label><input id="display-name" autocomplete="name" placeholder="Enter your full name"></div>
+        <div class="auth-field"><label for="phone-number">Phone number</label><div class="auth-phone-wrap"><select id="phone-country-code" aria-label="Phone country code"><option value="+254">KE&nbsp; +254</option></select><input id="phone-number" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="7XX XXX XXX"></div><small class="auth-field-hint">Kenyan mobile number</small></div>
+        <div class="auth-field"><label for="referral-source">How did you hear about us? <span class="auth-optional">Optional</span></label><select id="referral-source"><option value="">Select an option</option><option>WhatsApp</option><option>Instagram</option><option>TikTok</option><option>Friend</option><option>Other</option></select></div>
       </div>
-      <div id="email-field"><label for="email">Email Address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
-      <label for="password">Password</label><div class="password-wrap"><input id="password" type="password" minlength="6" autocomplete="new-password" placeholder="At least 6 characters" required><button id="toggle-password" type="button">Show</button></div>
+      <div id="email-field" class="auth-field"><label for="email">Email address</label><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" required></div>
+      <div class="auth-field"><label for="password">Password</label><div class="password-wrap"><input id="password" type="password" minlength="6" autocomplete="new-password" placeholder="At least 6 characters" required><button id="toggle-password" class="auth-password-toggle" type="button" aria-label="Show password" aria-pressed="false"></button></div><small class="auth-field-hint">Use at least 6 characters.</small></div>
       <button id="forgot-password" class="forgot-password-link hidden" type="button">Forgot your password?</button>
-      <div id="confirm-password-field"><label for="confirm-password">Confirm Password</label><div class="password-wrap"><input id="confirm-password" type="password" minlength="6" autocomplete="new-password" placeholder="Re-enter your password"><button id="toggle-confirm-password" type="button">Show</button></div></div>
-      <label id="terms-row" class="auth-terms"><input id="terms-accepted" type="checkbox"><span>I agree to the Terms &amp; Community Rules</span></label>
+      <div id="confirm-password-field" class="auth-field"><label for="confirm-password">Confirm password</label><div class="password-wrap"><input id="confirm-password" type="password" minlength="6" autocomplete="new-password" placeholder="Re-enter your password"><button id="toggle-confirm-password" class="auth-password-toggle" type="button" aria-label="Show password" aria-pressed="false"></button></div></div>
+      <label id="terms-row" class="auth-terms"><input id="terms-accepted" type="checkbox"><span>I agree to the <a href="#" id="auth-terms-link">Terms &amp; Community Rules</a></span></label>
       <button id="auth-submit" class="submit-trade" type="submit">Create Account</button>
-      <p id="auth-message" class="notice" role="status" aria-live="polite"></p>
+      <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
     </form>
-    <p id="auth-switch-copy" class="auth-switch-copy"><span id="auth-switch-prompt">Already have an account?</span> <button id="auth-switch-action" type="button">Log In</button></p>
+    <p id="auth-switch-copy" class="auth-switch-copy"><span id="auth-switch-prompt">Already have an account?</span> <button id="auth-switch-action" type="button">Log in</button></p>
+    <p class="auth-security-note"><span aria-hidden="true">●</span> Secure sign-in · Your account details are protected</p>
   </div>
 </section>
 <footer><span>© WORLDFOREX254</span><span></span></footer>
-<script type="module" src="script.js?v=deposit-min300-20261219"></script>
+<script type="module" src="script.js?v=auth-redesign-20261219"></script>
 </body>
 </html>
