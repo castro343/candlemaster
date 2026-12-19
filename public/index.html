@@ -174,7 +174,7 @@
     <div class="auth-brand"><img class="auth-brand-logo" src="/branding/logo/logo.jpg" alt="WORLDFOREX254 logo"><span>WORLDFOREX254</span></div>
     <div class="auth-intro"><p class="eyebrow">SECURE ACCOUNT ACCESS</p><h2 id="auth-title">Create your account</h2><p>Access your trading workspace with a secure WORLDFOREX254 account.</p></div>
     <div class="auth-mode-switch" role="group" aria-label="Choose authentication mode"><button id="auth-mode-register" class="active" type="button" aria-pressed="true">Create account</button><button id="auth-mode-login" type="button" aria-pressed="false">Log in</button></div>
-    <form id="auth-form" novalidate>
+    <form id="auth-form">
       <div id="register-fields" class="auth-register-fields">
         <div class="auth-field"><label for="display-name">Full name</label><input id="display-name" autocomplete="name" placeholder="Enter your full name"></div>
         <div class="auth-field"><label for="phone-number">Phone number</label><div class="auth-phone-wrap"><select id="phone-country-code" aria-label="Phone country code"><option value="+254">KE&nbsp; +254</option></select><input id="phone-number" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="7XX XXX XXX"></div><small class="auth-field-hint">Kenyan mobile number</small></div>
@@ -184,7 +184,7 @@
       <div class="auth-field"><label for="password">Password</label><div class="password-wrap"><input id="password" type="password" minlength="6" autocomplete="new-password" placeholder="At least 6 characters" required><button id="toggle-password" class="auth-password-toggle" type="button" aria-label="Show password" aria-pressed="false"></button></div><small class="auth-field-hint">Use at least 6 characters.</small></div>
       <button id="forgot-password" class="forgot-password-link hidden" type="button">Forgot your password?</button>
       <div id="confirm-password-field" class="auth-field"><label for="confirm-password">Confirm password</label><div class="password-wrap"><input id="confirm-password" type="password" minlength="6" autocomplete="new-password" placeholder="Re-enter your password"><button id="toggle-confirm-password" class="auth-password-toggle" type="button" aria-label="Show password" aria-pressed="false"></button></div></div>
-      <label id="terms-row" class="auth-terms"><input id="terms-accepted" type="checkbox"><span>I agree to the <a href="#" id="auth-terms-link">Terms &amp; Community Rules</a></span></label>
+      <label id="terms-row" class="auth-terms"><input id="terms-accepted" type="checkbox"><span>I agree to the Terms &amp; Community Rules</span></label>
       <button id="auth-submit" class="submit-trade" type="submit">Create Account</button>
       <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
     </form>
