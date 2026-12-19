@@ -712,7 +712,7 @@ async function executeTrade(requestedSide=side){
    const elapsed=Math.min(durationMs,Date.now()-startedAt),progress=elapsed/durationMs;
    const remaining=Math.ceil(Math.max(0,durationMs-elapsed)/1000);
    updateCurrentTradeCard({side,asset,stakeUsd:amount,entryPrice,progress,profitUsd:projectedProfit*progress,remaining});
-   if(live)$('current-trade-state').textContent='S.M LIVE TEST · '+remaining+'S';
+   if(live)$('current-trade-state').textContent='S.M Live T · '+remaining+'S';
   };
   renderProgress();progressTimer=setInterval(renderProgress,100);
   const settlePath=live?'/api/live-test/trades/'+encodeURIComponent(opened.trade.id)+'/settle':'/api/trades/'+encodeURIComponent(opened.trade.id)+'/settle';
