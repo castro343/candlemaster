@@ -3342,3 +3342,21 @@ body.admin-mode .admin-customer-empty{color:#9aa9be;font-size:12px}
 body.admin-mode .admin-customer-name{flex:1;min-width:0;font-size:13px;font-weight:850;letter-spacing:.1px;color:#f7f9ff}
 body.admin-mode .admin-customer-total{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:7px 10px;border:1px solid #3b8f79;border-radius:8px;background:linear-gradient(135deg,rgba(35,166,123,.16),rgba(22,116,94,.08));color:#70e0b5;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(112,224,181,.04)}
 @media(max-width:520px){body.admin-mode .admin-customer-toggle{gap:9px}body.admin-mode .admin-customer-total{padding:6px 8px;font-size:10px}}
+
+
+/* Admin deposit history: one table row per deposit, with framed amounts and running customer totals. */
+body.admin-mode .admin-deposit-table-wrap{width:100%;overflow-x:auto;margin-top:14px;border:1px solid #25334a;border-radius:12px;background:#0d1626;-webkit-overflow-scrolling:touch}
+body.admin-mode .admin-deposit-table{width:100%;min-width:650px;border-collapse:separate;border-spacing:0;color:#e8edf6;font-size:11px}
+body.admin-mode .admin-deposit-table th{padding:13px 12px;background:#121e31;color:#91a5c1;text-align:left;font-size:9px;font-weight:800;letter-spacing:.08em;white-space:nowrap;border-bottom:1px solid #2a3950}
+body.admin-mode .admin-deposit-table td{padding:12px;border-bottom:1px solid #202d41;vertical-align:middle;white-space:nowrap}
+body.admin-mode .admin-deposit-table tbody tr:last-child td{border-bottom:0}
+body.admin-mode .admin-deposit-table tbody tr:hover{background:rgba(38,166,123,.055)}
+body.admin-mode .admin-deposit-row[hidden]{display:none}
+body.admin-mode .admin-deposit-customer{font-weight:850;color:#f7f9ff}
+body.admin-mode .admin-deposit-amount{display:inline-flex;align-items:center;padding:6px 9px;border:1px solid #3b8f79;border-radius:7px;background:linear-gradient(135deg,rgba(35,166,123,.16),rgba(22,116,94,.08));color:#70e0b5;font-size:11px;font-weight:850;white-space:nowrap}
+body.admin-mode .admin-deposit-table .admin-customer-total{display:inline-flex;align-items:center;padding:6px 9px;border:1px solid #3b8f79;border-radius:7px;background:rgba(35,166,123,.08);color:#70e0b5;font-size:10px;font-weight:800;white-space:nowrap}
+body.admin-mode .admin-deposit-date{color:#aab8ca;font-size:10px}
+body.admin-mode .admin-deposit-status{display:inline-flex;padding:5px 7px;border-radius:6px;font-size:9px;font-weight:850;letter-spacing:.04em}
+body.admin-mode .admin-deposit-status.succeeded{border:1px solid rgba(62,190,139,.35);background:rgba(35,166,123,.1);color:#70e0b5}
+body.admin-mode .admin-deposit-status.pending{border:1px solid rgba(255,189,69,.35);background:rgba(255,189,69,.08);color:#ffcb70}
+body.admin-mode .admin-customer-empty{text-align:center;color:#9aa9be;padding:22px!important}
