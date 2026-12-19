@@ -3257,18 +3257,18 @@ body.admin-mode .admin-user-row .admin-remove-btn{flex:0 0 auto;min-height:34px;
 @media(prefers-reduced-motion:reduce){.wf-deposit-overlay,.wf-deposit-modal{scroll-behavior:auto!important;transition:none!important}}
 
 
-/* Deposit-page promotion card: subtle left-to-right 3D spin */
+/* Deposit-page promotion card: gentle one-time pop-in */
 .deposit-bonus-card{
   transform-origin:center;
-  transform-style:preserve-3d;
-  animation:depositBonusFlip 8s ease-in-out 2s infinite;
+  animation:depositBonusPop .65s cubic-bezier(.2,.8,.2,1) .15s both;
 }
-@keyframes depositBonusFlip{
-  0%,100%{transform:perspective(900px) rotateY(0deg)}
-  6%{transform:perspective(900px) rotateY(360deg)}
+@keyframes depositBonusPop{
+  0%{opacity:0;transform:translateY(9px) scale(.97)}
+  70%{opacity:1;transform:translateY(-2px) scale(1.005)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
 }
 @media(prefers-reduced-motion:reduce){
-  .deposit-bonus-card{animation:none}
+  .deposit-bonus-card{animation:none;opacity:1;transform:none}
 }
 
 
