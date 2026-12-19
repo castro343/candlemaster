@@ -3281,3 +3281,7 @@ body.admin-mode .admin-user-row .admin-remove-btn{flex:0 0 auto;min-height:34px;
 .admin-access-only .admin-access-back{display:inline-flex}
 .admin-access-only>.admin-manage-admins,.admin-access-only>.admin-share-section{display:block}
 @media(max-width:600px){.admin-security-note .admin-access-open,.admin-security-note .admin-access-back{display:flex;width:100%;margin:10px 0 0}}
+
+/* Keep the return button exclusive to the Administrator access settings page. */
+body.admin-mode .admin-overview-only .admin-security-note .admin-access-back{display:none!important}
+body.admin-mode .admin-access-only .admin-security-note .admin-access-back{display:inline-flex!important}
