@@ -6,7 +6,7 @@ const invitationTokenHash=initialAuthQuery.get('token_hash')||initialAuthHash.ge
 const invitationTokenType=initialAuthQuery.get('type')||initialAuthHash.get('type');
 let inviteFlow=initialAuthQuery.get('auth')==='invite'||invitationTokenType==='invite';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
-let tradeInProgress=false,session=null,accountProfile=null,currentPageId='home',accountSettingsExpanded=false,walletUsd=1000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',chartSymbol='BTC/USDT',price=null,lastQuoteAt=0,displayCurrency='KES',headerCurrency='KES',kesPerUsd=null,exchangeRates={USD:1},quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,lastCandle=null,chartData=[];
+let tradeInProgress=false,session=null,accountProfile=null,realKesBalance=null,realWalletUpdatedAt=null,currentPageId='home',accountSettingsExpanded=false,walletUsd=1000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',chartSymbol='BTC/USDT',price=null,lastQuoteAt=0,displayCurrency='KES',headerCurrency='KES',kesPerUsd=null,exchangeRates={USD:1},quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,lastCandle=null,chartData=[];
 const money=n=>{if(!Number.isFinite(kesPerUsd)||kesPerUsd<=0)return'KSh —';const v=Number(n||0)*kesPerUsd;return'KSh '+v.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -200,12 +200,30 @@ function formatHeaderBalance(usd){
  const amount=Number(usd||0)*rate;
  try{return new Intl.NumberFormat(code==='KES'?'en-KE':'en-US',{style:'currency',currency:code,minimumFractionDigits:2,maximumFractionDigits:2}).format(amount)}catch{return code+' '+amount.toFixed(2)}
 }
-function renderWallet(){
- const live=accountMode==='live',balance=live?0:walletUsd;
- $('wallet').textContent=formatHeaderBalance(balance);
- if($('drawer-balance'))$('drawer-balance').textContent=money(balance);
+function formatKesBalance(kes){return'KSh '+Number(kes||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function formatHeaderKesBalance(kes){
+ const code=headerCurrency||'KES';
+ if(code==='KES')return formatKesBalance(kes);
+ const rate=Number(exchangeRates[code]);
+ if(!Number.isFinite(rate)||rate<=0||!Number.isFinite(kesPerUsd)||kesPerUsd<=0)return code+' —';
+ const amount=(Number(kes||0)/kesPerUsd)*rate;
+ try{return new Intl.NumberFormat(code==='KES'?'en-KE':'en-US',{style:'currency',currency:code,minimumFractionDigits:2,maximumFractionDigits:2}).format(amount)}catch{return code+' '+amount.toFixed(2)}
 }
-async function loadWallet(){const d=await api('/api/me');accountProfile=d.profile||null;walletUsd=Number(d.virtualWallet.balance_usd);renderWallet()}
+function renderWallet(){
+ const live=accountMode==='live';
+ $('wallet').textContent=live?(realKesBalance===null?'KSh —':formatHeaderKesBalance(realKesBalance)):formatHeaderBalance(walletUsd);
+ if($('drawer-balance'))$('drawer-balance').textContent=live?(realKesBalance===null?'KSh —':formatKesBalance(realKesBalance)):money(walletUsd);
+}
+async function loadRealWallet(){
+ const d=await api('/api/wallet/real-kes');
+ realKesBalance=Number(d.balanceKes||0);realWalletUpdatedAt=d.updatedAt||null;renderWallet();
+ return realKesBalance;
+}
+async function loadWallet(){
+ const d=await api('/api/me');accountProfile=d.profile||null;walletUsd=Number(d.virtualWallet.balance_usd);
+ try{await loadRealWallet()}catch(error){realKesBalance=null;realWalletUpdatedAt=null;console.warn('[real wallet] Could not load balance:',error.message)}
+ renderWallet();
+}
 async function refreshPositions(){const p=$('positions-preview');if(!p||!session)return;try{const d=await api('/api/trades'),open=(d.trades||[]).filter(t=>t.status==='open');p.innerHTML=open.length?'<div class="positions-heading">OPEN POSITIONS <span>'+open.length+'</span></div>'+open.map(t=>'<article class="position-card"><div class="position-top"><b>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+'</b><strong class="'+(Number(t.floating_pnl_usd)>=0?'pnl-positive':'pnl-negative')+'">'+money(t.floating_pnl_usd)+'</strong></div><div class="position-meta"><span>Stake '+money(t.stake_usd)+'</span><span>Entry '+Number(t.entry_price).toFixed(5)+'</span><span>Now '+Number(t.current_price).toFixed(5)+'</span></div></article>').join(''):'<div class="positions-empty">No open demo positions.</div>'}catch(e){p.innerHTML='<div class="positions-empty">'+safe(e.message)+'</div>'}}
 async function refreshHistory(){const el=$('history-list');if(!el||!session)return;const d=await api('/api/trades');el.innerHTML=(d.trades||[]).length?d.trades.map(t=>{const pnl=Number(t.virtual_pnl_usd||0);return '<div class="history-row"><span>'+safe(t.symbol)+' · '+safe(t.side.toUpperCase())+' · '+money(t.stake_usd)+'<small>'+safe(t.status.toUpperCase())+' · '+new Date(t.created_at).toLocaleString()+'</small></span><b class="'+(pnl>=0?'pnl-positive':'pnl-negative')+'">'+(pnl>0?'+':'')+money(pnl)+'</b></div>'}).join(''):'No orders yet.'}
 async function showSession(s){
@@ -241,7 +259,7 @@ async function showSession(s){
  document.body.classList.toggle('auth-required',!s);
  $('open-login').classList.toggle('hidden',!!s);$('open-register').classList.toggle('hidden',!!s);$('logout')?.classList.toggle('hidden',!s);$('drawer-logout')?.classList.toggle('hidden',!s);
  if(!s){
-  accountProfile=null;currentPageId='home';
+  accountProfile=null;realKesBalance=null;realWalletUpdatedAt=null;currentPageId='home';
   document.body.classList.remove('admin-mode');$('admin-nav')?.classList.add('hidden');
   $('drawer-name').textContent='Guest account';$('drawer-email').textContent='Sign in to access your account';updateDrawerAccount();
   walletUsd=1000;renderWallet();if($('positions-preview'))$('positions-preview').innerHTML='';
@@ -725,7 +743,7 @@ $('drawer').addEventListener('click',e=>{const b=e.target.closest('button[data-p
 $('menu-open').onclick=()=>showDrawer(true);$('menu-close').onclick=()=>showDrawer(false);$('drawer-backdrop').onclick=()=>showDrawer(false);$('mobile-more')?.addEventListener('click',()=>showDrawer(true));
 $('withdraw-support-float')?.addEventListener('click',()=>openPage('support'));
 function showLiveDepositModal(){openPage('deposit')}
-function setAccountMode(m){const previous=accountMode;accountMode=m;const live=m==='live';$('demo-mode').classList.toggle('active',!live);$('live-mode').classList.toggle('active',live);$('demo-mode').setAttribute('aria-pressed',String(!live));$('live-mode').setAttribute('aria-pressed',String(live));$('account-mode-label').textContent=live?'LIVE':'DEMO';$('account-description').textContent='Market access and account activity.';$('market-status').classList.toggle('live-unavailable',live);$('market-status').textContent=live?'Live account':'Demo account';renderWallet();syncTradeButton();if(live&&previous!=='live')openPage('deposit');}
+function setAccountMode(m){accountMode=m;const live=m==='live';$('demo-mode').classList.toggle('active',!live);$('live-mode').classList.toggle('active',live);$('demo-mode').setAttribute('aria-pressed',String(!live));$('live-mode').setAttribute('aria-pressed',String(live));$('account-mode-label').textContent=live?'LIVE':'DEMO';$('account-description').textContent='Market access and account activity.';$('market-status').classList.toggle('live-unavailable',live);$('market-status').textContent=live?'Live account':'Demo account';renderWallet();syncTradeButton();if(live&&session)loadRealWallet().catch(error=>{realKesBalance=null;renderWallet();console.warn('[real wallet] Could not refresh balance:',error.message)});}
 $('demo-mode').onclick=()=>setAccountMode('demo');$('live-mode').onclick=()=>setAccountMode('live');$('header-deposit').onclick=()=>openPage('deposit');
 const pages={profile:['Profile','Account details and preferences.'],'change-name':['Change Name','Update your display name.'],'change-password':['Change Password','Update your account password.'],'change-phone':['Change Phone Number','Update the M-Pesa phone number linked to your account.'],deposit:['Deposit','Funding options and account availability.'],withdraw:['Withdraw Funds','Withdraw to M-Pesa or your linked bank account.'],admin:['WORLDFOREX254 ADMIN','Merchant payments, balances and security activity.'],history:['History','Review your previous trades and results.'],referrals:['Referrals','Referral programme information.'],support:['Support','Help and account assistance.'],bonus:['Bonus Center','Redeem promo codes and claim your bonuses.'],'how-to-trade':['How to trade','Order types, position sizing and platform basics.']};
 function renderDepositPage(){
@@ -758,6 +776,7 @@ function initDepositPage(){
    let finalStatus=null;
    for(let attempt=0;attempt<6;attempt++){await wait(12000);const status=await api('/api/deposits/'+encodeURIComponent(started.transactionId)+'/eqopay-status');if(['succeeded','failed','cancelled'].includes(status.status)){finalStatus=status;break}}
    if(finalStatus?.status==='succeeded'){
+    realKesBalance=Number(finalStatus.balanceKes??realKesBalance??0);renderWallet();try{await loadRealWallet()}catch{}
     showStatus('success','Deposit Successful','Eqopay has verified your M-PESA payment and credited your real KES wallet.','<div><span>Amount received</span><b>'+format(finalStatus.amountKes)+'</b></div><div><span>Payment status</span><b>Confirmed</b></div><p class="deposit-safe-note">This deposit is separate from demo trading funds.</p>','Make Another Deposit',restoreForm);
     showDepositNotification('Deposit successful',format(finalStatus.amountKes)+' payment confirmed.','success');
    }else if(finalStatus?.status==='failed'||finalStatus?.status==='cancelled'){
@@ -927,7 +946,7 @@ function renderProfilePage(){
  const initial=safe((username.trim()[0]||'C').toUpperCase());
  const phone=profilePhoneDisplay();
  const accountType=String(meta.account_type||meta.accountType||(String(session.user.email||'').toLowerCase()==='candlemaster.admin@gmail.com'?'Administrator':'Standard'));
- const balance=accountMode==='live'?'—':money(walletUsd);
+ const balance=accountMode==='live'?(realKesBalance===null?'KSh —':formatKesBalance(realKesBalance)):money(walletUsd);
  const phoneDigits=String(meta.phone_e164||meta.phone||'').replace(/^\+254/,'').replace(/^0/,'');
  return '<div class="profile-page-shell">'+
   '<header class="profile-page-topbar"><button type="button" class="profile-menu-button" id="profile-menu-open" aria-label="Open account menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><strong class="profile-brand">WORLDFOREX254</strong><button type="button" class="profile-trading-link" id="profile-back-trading"><span>‹</span> TRADING</button></header>'+
