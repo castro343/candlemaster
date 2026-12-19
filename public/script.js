@@ -339,6 +339,8 @@ function setAuthMode(mode){
  $('confirm-password').required=registering||recovering||inviting;$('terms-accepted').required=registering;
  $('auth-mode-register').classList.toggle('active',registering);
  $('auth-mode-login').classList.toggle('active',!registering&&!recovering);
+ $('auth-mode-register').setAttribute('aria-pressed',String(registering));
+ $('auth-mode-login').setAttribute('aria-pressed',String(!registering&&!recovering));
  $('auth-mode-register').classList.toggle('hidden',recovering||inviting);
  $('auth-mode-login').classList.toggle('hidden',recovering||inviting);
  $('forgot-password').classList.toggle('hidden',authMode!=='login');
