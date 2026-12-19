@@ -1419,9 +1419,10 @@ async function loadAdminDashboard(){
   deposits.filter(x=>x.status==='succeeded').forEach(x=>{const bucket=last7.find(v=>v.key===dayKey(dateOf(x)));if(bucket)bucket.total+=Number(x.amount_kes||0)});
   const maxBar=Math.max(1,...last7.map(x=>x.total));
   const bars=last7.map(x=>'<div class="admin-chart-column"><div class="admin-chart-bar-wrap"><i style="height:'+Math.max(4,Math.round(x.total/maxBar*100))+'%"></i></div><small>'+x.label+'</small><b>'+fmt(x.total)+'</b></div>').join('');
+  const customerDeposits=deposits.filter(x=>!['failed','cancelled','canceled','reversed','expired','rejected'].includes(String(x.status||'').toLowerCase()));
   const customerGroups=[];
   const customerGroupMap=new Map();
-  deposits.forEach(x=>{
+  customerDeposits.forEach(x=>{
    const identity=String(x.user_id||x.customer_email||x.customer_phone||x.phone_e164||x.customer_name||'unknown').trim().toLowerCase();
    if(!customerGroupMap.has(identity)){
     const group={key:String(customerGroups.length),name:String(x.customer_name||'Customer'),entries:[]};
@@ -1576,7 +1577,7 @@ async function loadAdminDashboard(){
    const now=Date.now(),rangeMs=selectedRange==='today'?null:selectedRange==='7d'?7*86400000:selectedRange==='30d'?30*86400000:null;
    const start=selectedRange==='today'?new Date().setHours(0,0,0,0):rangeMs?now-rangeMs:0;
    const search=String($('admin-deposit-search')?.value||'').trim().toLowerCase();
-   const visible=deposits.filter(x=>dateOf(x).getTime()>=start&&(!search||String(x.customer_name||'').toLowerCase().includes(search)));
+   const visible=customerDeposits.filter(x=>dateOf(x).getTime()>=start&&(!search||String(x.customer_name||'').toLowerCase().includes(search)));
    const visibleIds=new Set(visible.map(x=>String(x.id)));
    let visibleCustomers=0;
    customerGroups.forEach(group=>{
