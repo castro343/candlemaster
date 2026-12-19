@@ -3320,3 +3320,20 @@ body.admin-mode .admin-security-note{color:#ffffff!important}
 
 /* Temporarily keep merchant withdrawal controls off the administrator dashboard. */
 body.admin-mode .admin-merchant-withdrawals{display:none!important}
+
+
+/* Expandable customer deposit list */
+body.admin-mode .admin-customer-list{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+body.admin-mode .admin-customer-group{overflow:hidden;border:1px solid #25334a;border-radius:13px;background:linear-gradient(110deg,#121d30,#0d1626)}
+body.admin-mode .admin-customer-toggle{display:flex;width:100%;align-items:center;gap:12px;padding:15px 16px;border:0;background:transparent;color:#f3f6fc;text-align:left;cursor:pointer}
+body.admin-mode .admin-customer-name{flex:1;font-size:13px;font-weight:800}
+body.admin-mode .admin-customer-meta{color:#91a2ba;font-size:10px;font-weight:700}
+body.admin-mode .admin-customer-chevron{width:24px;height:24px;display:grid;place-items:center;border:1px solid #34445d;border-radius:50%;color:#ffbd45;font-size:16px}
+body.admin-mode .admin-customer-toggle[aria-expanded="true"]{background:#19263a}
+body.admin-mode .admin-customer-records{padding:4px 15px 12px;border-top:1px solid #26344a}
+body.admin-mode .admin-customer-record{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid #202d41;color:#e8edf6;font-size:11px}
+body.admin-mode .admin-customer-record:last-child{border-bottom:0}
+body.admin-mode .admin-customer-record b{color:#61ddb0;font-size:12px;white-space:nowrap}
+body.admin-mode .admin-customer-record time{color:#9aa9be;text-align:right;font-size:10px}
+body.admin-mode .admin-customer-empty{color:#9aa9be;font-size:12px}
+@media(max-width:520px){body.admin-mode .admin-customer-toggle{padding:14px 12px}body.admin-mode .admin-customer-record{align-items:flex-start}body.admin-mode .admin-customer-record time{max-width:58%;}}
