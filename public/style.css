@@ -3368,7 +3368,7 @@ body.admin-mode .admin-deposit-item{padding:13px 14px;border:1px solid #25334a;b
 body.admin-mode .admin-deposit-item[hidden]{display:none}
 body.admin-mode .admin-deposit-item-main{display:flex;align-items:center;justify-content:space-between;gap:12px}
 body.admin-mode .admin-deposit-customer{min-width:0;color:#f7f9ff;font-size:13px;font-weight:850}
-body.admin-mode .admin-deposit-amount{display:inline-flex;align-items:center;flex:0 0 auto;padding:7px 10px;border:1px solid #3b8f79;border-radius:8px;background:linear-gradient(135deg,rgba(35,166,123,.16),rgba(22,116,94,.08));color:#70e0b5;font-size:11px;font-weight:850;white-space:nowrap}
+body.admin-mode .admin-deposit-amount{display:inline-flex;align-items:center;flex:0 0 auto;padding:7px 10px;border:1px solid #24c987;border-radius:8px;background:#159b65;color:#ffffff;font-size:11px;font-weight:850;white-space:nowrap}
 body.admin-mode .admin-deposit-item-details{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:9px;padding-top:9px;border-top:1px solid #202d41}
 body.admin-mode .admin-deposit-total-label{color:#91a5bd;font-size:10px}
 body.admin-mode .admin-deposit-total-label b{margin-left:4px;color:#70e0b5;font-size:11px;font-weight:850}
