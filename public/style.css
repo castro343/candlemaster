@@ -3302,3 +3302,13 @@ body.admin-mode .admin-access-open:hover{
              linear-gradient(135deg,#fff0cf 0%,#ffad38 24%,#f45b00 52%,#ffd18a 76%,#ff8a00 100%) border-box!important;
   box-shadow:0 4px 18px rgba(255,132,0,.34),inset 0 1px 0 rgba(255,255,255,.3)!important;
 }
+
+
+/* Remove the panel/frame around the administrator verification message. */
+body.admin-mode .admin-security-note{
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
