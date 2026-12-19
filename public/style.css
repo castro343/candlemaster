@@ -3377,3 +3377,6 @@ body.admin-mode .admin-deposit-status{display:inline-flex;padding:5px 7px;border
 body.admin-mode .admin-deposit-status.succeeded{border:1px solid #3b82f6;background:#2563eb;color:#ffffff}
 body.admin-mode .admin-deposit-status.pending{border:1px solid #e6a23c;background:#c98216;color:#ffffff}
 @media(max-width:520px){body.admin-mode .admin-deposit-item{padding:12px}body.admin-mode .admin-deposit-item-details{align-items:flex-start}}
+
+/* Improve contrast of the deposit-list helper text without changing its size. */
+body.admin-mode .admin-payment-section .admin-section-head p{color:#d5dce5;font-size:11px}
