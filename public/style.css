@@ -3337,3 +3337,8 @@ body.admin-mode .admin-customer-record b{color:#61ddb0;font-size:12px;white-spac
 body.admin-mode .admin-customer-record time{color:#9aa9be;text-align:right;font-size:10px}
 body.admin-mode .admin-customer-empty{color:#9aa9be;font-size:12px}
 @media(max-width:520px){body.admin-mode .admin-customer-toggle{padding:14px 12px}body.admin-mode .admin-customer-record{align-items:flex-start}body.admin-mode .admin-customer-record time{max-width:58%;}}
+
+/* Customer deposit total badge beside bold customer name */
+body.admin-mode .admin-customer-name{flex:1;min-width:0;font-size:13px;font-weight:850;letter-spacing:.1px;color:#f7f9ff}
+body.admin-mode .admin-customer-total{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:7px 10px;border:1px solid #3b8f79;border-radius:8px;background:linear-gradient(135deg,rgba(35,166,123,.16),rgba(22,116,94,.08));color:#70e0b5;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(112,224,181,.04)}
+@media(max-width:520px){body.admin-mode .admin-customer-toggle{gap:9px}body.admin-mode .admin-customer-total{padding:6px 8px;font-size:10px}}
