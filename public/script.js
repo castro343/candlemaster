@@ -209,10 +209,28 @@ function formatHeaderKesBalance(kes){
  const amount=(Number(kes||0)/kesPerUsd)*rate;
  try{return new Intl.NumberFormat(code==='KES'?'en-KE':'en-US',{style:'currency',currency:code,minimumFractionDigits:2,maximumFractionDigits:2}).format(amount)}catch{return code+' '+amount.toFixed(2)}
 }
+function renderInsufficientBalanceNotice(){
+ const notice=$('live-insufficient-balance');
+ if(!notice)return;
+ const visible=!!session&&accountMode==='live'&&liveTestBalance!==null&&liveTestBalance<=0;
+ notice.classList.toggle('hidden',!visible);
+ notice.setAttribute('aria-hidden',String(!visible));
+ if(visible&&!notice.dataset.lettersBuilt){
+  notice.replaceChildren(...Array.from('Insufficient balance', (character,index)=>{
+   const letter=document.createElement('span');
+   letter.className='insufficient-balance-letter';
+   letter.textContent=character===' '?'\\u00a0':character;
+   letter.style.setProperty('--letter-delay',(index*0.075)+'s');
+   return letter;
+  }));
+  notice.dataset.lettersBuilt='true';
+ }
+}
 function renderWallet(){
  const live=accountMode==='live';
  $('wallet').textContent=live?(liveTestBalance===null?'KSh —':formatHeaderKesBalance(liveTestBalance)):formatHeaderBalance(walletUsd);
  if($('drawer-balance'))$('drawer-balance').textContent=live?(liveTestBalance===null?'KSh —':formatKesBalance(liveTestBalance)):money(walletUsd);
+ renderInsufficientBalanceNotice();
  syncTradeButton();
 }
 async function loadLiveTestWallet(){
