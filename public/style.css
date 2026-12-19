@@ -3230,3 +3230,11 @@ body.admin-mode .admin-user-row .admin-remove-btn{flex:0 0 auto;min-height:34px;
   .brand-loading-image{max-height:68vh}
   .brand-loading-content{gap:18px}
 }
+
+
+/* LIVE TEST zero-balance letter animation */
+.live-insufficient-balance{margin:0;text-align:center;color:#ff3b4f;font-size:12px;font-weight:800;letter-spacing:.055em;line-height:1.4;min-height:17px;text-shadow:0 0 12px rgba(255,59,79,.18)}
+.live-insufficient-balance.hidden{display:none!important}
+.insufficient-balance-letter{display:inline-block;opacity:0;animation:insufficient-letter-cycle 11s ease-in-out infinite;animation-delay:var(--letter-delay,0s);will-change:opacity,transform}
+@keyframes insufficient-letter-cycle{0%,100%{opacity:0;transform:translateY(3px)}18%,55%{opacity:1;transform:translateY(0)}70%{opacity:0;transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.insufficient-balance-letter{animation:none;opacity:1;transform:none}}
