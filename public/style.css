@@ -3285,3 +3285,20 @@ body.admin-mode .admin-user-row .admin-remove-btn{flex:0 0 auto;min-height:34px;
 /* Keep the return button exclusive to the Administrator access settings page. */
 body.admin-mode .admin-overview-only .admin-security-note .admin-access-back{display:none!important}
 body.admin-mode .admin-access-only .admin-security-note .admin-access-back{display:inline-flex!important}
+
+
+/* Orange administrator access settings button with warm gradient edges. */
+body.admin-mode .admin-access-open{
+  color:#241300!important;
+  background:linear-gradient(#ff8a00,#ff8a00) padding-box,
+             linear-gradient(135deg,#ffe0a3 0%,#ff9b24 24%,#f45b00 52%,#ffc36b 76%,#ff8a00 100%) border-box!important;
+  border:1px solid transparent!important;
+  border-radius:9px!important;
+  box-shadow:0 3px 14px rgba(255,132,0,.22),inset 0 1px 0 rgba(255,255,255,.25)!important;
+  font-weight:900!important;
+}
+body.admin-mode .admin-access-open:hover{
+  background:linear-gradient(#ff991f,#ff991f) padding-box,
+             linear-gradient(135deg,#fff0cf 0%,#ffad38 24%,#f45b00 52%,#ffd18a 76%,#ff8a00 100%) border-box!important;
+  box-shadow:0 4px 18px rgba(255,132,0,.34),inset 0 1px 0 rgba(255,255,255,.3)!important;
+}
