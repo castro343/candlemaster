@@ -3316,3 +3316,7 @@ body.admin-mode .admin-security-note{
 
 /* Set administrator verification text to clean white while retaining the green status dot. */
 body.admin-mode .admin-security-note{color:#ffffff!important}
+
+
+/* Temporarily keep merchant withdrawal controls off the administrator dashboard. */
+body.admin-mode .admin-merchant-withdrawals{display:none!important}
