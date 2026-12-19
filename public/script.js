@@ -55,7 +55,7 @@ async function api(path,options={}){
   return data;
 }
 
-function minStakeUsd(){return kesPerUsd?100/kesPerUsd:1}
+function minStakeUsd(){return kesPerUsd?(accountMode==='live'?5:100)/kesPerUsd:1}
 function maxStakeUsd(){return kesPerUsd?100000/kesPerUsd:100000}
 function amountUsdFromField(){const n=Number($('amount').value)||0;return displayCurrency==='KES'?(kesPerUsd?n/kesPerUsd:0):n}
 function setAmountUsd(n){const min=minStakeUsd(),max=maxStakeUsd();n=Math.max(min,Math.min(max,Number(n)||min));const shown=n*(kesPerUsd||1);$('amount').value=String(Math.round(shown*100)/100)}
@@ -63,7 +63,7 @@ function setAmountKes(n){if(!kesPerUsd)return;setAmountUsd(Number(n)/kesPerUsd)}
 function refreshCurrencyLabels(){
  const prefix=$('amount-prefix'),amount=$('amount'),note=$('currency-rate-note');
  if(prefix)prefix.textContent='KSh';
- if(amount){amount.min='100';amount.max='100000';}
+ if(amount){amount.min=accountMode==='live'?'5':'100';amount.max='100000';}
  if(note)note.textContent='All account amounts are displayed in Kenyan Shillings (KSh).';
  document.querySelectorAll('[data-amount]').forEach(b=>b.textContent='KSh '+Number(b.dataset.amount).toLocaleString('en-KE'));
 }
@@ -759,7 +759,7 @@ $('drawer').addEventListener('click',e=>{const b=e.target.closest('button[data-p
 $('menu-open').onclick=()=>showDrawer(true);$('menu-close').onclick=()=>showDrawer(false);$('drawer-backdrop').onclick=()=>showDrawer(false);$('mobile-more')?.addEventListener('click',()=>showDrawer(true));
 $('withdraw-support-float')?.addEventListener('click',()=>openPage('support'));
 function showLiveDepositModal(){openPage('deposit')}
-function setAccountMode(m){accountMode=m;const live=m==='live';$('demo-mode').classList.toggle('active',!live);$('live-mode').classList.toggle('active',live);$('demo-mode').setAttribute('aria-pressed',String(!live));$('live-mode').setAttribute('aria-pressed',String(live));$('account-mode-label').textContent=live?'LIVE TEST':'DEMO';$('account-description').textContent=live?'Six-second virtual trading · no broker connection or cash-value trading.':'Practice trading with separate demo credits.';$('market-status').classList.toggle('live-unavailable',false);$('market-status').textContent=live?'LIVE TEST · SIMULATED':'Demo account';renderWallet();syncTradeButton();if(live&&session)loadLiveTestWallet().catch(error=>{liveTestBalance=null;renderWallet();console.warn('[LIVE test wallet] Could not refresh balance:',error.message)});if(live&&session)refreshPositions();}
+function setAccountMode(m){accountMode=m;const live=m==='live';$('demo-mode').classList.toggle('active',!live);$('live-mode').classList.toggle('active',live);$('demo-mode').setAttribute('aria-pressed',String(!live));$('live-mode').setAttribute('aria-pressed',String(live));$('account-mode-label').textContent=live?'LIVE TEST':'DEMO';$('account-description').textContent=live?'Six-second virtual trading · no broker connection or cash-value trading.':'Practice trading with separate demo credits.';$('market-status').classList.toggle('live-unavailable',false);$('market-status').textContent=live?'LIVE TEST · SIMULATED':'Demo account';refreshCurrencyLabels();renderWallet();syncTradeButton();historyData.trades=null;if(live&&session)loadLiveTestWallet().catch(error=>{liveTestBalance=null;renderWallet();console.warn('[LIVE test wallet] Could not refresh balance:',error.message)});if(live&&session)refreshPositions();if(currentPageId==='history')loadHistoryTab('trades',true);}
 $('demo-mode').onclick=()=>setAccountMode('demo');$('live-mode').onclick=()=>setAccountMode('live');$('header-deposit').onclick=()=>openPage('deposit');
 const pages={profile:['Profile','Account details and preferences.'],'change-name':['Change Name','Update your display name.'],'change-password':['Change Password','Update your account password.'],'change-phone':['Change Phone Number','Update the M-Pesa phone number linked to your account.'],deposit:['Deposit','Funding options and account availability.'],withdraw:['Withdraw Funds','Withdraw to M-Pesa or your linked bank account.'],admin:['WORLDFOREX254 ADMIN','Merchant payments, balances and security activity.'],history:['History','Review your previous trades and results.'],referrals:['Referrals','Referral programme information.'],support:['Support','Help and account assistance.'],bonus:['Bonus Center','Redeem promo codes and claim your bonuses.'],'how-to-trade':['How to trade','Order types, position sizing and platform basics.']};
 function renderDepositPage(){
@@ -1098,11 +1098,11 @@ function renderHistoryContent(tab){
  if(tab==='trades'){
   if(!rows.length){root.innerHTML=historyEmpty('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>','No trades yet');return;}
   root.innerHTML='<div class="history-table-scroll"><table class="history-table trades-history-table"><thead><tr><th>DATE</th><th>PAIR</th><th>DIR</th><th>STAKE</th><th>PAYOUT</th><th>OUTCOME</th></tr></thead><tbody>'+rows.map(t=>{
-   const pnl=Number(t.virtual_pnl_usd||0),open=String(t.status||'').toLowerCase()==='open';
+   const live=accountMode==='live',pnl=Number(live?t.pnl_kes:(t.virtual_pnl_usd||0)),open=String(t.status||'').toLowerCase()==='open';
    const outcome=open?['PENDING','warning']:pnl>0?['WIN','success']:['LOSS','danger'];
-   const payout=Number(t.stake_usd||0)+(open?0:pnl);
-   const dir=String(t.side||'').toUpperCase();
-   return '<tr><td>'+safe(historyDate(t.created_at))+'</td><td class="history-pair">'+safe(t.symbol||'—')+'</td><td><span class="history-pill '+(dir==='BUY'?'success':'danger')+'">'+safe(dir||'—')+'</span></td><td>'+safe(money(Number(t.stake_usd||0)))+'</td><td>'+safe(money(payout))+'</td><td><span class="history-pill '+outcome[1]+'">'+outcome[0]+'</span></td></tr>';
+   const stake=Number(live?t.stake_kes:(t.stake_usd||0)),payout=stake+(open?0:pnl),dir=String(t.side||'').toUpperCase();
+   const amount=value=>live?historyAmount(value):money(value);
+   return '<tr><td>'+safe(historyDate(live?t.opened_at:t.created_at))+'</td><td class="history-pair">'+safe(t.symbol||'—')+'</td><td><span class="history-pill '+(dir==='BUY'?'success':'danger')+'">'+safe(dir||'—')+'</span></td><td>'+safe(amount(stake))+'</td><td>'+safe(amount(Math.max(0,payout)))+'</td><td><span class="history-pill '+outcome[1]+'">'+outcome[0]+'</span></td></tr>';
   }).join('')+'</tbody></table></div>';
   return;
  }
@@ -1121,7 +1121,7 @@ async function loadHistoryTab(tab,force=false){
  if(historyData[tab]!==null&&!force){renderHistoryContent(tab);return;}
  historyLoading[tab]=true;historyErrors[tab]='';renderHistoryContent(tab);
  try{
-  if(tab==='trades'){const d=await api('/api/trades');historyData.trades=(d.trades||[]).slice().sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));}
+  if(tab==='trades'){const d=await api(accountMode==='live'?'/api/live-test/trades':'/api/trades');historyData.trades=(d.trades||[]).slice().sort((a,b)=>new Date((b.opened_at||b.created_at)||0)-new Date((a.opened_at||a.created_at)||0));}
   else if(tab==='deposits'){const d=await api('/api/deposits');historyData.deposits=(d.deposits||[]).slice().sort((a,b)=>new Date(b.initiated_at||0)-new Date(a.initiated_at||0));}
   else historyData.withdrawals=[];
  }catch(error){historyErrors[tab]=error.message||'Could not load transaction history.';}
