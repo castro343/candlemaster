@@ -3360,3 +3360,20 @@ body.admin-mode .admin-deposit-status{display:inline-flex;padding:5px 7px;border
 body.admin-mode .admin-deposit-status.succeeded{border:1px solid rgba(62,190,139,.35);background:rgba(35,166,123,.1);color:#70e0b5}
 body.admin-mode .admin-deposit-status.pending{border:1px solid rgba(255,189,69,.35);background:rgba(255,189,69,.08);color:#ffcb70}
 body.admin-mode .admin-customer-empty{text-align:center;color:#9aa9be;padding:22px!important}
+
+
+/* Ordered deposit feed: stacked cards, deliberately not a table. */
+body.admin-mode .admin-deposit-list{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+body.admin-mode .admin-deposit-item{padding:13px 14px;border:1px solid #25334a;border-radius:12px;background:linear-gradient(110deg,#121d30,#0d1626)}
+body.admin-mode .admin-deposit-item[hidden]{display:none}
+body.admin-mode .admin-deposit-item-main{display:flex;align-items:center;justify-content:space-between;gap:12px}
+body.admin-mode .admin-deposit-customer{min-width:0;color:#f7f9ff;font-size:13px;font-weight:850}
+body.admin-mode .admin-deposit-amount{display:inline-flex;align-items:center;flex:0 0 auto;padding:7px 10px;border:1px solid #3b8f79;border-radius:8px;background:linear-gradient(135deg,rgba(35,166,123,.16),rgba(22,116,94,.08));color:#70e0b5;font-size:11px;font-weight:850;white-space:nowrap}
+body.admin-mode .admin-deposit-item-details{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:9px;padding-top:9px;border-top:1px solid #202d41}
+body.admin-mode .admin-deposit-total-label{color:#91a5bd;font-size:10px}
+body.admin-mode .admin-deposit-total-label b{margin-left:4px;color:#70e0b5;font-size:11px;font-weight:850}
+body.admin-mode .admin-deposit-date{color:#aab8ca;font-size:10px}
+body.admin-mode .admin-deposit-status{display:inline-flex;padding:5px 7px;border-radius:6px;font-size:9px;font-weight:850;letter-spacing:.04em}
+body.admin-mode .admin-deposit-status.succeeded{border:1px solid rgba(62,190,139,.35);background:rgba(35,166,123,.1);color:#70e0b5}
+body.admin-mode .admin-deposit-status.pending{border:1px solid rgba(255,189,69,.35);background:rgba(255,189,69,.08);color:#ffcb70}
+@media(max-width:520px){body.admin-mode .admin-deposit-item{padding:12px}body.admin-mode .admin-deposit-item-details{align-items:flex-start}}
