@@ -369,7 +369,12 @@ $('forgot-password').onclick=async()=>{
 $('close-auth')?.addEventListener('click',()=>{if(session)$('auth').classList.add('hidden')});
 $('auth').onclick=e=>{if(e.target===$('auth')&&session)$('auth').classList.add('hidden')};
 function wirePasswordToggle(inputId,buttonId){
- const input=$(inputId),button=$(buttonId);button.onclick=()=>{const show=input.type==='password';input.type=show?'text':'password';button.textContent=show?'Hide':'Show'};
+ const input=$(inputId),button=$(buttonId);
+ const icon=visible=>visible
+  ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5.2 0 9 4.8 10 7-.4.9-1.3 2.1-2.7 3.2M6.2 6.2C3.9 7.7 2.4 10 2 12c1 2.2 4.8 7 10 7 1.1 0 2.1-.2 3-.6"/></svg>'
+  :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+ button.innerHTML=icon(false);button.setAttribute('aria-label','Show password');button.setAttribute('aria-pressed','false');
+ button.onclick=()=>{const show=input.type==='password';input.type=show?'text':'password';button.innerHTML=icon(show);button.setAttribute('aria-label',show?'Hide password':'Show password');button.setAttribute('aria-pressed',String(show));};
 }
 wirePasswordToggle('password','toggle-password');wirePasswordToggle('confirm-password','toggle-confirm-password');
 $('auth-form').onsubmit=async e=>{
@@ -406,7 +411,7 @@ $('auth-form').onsubmit=async e=>{
    if(password!==$('confirm-password').value)throw Error('Your passwords do not match.');
    if(!$('terms-accepted').checked)throw Error('Please agree to the Terms & Community Rules.');
    const {data,error}=await supabase.auth.signUp({email,password,options:{data:{
-    display_name:fullName,phone_e164:'+254'+digits,referral_source:$('referral-source').value||null,referral_code:pendingReferralCode||null
+    display_name:fullName,phone_e164:$('phone-country-code').value+digits,referral_source:$('referral-source').value||null,referral_code:pendingReferralCode||null
    }}});
    if(error)throw error;
    pendingReferralCode='';try{sessionStorage.removeItem('cm_referral_code')}catch(e){}
@@ -417,7 +422,13 @@ $('auth-form').onsubmit=async e=>{
    if(error)throw error;
    $('auth-message').textContent='';
   }
- }catch(error){$('auth-message').textContent=friendlyAuthError(error,authMode)}
+ }catch(error){
+  const message=$('auth-message');
+  if(authMode==='register'&&/already registered|already been registered/i.test(String(error?.message||''))){
+   message.innerHTML='An account with this email already exists. <button type="button" class="auth-inline-action" id="auth-login-instead">Log in instead</button>.';
+   $('auth-login-instead')?.addEventListener('click',()=>{setAuthMode('login');$('email').focus()});
+  }else message.textContent=friendlyAuthError(error,authMode);
+ }
  finally{setAuthBusy(false)}
 };
 async function performLogout(){if(!session)return;const ok=window.confirm('Are you sure you want to log out of WORLDFOREX254?');if(!ok)return;const button=$('drawer-logout');if(button){button.disabled=true}try{const {error}=await supabase.auth.signOut();if(error)throw error;showDrawer(false)}catch(error){window.alert(error.message||'Could not sign out. Please try again.')}finally{if(button)button.disabled=false}}
