@@ -3380,3 +3380,12 @@ body.admin-mode .admin-deposit-status.pending{border:1px solid #e6a23c;backgroun
 
 /* Improve contrast of the deposit-list helper text without changing its size. */
 body.admin-mode .admin-payment-section .admin-section-head p{color:#d5dce5;font-size:11px}
+
+/* Seven-day confirmed-deposit trend line above the daily bars. */
+body.admin-mode .admin-deposit-line-wrap{margin:2px 0 0;padding:12px 10px 8px;border:1px solid #22344a;border-radius:10px;background:linear-gradient(180deg,#101d2e,#0b1422)}
+body.admin-mode .admin-deposit-trend-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+body.admin-mode .admin-deposit-trend-head span{color:#dce7f3;font-size:10px;font-weight:800}
+body.admin-mode .admin-deposit-trend-head small{color:#8fa4ba;font-size:9px}
+body.admin-mode .admin-deposit-trend svg{display:block;width:100%;height:100px;overflow:visible}
+body.admin-mode .admin-deposit-trend-labels{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;margin-top:1px;text-align:center}
+body.admin-mode .admin-deposit-trend-labels span{color:#91a4ba;font-size:9px}
