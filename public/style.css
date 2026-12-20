@@ -3488,11 +3488,11 @@ body.light .auth-mode-switch button.active{background:#dce9ff;color:#17458e}
 .wf-candle{transform-box:fill-box;transform-origin:center bottom;animation:wf-candle-market 6.4s ease-in-out infinite}
 .wf-wick{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;opacity:.9}
 .wf-body{stroke:currentColor;stroke-width:.45}
-.wf-bull{color:#4D8FEA}
-.wf-bear{color:#B96F83}
-.wf-candle-1 .wf-body,.wf-candle-5 .wf-body,.wf-candle-9 .wf-body{fill:#4D8FEA}
-.wf-candle-3 .wf-body,.wf-candle-7 .wf-body{fill:#4D8FEA}
-.wf-bear .wf-body{fill:#B96F83}
+.wf-bull{color:#26A65B}
+.wf-bear{color:#E53935}
+.wf-candle-1 .wf-body,.wf-candle-5 .wf-body,.wf-candle-9 .wf-body{fill:#26A65B}
+.wf-candle-3 .wf-body,.wf-candle-7 .wf-body{fill:#26A65B}
+.wf-bear .wf-body{fill:#E53935}
 .wf-logo-baseline{fill:none;stroke:rgba(132,146,168,.17);stroke-width:.8}
 .wf-candle-1{animation-duration:6.1s;animation-delay:-.4s}
 .wf-candle-2{animation-duration:6.8s;animation-delay:-1.7s}
