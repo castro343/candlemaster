@@ -3646,3 +3646,14 @@ body.light #auth .auth-security-note span{color:#32846B}
   #auth .auth-theme-toggle,#auth .auth-field>input,#auth .auth-field>select,#auth #auth-submit{transition:none}
   #auth .auth-button-spinner{animation:none}
 }
+
+
+/* Early root-theme support prevents a dark flash before the app script starts. */
+html.light #auth.auth-overlay{
+  --auth-bg:#F7F9FC;--auth-field:#FFFFFF;--auth-border:#D7DFE9;--auth-heading:#172438;
+  --auth-copy:#66758A;--auth-label:#344258;--auth-blue:#286AC2;
+  background:radial-gradient(ellipse 75% 55% at 50% 0%,rgba(52,120,212,.09),transparent 72%),var(--auth-bg);
+}
+html.light #auth .auth-theme-toggle{background:#fff;border-color:#D7DFE9;color:#344258}
+html.light #auth .auth-theme-toggle:hover{background:#EEF4FC;border-color:#B8CBE4}
+html.light #auth #auth-submit{background:#286AC2;border-color:#286AC2}
