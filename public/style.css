@@ -3462,65 +3462,104 @@ body.light .auth-mode-switch button.active{background:#dce9ff;color:#17458e}
 @media(prefers-reduced-motion:reduce){.auth-mode-switch button,.auth-card-wide .submit-trade{transition:none}.auth-card-wide .auth-button-spinner{animation:none}}
 
 
-/* WORLDFOREX254 — premium institutional launch screen */
+/* WORLDFOREX254 — animated, code-generated institutional launch screen */
 .brand-loading-screen{
  position:fixed;inset:0;z-index:99999;display:grid;place-items:center;
- min-height:100vh;min-height:100dvh;overflow:hidden;
- padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
- background:#080D16;color:#F4F7FC;
- opacity:1;visibility:visible;transition:opacity .32s ease,visibility .32s ease;
+ width:100%;min-height:100vh;min-height:100svh;overflow:hidden;
+ padding:calc(22px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));
+ color:#F4F7FC;
+ background:
+  radial-gradient(ellipse at 50% 44%,rgba(40,123,255,.085),transparent 39%),
+  linear-gradient(rgba(132,146,168,.026) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(132,146,168,.026) 1px,transparent 1px),
+  #080D18;
+ background-size:auto,38px 38px,38px 38px,auto;
+ opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease;
 }
 .brand-loading-screen.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
 .brand-loading-content{
- width:min(100%,340px);display:flex;flex-direction:column;align-items:center;
- text-align:center;gap:0;transform:translateY(-2vh);
+ width:min(100%,360px);display:flex;flex-direction:column;align-items:center;
+ justify-content:center;text-align:center;gap:0;
 }
 .brand-loading-topline{
- display:flex;align-items:center;gap:9px;margin:0 0 42px;
- color:#8291A8;font-size:9px;font-weight:650;letter-spacing:1.65px;
+ display:flex;align-items:center;gap:9px;margin:0 0 26px;
+ color:#8492A8;font-size:9px;font-weight:650;letter-spacing:2px;
 }
-.brand-loading-mark{width:6px;height:6px;border-radius:50%;background:#2878F0}
-.brand-loading-image{
- display:block;width:clamp(76px,22vw,104px);height:clamp(76px,22vw,104px);
- max-width:100%;object-fit:contain;object-position:center;
- image-rendering:auto;filter:none;
+.brand-loading-mark{
+ width:6px;height:6px;flex:none;border-radius:50%;background:#287BFF;
+ box-shadow:0 0 9px rgba(40,123,255,.32);
+ animation:wf-status-breathe 2.2s ease-in-out infinite;
 }
-.brand-loading-identity{margin-top:24px}
+@keyframes wf-status-breathe{0%,100%{opacity:.55;transform:scale(.88)}50%{opacity:1;transform:scale(1.12)}}
+.brand-loading-logo{
+ display:block;width:clamp(142px,42vw,184px);height:auto;overflow:visible;
+ filter:drop-shadow(0 5px 22px rgba(33,199,217,.055));
+}
+.wf-candle{transform-box:fill-box;transform-origin:center bottom;animation:wf-candle-market 3.1s ease-in-out infinite}
+.wf-wick{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;opacity:.92}
+.wf-body{stroke:currentColor;stroke-width:.7}
+.wf-bull{color:#21C7D9}
+.wf-bear{color:#E15B83}
+.wf-candle-1 .wf-body,.wf-candle-5 .wf-body,.wf-candle-9 .wf-body{fill:#287BFF}
+.wf-candle-3 .wf-body,.wf-candle-7 .wf-body{fill:#21C7D9}
+.wf-bear .wf-body{fill:#E15B83}
+.wf-logo-baseline{fill:none;stroke:rgba(132,146,168,.22);stroke-width:1}
+.wf-candle-1{animation-duration:2.8s;animation-delay:-.4s}
+.wf-candle-2{animation-duration:3.3s;animation-delay:-1.7s}
+.wf-candle-3{animation-duration:2.6s;animation-delay:-.9s}
+.wf-candle-4{animation-duration:3.5s;animation-delay:-2.2s}
+.wf-candle-5{animation-duration:2.9s;animation-delay:-1.2s}
+.wf-candle-6{animation-duration:3.4s;animation-delay:-.2s}
+.wf-candle-7{animation-duration:2.7s;animation-delay:-1.9s}
+.wf-candle-8{animation-duration:3.2s;animation-delay:-.7s}
+.wf-candle-9{animation-duration:2.85s;animation-delay:-1.5s}
+@keyframes wf-candle-market{
+ 0%,100%{transform:scaleY(.91)}
+ 34%{transform:scaleY(1.13)}
+ 68%{transform:scaleY(.83)}
+}
+.brand-loading-identity{margin-top:15px}
 .brand-loading-identity h1{
- margin:0;color:#F4F7FC;font-size:clamp(20px,5.7vw,25px);
- line-height:1.2;font-weight:750;letter-spacing:1.65px;
+ margin:0;color:#F4F7FC;font-size:clamp(20px,5.7vw,26px);
+ line-height:1.2;font-weight:760;letter-spacing:1.8px;
 }
 .brand-loading-identity p{
- margin:9px 0 0;color:#8291A8;font-size:9px;
- line-height:1.4;font-weight:650;letter-spacing:2.6px;
+ margin:8px 0 0;color:#8492A8;font-size:9px;
+ line-height:1.4;font-weight:650;letter-spacing:2.7px;
 }
 .brand-loading-progress{
- position:relative;width:min(100%,210px);height:3px;margin-top:55px;
- overflow:hidden;border-radius:3px;background:#1c293a;
+ position:relative;width:min(100%,220px);height:3px;margin-top:34px;
+ overflow:hidden;border-radius:99px;background:rgba(132,146,168,.16);
 }
 .brand-loading-progress span{
- position:absolute;top:0;left:-38%;width:38%;height:100%;
- border-radius:inherit;background:#2878F0;
- animation:worldforex-loader-sweep 1.35s cubic-bezier(.45,.05,.55,.95) infinite;
+ position:absolute;top:0;left:0;width:42%;height:100%;
+ border-radius:inherit;background:linear-gradient(90deg,#287BFF 0%,#287BFF 72%,#21C7D9 100%);
+ box-shadow:0 0 8px rgba(33,199,217,.35);
+ animation:wf-progress-sweep 1.8s cubic-bezier(.6,.05,.4,.95) infinite;
+ will-change:transform;
 }
-@keyframes worldforex-loader-sweep{
- 0%{left:-38%}55%{left:58%}100%{left:110%}
-}
+@keyframes wf-progress-sweep{0%{transform:translateX(-110%)}100%{transform:translateX(265%)}}
 .brand-loading-status{
- min-height:12px;margin:14px 0 0;color:#FFFFFF!important;
- font-size:9px;font-weight:600;letter-spacing:1.25px;line-height:1.5;
+ min-height:13px;margin:13px 0 0;color:#FFFFFF!important;
+ font-size:9px;font-weight:600;letter-spacing:1.35px;line-height:1.5;
+ transition:opacity .22s ease;
 }
+.brand-loading-status.is-changing{opacity:0}
 @media(min-width:700px){
  .brand-loading-content{transform:translateY(-1vh)}
- .brand-loading-topline{margin-bottom:48px}
- .brand-loading-progress{margin-top:60px}
+ .brand-loading-topline{margin-bottom:30px}
 }
 @media(max-height:600px){
- .brand-loading-topline{margin-bottom:20px}
- .brand-loading-identity{margin-top:15px}
- .brand-loading-progress{margin-top:28px}
+ .brand-loading-topline{margin-bottom:14px}
+ .brand-loading-logo{width:clamp(108px,25vh,142px)}
+ .brand-loading-identity{margin-top:9px}
+ .brand-loading-progress{margin-top:19px}
+ .brand-loading-status{margin-top:9px}
 }
 @media(prefers-reduced-motion:reduce){
  .brand-loading-screen{transition:none}
- .brand-loading-progress span{left:0;width:100%;animation:none;opacity:.85}
+ .brand-loading-mark,.wf-candle,.brand-loading-progress span{animation:none;will-change:auto}
+ .wf-candle{transform:none}
+ .brand-loading-progress span{width:100%;transform:none;box-shadow:none}
+ .brand-loading-status{transition:none}
 }
