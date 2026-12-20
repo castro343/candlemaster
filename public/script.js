@@ -1708,15 +1708,37 @@ if(invitationTokenHash&&invitationTokenType==='invite'){
 window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.contains('active'))refreshPositions()},5000);
 
 
-// Hide the branded loading screen after the document and module scripts finish loading.
-window.addEventListener('load',()=>{
+// Keep loading copy limited to local interface startup; do not imply remote services are connected.
+(()=>{
   const loadingScreen=document.getElementById('brand-loading-screen');
   if(!loadingScreen)return;
-  window.setTimeout(()=>{
+  const loadingStatus=document.getElementById('brand-loading-status');
+  const loadingMessages=[
+    'INITIALIZING TRADING ENVIRONMENT',
+    'PREPARING TRADING INTERFACE',
+    'LOADING YOUR DASHBOARD'
+  ];
+  const reduceMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  let messageIndex=0;
+  let messageTimer=null;
+  if(loadingStatus&&!reduceMotion){
+    messageTimer=window.setInterval(()=>{
+      loadingStatus.classList.add('is-changing');
+      window.setTimeout(()=>{
+        if(loadingScreen.classList.contains('is-hidden'))return;
+        messageIndex=(messageIndex+1)%loadingMessages.length;
+        loadingStatus.textContent=loadingMessages[messageIndex];
+        loadingStatus.classList.remove('is-changing');
+      },220);
+    },2800);
+  }
+  // The existing browser-load lifecycle remains the single dismissal condition.
+  // No artificial hold timer: the screen fades as soon as the document and module scripts load.
+  window.addEventListener('load',()=>{
+    if(messageTimer!==null)window.clearInterval(messageTimer);
     loadingScreen.classList.add('is-hidden');
-    window.setTimeout(()=>loadingScreen.remove(),400);
-  },350);
-},{once:true});
+  },{once:true});
+})();
 
 
 // Rotate clearly identified illustrative sample-activity notifications on the home page.
