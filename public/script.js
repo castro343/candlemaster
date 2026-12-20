@@ -347,8 +347,8 @@ function setAuthMode(mode){
  $('auth-mode-register').classList.toggle('hidden',recovering||inviting);
  $('auth-mode-login').classList.toggle('hidden',recovering||inviting);
  $('forgot-password').classList.toggle('hidden',authMode!=='login');
- $('auth-switch-prompt').textContent=registering?'Already have an account?':recovering?'Already reset it?':'New to WORLDFOREX254?';
- $('auth-switch-action').textContent=registering?'Log In':recovering?'Back to Log In':'Create Account';
+ $('auth-switch-prompt').textContent=registering?'Already have an account?':recovering?'Already reset it?':inviting?'':'Don\'t have an account?';
+ $('auth-switch-action').textContent=registering?'Log in':recovering?'Back to Log in':inviting?'':'Sign up';
  $('auth-switch-copy')?.classList.toggle('hidden',inviting);
  $('password').autocomplete=registering||recovering||inviting?'new-password':'current-password';
  $('password').placeholder=recovering?'Enter your new password':inviting?'Create a password for your admin account':'At least 6 characters';
@@ -359,7 +359,7 @@ function setAuthMode(mode){
 function authOpen(mode='login'){$('auth').classList.remove('hidden');setAuthMode(mode);$(mode==='recovery'?'password':'email').focus()}
 $('open-login').onclick=()=>authOpen('login');$('open-register').onclick=()=>authOpen('register');
 $('auth-mode-register').onclick=()=>setAuthMode('register');$('auth-mode-login').onclick=()=>setAuthMode('login');
-$('auth-switch-action').onclick=()=>setAuthMode(authMode==='register'?'login':'login');
+$('auth-switch-action').onclick=()=>setAuthMode(authMode==='register'?'login':authMode==='recovery'?'login':'register');
 $('forgot-password').onclick=async()=>{
  const email=$('email').value.trim();
  if(!email){$('auth-message').textContent='Enter your account email address first.';$('email').focus();return}
