@@ -1708,34 +1708,13 @@ if(invitationTokenHash&&invitationTokenType==='invite'){
 window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.contains('active'))refreshPositions()},5000);
 
 
-// Keep loading copy limited to local interface startup; do not imply remote services are connected.
-(()=>{
+// Keep the loader tied to the browser's real document-load lifecycle.
+(()=> {
   const loadingScreen=document.getElementById('brand-loading-screen');
   if(!loadingScreen)return;
-  const loadingStatus=document.getElementById('brand-loading-status');
-  const loadingMessages=[
-    'INITIALIZING TRADING ENVIRONMENT',
-    'PREPARING TRADING INTERFACE',
-    'LOADING YOUR DASHBOARD'
-  ];
-  const reduceMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  let messageIndex=0;
-  let messageTimer=null;
-  if(loadingStatus&&!reduceMotion){
-    messageTimer=window.setInterval(()=>{
-      loadingStatus.classList.add('is-changing');
-      window.setTimeout(()=>{
-        if(loadingScreen.classList.contains('is-hidden'))return;
-        messageIndex=(messageIndex+1)%loadingMessages.length;
-        loadingStatus.textContent=loadingMessages[messageIndex];
-        loadingStatus.classList.remove('is-changing');
-      },220);
-    },2800);
-  }
-  // The existing browser-load lifecycle remains the single dismissal condition.
-  // No artificial hold timer: the screen fades as soon as the document and module scripts load.
+  // No rotating placeholder messages, artificial percentage, or added delay.
+  // The indeterminate indicator remains visible until the existing load event.
   window.addEventListener('load',()=>{
-    if(messageTimer!==null)window.clearInterval(messageTimer);
     loadingScreen.classList.add('is-hidden');
   },{once:true});
 })();
