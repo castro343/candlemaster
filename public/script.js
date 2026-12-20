@@ -331,7 +331,10 @@ function setAuthMode(mode){
  $('auth').classList.toggle('auth-recovery',recovering);
  $('email-field').classList.toggle('hidden',recovering);$('email').required=!recovering;$('email').readOnly=inviting;
  $('auth-title').textContent=registering?'Create your account':recovering?'Choose a new password':inviting?'Accept your administrator invitation':'Welcome back';
- $('auth-submit').textContent=registering?'Create Account':recovering?'Reset Password':inviting?'Set Password & Activate':'Log In';
+ $('auth-description').textContent=registering?'Access your trading workspace with a secure WORLD FOREX 254 account.':recovering?'Create a new password to secure your account.':inviting?'Set a password to activate your administrator account.':'Sign in to your trading account.';
+ $('auth-login-options').classList.toggle('hidden',authMode!=='login');
+ $('password-hint').classList.toggle('hidden',!registering);
+ $('auth-submit').textContent=registering?'Create Account':recovering?'Reset Password':inviting?'Set Password & Activate':'Sign in';
  $('register-fields').classList.toggle('hidden',!registering);
  $('confirm-password-field').classList.toggle('hidden',!registering&&!recovering&&!inviting);
  $('terms-row').classList.toggle('hidden',!registering);
@@ -1648,13 +1651,37 @@ function applyTheme(light){
  document.body.classList.toggle('light',light);
  const toggle=$('theme-toggle');
  if(toggle){toggle.classList.toggle('on',!light);toggle.setAttribute('aria-pressed',String(!light));toggle.setAttribute('aria-label',light?'Switch to dark theme':'Switch to light theme');}
- document.querySelector('meta[name="theme-color"]')?.setAttribute('content',light?'#f1f3f5':'#0F1522');
+ const authToggle=$('auth-theme-toggle');
+ if(authToggle){
+  authToggle.setAttribute('aria-label',light?'Switch to dark theme':'Switch to light theme');
+  authToggle.setAttribute('aria-pressed',String(light));
+  authToggle.innerHTML=light
+   ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>'
+   :'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>';
+ }
+ document.querySelector('meta[name="theme-color"]')?.setAttribute('content',light?'#F7F9FC':'#0B111D');
  try{localStorage.setItem('candlemaster-theme',light?'light':'dark')}catch{}
  if(typeof loadCandlestickChart==='function'&&$('tv-chart-container'))loadCandlestickChart();
 }
-let savedTheme='dark';try{savedTheme=localStorage.getItem('candlemaster-theme')||'dark'}catch{}
-applyTheme(savedTheme==='light');
+let savedTheme=null;try{savedTheme=localStorage.getItem('candlemaster-theme')}catch{}
+const initialLightTheme=savedTheme==='light'||(savedTheme===null&&window.matchMedia?.('(prefers-color-scheme: light)').matches);
+applyTheme(initialLightTheme);
 if($('theme-toggle'))$('theme-toggle').onclick=()=>applyTheme(!document.body.classList.contains('light'));
+if($('auth-theme-toggle'))$('auth-theme-toggle').onclick=()=>applyTheme(!document.body.classList.contains('light'));
+try{
+ const rememberedEmail=localStorage.getItem('worldforex254-remembered-email');
+ if(rememberedEmail){$('email').value=rememberedEmail;$('remember-me').checked=true;}
+}catch{}
+$('remember-me')?.addEventListener('change',()=>{
+ if(!$('remember-me').checked){try{localStorage.removeItem('worldforex254-remembered-email')}catch{}}
+});
+$('auth-form')?.addEventListener('submit',()=>{
+ if(authMode!=='login')return;
+ try{
+  if($('remember-me').checked)localStorage.setItem('worldforex254-remembered-email',$('email').value.trim());
+  else localStorage.removeItem('worldforex254-remembered-email');
+ }catch{}
+});
 function maskDrawerName(value){const raw=String(value||'').trim();if(!raw)return'Guest account';const clean=raw.split('@')[0].replace(/[^a-z0-9]/gi,'');if(clean.length<3)return clean?clean[0]+'**':raw;return clean.slice(0,2)+'****'+clean.slice(-2)}
 function updateDrawerAccount(){
  const user=session?.user,meta=user?.user_metadata||{},name=meta.display_name||user?.email?.split('@')[0]||'Guest account';
