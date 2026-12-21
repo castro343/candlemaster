@@ -3719,3 +3719,46 @@ body.visitor-view .terminal-header-financial{flex-shrink:0}
  body.visitor-view .terminal-header-primary .brand{gap:4px}
  body.visitor-view .header-auth-actions button{font-size:12px}
 }
+
+/* Account required — institutional authentication dialog */
+.visitor-dialog-backdrop{
+ padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+ box-sizing:border-box;background:rgba(3,8,17,.68);backdrop-filter:blur(1px);
+}
+.visitor-dialog,body.light .visitor-dialog{
+ box-sizing:border-box;position:relative;width:min(100%,390px);max-height:100%;overflow:auto;
+ padding:22px 24px 18px;display:grid;gap:0;border-radius:18px;
+ background:#111b2b;color:#f4f7fc;border:1px solid #29374a;
+ box-shadow:0 18px 55px rgba(0,0,0,.32);
+ font-family:Inter,Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;
+ animation:account-dialog-enter .18s ease-out both;
+}
+.visitor-dialog .visitor-lock{width:38px;height:38px;display:flex;align-items:center;justify-content:center;margin:0 0 14px}
+.visitor-dialog .visitor-lock img{width:100%;height:100%;object-fit:contain}
+.visitor-dialog .visitor-close{
+ position:absolute;right:15px;top:15px;width:32px;height:32px;padding:0;
+ display:grid;place-items:center;border:1px solid #344155;border-radius:8px;
+ background:#192537;color:#b9c5d5;font-size:23px;line-height:1;
+}
+.visitor-dialog h2{margin:0 0 6px;font-size:23px;font-weight:650;line-height:1.25;letter-spacing:-.035em;color:#f4f7fc}
+.visitor-dialog p,body.light .visitor-dialog p{margin:0 0 18px;color:#aab8ca;font-size:14px;line-height:1.5}
+.visitor-dialog button.visitor-create,.visitor-dialog button.visitor-signin{
+ box-sizing:border-box;width:100%;min-height:44px;padding:10px 14px;border-radius:9px;
+ font-size:14px;font-weight:600;line-height:1.3;transition:background .15s,border-color .15s;
+}
+.visitor-dialog button.visitor-create{background:#2878f0!important;border:1px solid #2878f0!important;color:#fff}
+.visitor-dialog button.visitor-signin{margin-top:8px;background:#192537;color:#f4f7fc;border:1px solid #344155}
+.visitor-dialog button.visitor-dismiss,body.light .visitor-dialog button.visitor-dismiss{
+ justify-self:center;margin-top:8px;padding:7px 10px;min-height:32px;
+ background:transparent!important;border:0!important;color:#aab8ca;font-size:13px;font-weight:500;
+}
+.visitor-dialog button:focus-visible{outline:2px solid #82b4ff;outline-offset:3px}
+@media(hover:hover){
+ .visitor-dialog button.visitor-create:hover{background:#2069d8!important}
+ .visitor-dialog button.visitor-signin:hover,.visitor-dialog .visitor-close:hover{background:#233248}
+ .visitor-dialog button.visitor-dismiss:hover{color:#fff;text-decoration:underline}
+}
+.visitor-dialog button:active{filter:brightness(.9)}
+@keyframes account-dialog-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.visitor-dialog{animation:none}.visitor-dialog button{transition:none!important}}
+@media(max-width:380px){.visitor-dialog,body.light .visitor-dialog{padding:18px 18px 14px}.visitor-dialog h2{font-size:21px}}
