@@ -78,7 +78,7 @@ async function loadExchangeRate(){
   const note=$('currency-rate-note');if(note)note.textContent='Currency conversion is temporarily unavailable.';
  }
 }
-function syncTradeButton(){const b=$('trade-submit');if(b){if(!session){b.disabled=false;b.textContent='LOGIN TO TRADE'}else if(accountMode==='live'){b.disabled=false;b.textContent=liveTestBalance===null?'LOADING LIVE TEST…':liveTestBalance<=0?'DEPOSIT TO ADD TEST CREDITS':'OPEN LIVE TEST TRADE'}else{b.disabled=false;b.textContent='OPEN DEMO POSITION'}}const buy=$('buy'),sell=$('sell');if(buy)buy.disabled=tradeInProgress;if(sell)sell.disabled=tradeInProgress}
+function syncTradeButton(){const b=$('trade-submit');if(b){if(!session){b.disabled=false;b.textContent='SIGN IN TO TRADE'}else if(accountMode==='live'){b.disabled=false;b.textContent=liveTestBalance===null?'LOADING LIVE TEST…':liveTestBalance<=0?'DEPOSIT TO ADD TEST CREDITS':'OPEN LIVE TEST TRADE'}else{b.disabled=false;b.textContent='OPEN DEMO POSITION'}}const buy=$('buy'),sell=$('sell');if(buy)buy.disabled=tradeInProgress;if(sell)sell.disabled=tradeInProgress}
 function setFeedState(s,d){
  $('feed-state').textContent=s;$('market-status').textContent=s;
  const status=$('header-market-status');
@@ -228,7 +228,7 @@ function renderInsufficientBalanceNotice(){
 }
 function renderWallet(){
  const live=accountMode==='live';
- $('wallet').textContent=live?(liveTestBalance===null?'KSh —':formatHeaderKesBalance(liveTestBalance)):formatHeaderBalance(walletUsd);
+ $('wallet').textContent=!session?'KSh —':live?(liveTestBalance===null?'KSh —':formatHeaderKesBalance(liveTestBalance)):formatHeaderBalance(walletUsd);
  if($('drawer-balance'))$('drawer-balance').textContent=live?(liveTestBalance===null?'KSh —':formatKesBalance(liveTestBalance)):money(walletUsd);
  renderInsufficientBalanceNotice();
  syncTradeButton();
@@ -281,14 +281,17 @@ async function showSession(s){
  const email=String(s?.user?.email||'').trim().toLowerCase();
  const isDesignatedAdmin=email==='candlemaster.admin@gmail.com';
  const isPotentialAdmin=isDesignatedAdmin||String(s?.user?.app_metadata?.role||'').trim().toLowerCase()==='admin';
- document.body.classList.toggle('auth-required',!s);
+ document.body.classList.remove('auth-required');
+ document.body.classList.toggle('visitor-view',!s);
+ $('header-auth-actions')?.classList.toggle('hidden',!!s);
  $('open-login').classList.toggle('hidden',!!s);$('open-register').classList.toggle('hidden',!!s);$('logout')?.classList.toggle('hidden',!s);$('drawer-logout')?.classList.toggle('hidden',!s);
  if(!s){
   accountProfile=null;realKesBalance=null;liveTestBalance=null;realWalletUpdatedAt=null;currentPageId='home';
   document.body.classList.remove('admin-mode');$('admin-nav')?.classList.add('hidden');
-  $('drawer-name').textContent='Guest account';$('drawer-email').textContent='Sign in to access your account';updateDrawerAccount();
-  walletUsd=1000;renderWallet();if($('positions-preview'))$('positions-preview').innerHTML='';
-  $('auth').classList.remove('hidden');setAuthMode('register');syncTradeButton();return;
+  $('drawer-name').textContent='WORLD FOREX 254';$('drawer-email').textContent='Sign in to access your account';updateDrawerAccount();
+  walletUsd=0;renderWallet();if($('positions-preview'))$('positions-preview').innerHTML='';
+  $('subpage').classList.remove('active');$('home-page').classList.add('active');
+  $('auth').classList.add('hidden');syncTradeButton();return;
  }
  $('auth').classList.add('hidden');
  updateDrawerAccount();
@@ -329,6 +332,7 @@ function setAuthMode(mode){
  authMode=['login','recovery','invite'].includes(mode)?mode:'register';
  const registering=authMode==='register',recovering=authMode==='recovery',inviting=authMode==='invite';
  $('auth').classList.toggle('auth-recovery',recovering);
+ $('auth').classList.toggle('auth-special',recovering||inviting);
  $('email-field').classList.toggle('hidden',recovering);$('email').required=!recovering;$('email').readOnly=inviting;
  $('auth-title').textContent=registering?'Create your account':recovering?'Choose a new password':inviting?'Accept your administrator invitation':'Welcome back';
  $('auth-description').textContent=registering?'Access your trading workspace with a secure WORLD FOREX 254 account.':recovering?'Create a new password to secure your account.':inviting?'Set a password to activate your administrator account.':'Sign in to your trading account.';
@@ -356,7 +360,7 @@ function setAuthMode(mode){
  $('confirm-password').placeholder=recovering?'Confirm your new password':'Re-enter your password';
  $('auth-message').textContent='';
 }
-function authOpen(mode='login'){$('auth').classList.remove('hidden');setAuthMode(mode);$(mode==='recovery'?'password':'email').focus()}
+function authOpen(mode='login'){if($('drawer').classList.contains('open'))showDrawer(false);$('auth').classList.remove('hidden');setAuthMode(mode);$(mode==='recovery'?'password':'email').focus()}
 $('open-login').onclick=()=>authOpen('login');$('open-register').onclick=()=>authOpen('register');
 $('auth-mode-register').onclick=()=>setAuthMode('register');$('auth-mode-login').onclick=()=>setAuthMode('login');
 $('auth-switch-action').onclick=()=>setAuthMode(authMode==='register'?'login':authMode==='recovery'?'login':'register');
@@ -721,7 +725,7 @@ function updateCurrentTradeCard({side,asset,stakeUsd,entryPrice,progress,profitU
 async function executeTrade(requestedSide=side){
  if(tradeInProgress)return false;
  side=requestedSide;setSide(side);
- if(!session){authOpen();return false}
+ if(!session){showAccountRequired();return false}
  if(accountMode==='live'&&(!Number.isFinite(liveTestBalance)||liveTestBalance<=0)){
   $('trade-message').textContent='Your virtual LIVE test balance is KSh 0.00. Make a verified deposit to receive test credits.';
   showLiveDepositModal();return false;
@@ -779,6 +783,26 @@ async function executeTrade(requestedSide=side){
  }finally{tradeInProgress=false;syncTradeButton();}
 }
 
+function showAccountRequired(){
+ if($('drawer').classList.contains('open'))showDrawer(false);
+ let modal=$('account-required-dialog');
+ if(!modal){
+  modal=document.createElement('div');modal.id='account-required-dialog';modal.className='visitor-dialog-backdrop';
+  modal.innerHTML='<section class="visitor-dialog" role="dialog" aria-modal="true" aria-labelledby="visitor-dialog-title"><button type="button" class="visitor-close" aria-label="Close">×</button><div class="visitor-lock" aria-hidden="true">⌑</div><h2 id="visitor-dialog-title">Account required</h2><p>Sign in or create an account to access this feature.</p><button type="button" class="visitor-create">Create account</button><button type="button" class="visitor-signin">Sign in</button><button type="button" class="visitor-dismiss">Continue exploring</button></section>';
+  document.body.appendChild(modal);
+  const close=()=>{modal.remove();document.removeEventListener('keydown',escape);};
+  const escape=e=>{if(e.key==='Escape')close();};
+  document.addEventListener('keydown',escape);
+  modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('.visitor-close,.visitor-dismiss'))close();else if(e.target.closest('.visitor-create,.visitor-signin')){const mode=e.target.closest('.visitor-create')?'register':'login';close();authOpen(mode);}});
+ }
+ modal.querySelector('.visitor-create').focus();
+}
+$('header-sign-in').onclick=()=>authOpen('login');
+$('header-sign-up').onclick=()=>authOpen('register');
+const authClose=document.createElement('button');
+authClose.type='button';authClose.className='visitor-auth-close';authClose.setAttribute('aria-label','Back to dashboard');authClose.textContent='×';
+$('auth').querySelector('.auth-card-wide').prepend(authClose);
+authClose.onclick=()=>{if(inviteFlow||recoveryFlow)return;$('auth').classList.add('hidden');$('auth-message').textContent='';};
 function showDrawer(open){
  const drawer=$('drawer'),backdrop=$('drawer-backdrop');
  drawer.classList.toggle('open',open);backdrop.classList.toggle('hidden',!open);
@@ -1619,6 +1643,7 @@ async function loadAdminDashboard(){
 }
 async function openPage(id){
  if(!pages[id])return;
+ if(!session&&!['deposit','bonus','how-to-trade'].includes(id)){showAccountRequired();return;}
  if(currentPageId!==id&&!confirmAccountPageLeave())return;
  currentPageId=id;
  document.body.classList.toggle('profile-page-active',id==='profile');
@@ -1635,7 +1660,7 @@ async function openPage(id){
  showDrawer(false);$('home-page').classList.remove('active');$('subpage').classList.add('active');
  $('back-home').classList.toggle('hidden',document.body.classList.contains('admin-mode'));
  $('subpage-title').textContent=document.body.classList.contains('admin-mode')?(id==='admin-access'?'Administrator access':'Administration'):pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?(id==='admin-access'?'Manage administrator accounts and secure deposit sharing.':'Merchant payments, customer deposits and account security.'):pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='history')initHistoryPage();if(id==='profile'){$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>{if(confirmAccountPageLeave())$('back-home').click();});$('profile-account-settings')?.addEventListener('click',()=>{accountSettingsExpanded=true;$('account-settings-toggle')?.classList.add('expanded');$('account-settings-toggle')?.setAttribute('aria-expanded','true');$('account-settings-submenu')?.classList.add('expanded');$('account-settings-submenu')?.setAttribute('aria-hidden','false');if($('account-settings-submenu'))$('account-settings-submenu').inert=false;showDrawer(true);});}
- if(id==='change-name')initChangeNamePage();if(id==='change-password')initChangePasswordPage();if(id==='change-phone')initChangePhonePage();if(id==='deposit')initDepositPage();if(id==='bonus')initBonusPage();if(id==='support')initSupportPage();if(id==='withdraw')initWithdrawalPage();if(id==='referrals')initReferralPage();if(id==='admin'||id==='admin-access'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
+ if(id==='change-name')initChangeNamePage();if(id==='change-password')initChangePasswordPage();if(id==='change-phone')initChangePhonePage();if(id==='deposit'){if(session)initDepositPage();else{const card=$('deposit-flow-card');if(card)card.innerHTML='<div class="visitor-preview"><h3>Account required</h3><p>Sign in or create an account to make a deposit.</p><button type="button" class="visitor-account-cta">Continue to account</button></div>';card?.querySelector('button')?.addEventListener('click',()=>showAccountRequired());}}if(id==='bonus'&&session)initBonusPage();if(id==='bonus'&&!session){const input=$('bonus-promo-code'),button=$('bonus-promo-apply');if(input)input.disabled=true;if(button){button.disabled=false;button.textContent='Sign in to redeem';button.onclick=()=>showAccountRequired();}}if(id==='support')initSupportPage();if(id==='withdraw')initWithdrawalPage();if(id==='referrals')initReferralPage();if(id==='admin'||id==='admin-access'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
  $('withdraw-support-float')?.classList.toggle('hidden',!['home','withdraw','profile','referrals','history','bonus','support','change-name','change-password','change-phone'].includes(id));
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
  $('mobile-more')?.classList.toggle('active',id==='support'||['change-name','change-password','change-phone'].includes(id));
@@ -1682,9 +1707,9 @@ $('auth-form')?.addEventListener('submit',()=>{
   else localStorage.removeItem('worldforex254-remembered-email');
  }catch{}
 });
-function maskDrawerName(value){const raw=String(value||'').trim();if(!raw)return'Guest account';const clean=raw.split('@')[0].replace(/[^a-z0-9]/gi,'');if(clean.length<3)return clean?clean[0]+'**':raw;return clean.slice(0,2)+'****'+clean.slice(-2)}
+function maskDrawerName(value){const raw=String(value||'').trim();if(!raw)return'WORLD FOREX 254';const clean=raw.split('@')[0].replace(/[^a-z0-9]/gi,'');if(clean.length<3)return clean?clean[0]+'**':raw;return clean.slice(0,2)+'****'+clean.slice(-2)}
 function updateDrawerAccount(){
- const user=session?.user,meta=user?.user_metadata||{},name=meta.display_name||user?.email?.split('@')[0]||'Guest account';
+ const user=session?.user,meta=user?.user_metadata||{},name=meta.display_name||user?.email?.split('@')[0]||'WORLD FOREX 254';
  $('drawer-name').textContent=maskDrawerName(name);
  $('drawer-email').textContent=user?.email||'Sign in to access your account';
  $('drawer-balance').textContent=session?($('wallet')?.textContent||'KSh —'):'Sign in to view balance';
