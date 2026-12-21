@@ -3694,3 +3694,28 @@ body.light .visitor-dialog p,body.light .visitor-dialog .visitor-dismiss{color:#
  body.visitor-view .terminal-header-primary{column-gap:5px;grid-template-columns:minmax(0,1fr) auto auto 32px}
  body.visitor-view .terminal-header-primary .brand{font-size:10px}
 }
+
+/* Visitor header: allow the account row to take its own space */
+body.visitor-view .trading-terminal-header{
+ height:auto!important;min-height:0!important;
+}
+body.visitor-view .terminal-header-primary{
+ height:auto!important;min-height:0!important;
+ grid-template-rows:58px 44px;row-gap:0;
+}
+body.visitor-view .terminal-header-primary #header-auth-actions{
+ box-sizing:border-box;align-self:stretch;align-items:center;
+ justify-content:flex-end;gap:8px;padding:4px 0 8px;
+}
+body.visitor-view .header-auth-actions button{
+ min-height:32px;line-height:1.2;padding:6px 12px;
+}
+body.visitor-view .terminal-header-financial{flex-shrink:0}
+@media(min-width:850px){
+ body.visitor-view .terminal-header-primary{grid-template-rows:62px}
+ body.visitor-view .terminal-header-primary #header-auth-actions{padding:0}
+}
+@media(max-width:420px){
+ body.visitor-view .terminal-header-primary .brand{gap:4px}
+ body.visitor-view .header-auth-actions button{font-size:12px}
+}
