@@ -788,7 +788,7 @@ function showAccountRequired(){
  let modal=$('account-required-dialog');
  if(!modal){
   modal=document.createElement('div');modal.id='account-required-dialog';modal.className='visitor-dialog-backdrop';
-  modal.innerHTML='<section class="visitor-dialog" role="dialog" aria-modal="true" aria-labelledby="visitor-dialog-title"><button type="button" class="visitor-close" aria-label="Close">×</button><div class="visitor-lock" aria-hidden="true">⌑</div><h2 id="visitor-dialog-title">Account required</h2><p>Sign in or create an account to access this feature.</p><button type="button" class="visitor-create">Create account</button><button type="button" class="visitor-signin">Sign in</button><button type="button" class="visitor-dismiss">Continue exploring</button></section>';
+  modal.innerHTML='<section class="visitor-dialog" role="dialog" aria-modal="true" aria-labelledby="visitor-dialog-title"><button type="button" class="visitor-close" aria-label="Close">×</button><div class="visitor-lock" aria-hidden="true"><img src="/branding/logo/logo.jpg" alt=""></div><h2 id="visitor-dialog-title">Account required</h2><p>Sign in or create an account to access this feature.</p><button type="button" class="visitor-create">Create account</button><button type="button" class="visitor-signin">Sign in</button><button type="button" class="visitor-dismiss">Continue exploring</button></section>';
   document.body.appendChild(modal);
   const close=()=>{modal.remove();document.removeEventListener('keydown',escape);};
   const escape=e=>{if(e.key==='Escape')close();};
