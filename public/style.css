@@ -3657,3 +3657,40 @@ html.light #auth.auth-overlay{
 html.light #auth .auth-theme-toggle{background:#fff;border-color:#D7DFE9;color:#344258}
 html.light #auth .auth-theme-toggle:hover{background:#EEF4FC;border-color:#B8CBE4}
 html.light #auth #auth-submit{background:#286AC2;border-color:#286AC2}
+
+/* Public dashboard entry and account prompts */
+#header-auth-actions{display:flex;align-items:center;gap:6px}
+#header-auth-actions.hidden{display:none!important}
+.header-auth-actions button,.visitor-dialog button,.visitor-account-cta,.visitor-auth-close{font:inherit;cursor:pointer}
+.header-auth-actions button{border:1px solid #34465d;border-radius:7px;background:transparent;color:#e8eef8;padding:7px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+#header-sign-up,.visitor-create,.visitor-account-cta{background:#2878f0!important;color:#fff!important;border:1px solid #2878f0!important}
+body.visitor-view .terminal-header-primary{grid-template-columns:minmax(0,1fr) auto auto 36px}
+body.visitor-view .terminal-header-primary #header-auth-actions{grid-column:1/-1;grid-row:2;justify-content:flex-end;padding:4px 0 8px}
+body.visitor-view .terminal-header-primary{height:auto;min-height:58px}
+body.visitor-view .terminal-header-primary .brand{grid-column:1;grid-row:1}
+body.visitor-view .terminal-header-primary .account-switcher{grid-column:2;grid-row:1}
+body.visitor-view .terminal-header-primary #header-deposit{grid-column:3;grid-row:1}
+body.visitor-view .terminal-header-primary #menu-open{grid-column:4;grid-row:1}
+body.light .header-auth-actions button{color:#24354c;border-color:#b9c6d6}
+.visitor-dialog-backdrop{position:fixed;inset:0;z-index:11000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,8,17,.72);backdrop-filter:blur(4px)}
+.visitor-dialog{position:relative;width:min(100%,390px);padding:26px;border:1px solid #34465d;border-radius:18px;background:#111a28;color:#f2f5fa;box-shadow:0 20px 65px #0005;display:grid;gap:12px}
+.visitor-dialog h2,.visitor-dialog p{margin:0}.visitor-dialog p{color:#a8b6c9;line-height:1.5}
+.visitor-dialog button:not(.visitor-close),.visitor-account-cta{border:1px solid #40516a;border-radius:9px;padding:12px;background:transparent;color:inherit;font-weight:600}
+.visitor-dialog .visitor-dismiss{border:0!important;color:#a8b6c9;font-size:13px}
+.visitor-close,.visitor-auth-close{border:0;background:transparent;color:inherit;font-size:27px;line-height:1;padding:5px}
+.visitor-close{position:absolute;right:12px;top:10px}
+.visitor-lock{font-size:24px;color:#78a9ff}
+.visitor-auth-close{position:absolute;right:0;top:60px;z-index:1;color:var(--auth-copy)}
+#auth.auth-special .visitor-auth-close{display:none}
+.visitor-preview{padding:16px;display:grid;gap:10px}.visitor-preview h3,.visitor-preview p{margin:0}
+body.light .visitor-dialog{background:#fff;color:#172338;border-color:#ccd5e1}
+body.light .visitor-dialog p,body.light .visitor-dialog .visitor-dismiss{color:#52647b}
+@media(min-width:850px){
+ body.visitor-view .terminal-header-primary{grid-template-columns:minmax(0,1fr) auto auto auto 36px}
+ body.visitor-view .terminal-header-primary #header-auth-actions{grid-column:4;grid-row:1;padding:0}
+ body.visitor-view .terminal-header-primary #menu-open{grid-column:5}
+}
+@media(max-width:420px){
+ body.visitor-view .terminal-header-primary{column-gap:5px;grid-template-columns:minmax(0,1fr) auto auto 32px}
+ body.visitor-view .terminal-header-primary .brand{font-size:10px}
+}
