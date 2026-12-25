@@ -3823,3 +3823,11 @@ body.visitor-view .terminal-header-financial{flex-shrink:0}
  #auth .auth-card-wide{border:0!important;box-shadow:none!important;border-radius:0!important}
  #auth .auth-terms{line-height:1.5}
 }
+
+/* Keep the authentication accent exact across CTAs, links and focus states */
+#auth .auth-switch-copy button,
+#auth .forgot-password-link,
+#auth .auth-inline-action,
+#auth .auth-terms a{color:#2563EB!important}
+.brand-loading-progress span{background:linear-gradient(90deg,#1D4ED8 0%,#2563EB 72%,#60A5FA 100%)}
+#header-sign-up{background:#2563EB!important;border-color:#2563EB!important}
