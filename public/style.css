@@ -3762,3 +3762,64 @@ body.visitor-view .terminal-header-financial{flex-shrink:0}
 @keyframes account-dialog-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.visitor-dialog{animation:none}.visitor-dialog button{transition:none!important}}
 @media(max-width:380px){.visitor-dialog,body.light .visitor-dialog{padding:18px 18px 14px}.visitor-dialog h2{font-size:21px}}
+
+/* WORLD FOREX 254 — unified identity and authentication finish */
+:root{--wf-primary:#2563EB;--blue:#2563EB}
+.brand-loading-screen{
+ background-color:#0B111D;
+ background-image:
+  linear-gradient(rgba(79,112,158,.055) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(79,112,158,.055) 1px,transparent 1px),
+  radial-gradient(ellipse 58% 48% at 50% 43%,rgba(37,99,235,.18),transparent 75%),
+  linear-gradient(145deg,#101A2A 0%,#0B111D 52%,#090F19 100%);
+ background-size:36px 36px,36px 36px,auto,auto;
+}
+.brand-loading-screen:after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse 45% 40% at 50% 50%,transparent 25%,rgba(4,9,17,.25) 100%);
+}
+.brand-loading-content{z-index:1}
+.brand-loading-logo{object-fit:contain;border-radius:12px;filter:drop-shadow(0 0 18px rgba(37,99,235,.18))}
+.brand-loading-identity h1{letter-spacing:.045em}
+.trading-terminal-header .brand{font-weight:750;letter-spacing:.045em}
+#auth{
+ --auth-blue:#2563EB;
+}
+#auth .auth-brand{letter-spacing:.055em}
+#auth .auth-theme-toggle:hover{border-color:#2563EB;color:#fff}
+#auth .auth-field>input::placeholder,
+#auth .auth-phone-wrap input::placeholder{color:#9AAAC0;opacity:1}
+#auth .auth-field>input:focus,
+#auth .auth-field>select:focus,
+#auth .auth-phone-wrap:focus-within,
+#auth .password-wrap input:focus{
+ border-color:#2563EB!important;box-shadow:0 0 0 3px rgba(37,99,235,.18)!important;
+}
+#auth input[type="checkbox"]{accent-color:#2563EB}
+#auth .submit-trade,
+#auth #auth-submit{
+ background:#2563EB!important;border-color:#2563EB!important;color:#fff!important;
+}
+#auth .submit-trade:hover:not(:disabled),
+#auth #auth-submit:hover:not(:disabled){background:#1D4ED8!important;border-color:#1D4ED8!important}
+#auth .auth-switch-copy button,
+#auth .forgot-password-link,
+#auth .auth-inline-action{color:#60A5FA!important}
+#auth .auth-mode-switch button.active{background:#2563EB!important;color:#fff!important}
+#auth .auth-mode-switch button{color:#AAB8CA}
+#auth .auth-terms a{color:#60A5FA;text-decoration:none;font-weight:600}
+#auth .auth-terms a:hover{text-decoration:underline}
+#auth .password-strength{display:grid;gap:6px;margin-top:1px}
+#auth .password-strength-track{height:4px;display:block;overflow:hidden;border-radius:99px;background:#26364B}
+#auth .password-strength-track i{display:block;width:0;height:100%;border-radius:inherit;background:#64748B;transition:width .18s ease,background .18s ease}
+#auth #password-strength-fill[data-strength="short"],
+#auth #password-strength-fill[data-strength="weak"]{background:#EF4444}
+#auth #password-strength-fill[data-strength="fair"]{background:#F59E0B}
+#auth #password-strength-fill[data-strength="good"]{background:#3B82F6}
+#auth #password-strength-fill[data-strength="strong"]{background:#16A34A}
+#auth #password-strength-label{color:#9AAAC0;font-size:10px;line-height:1.3}
+#auth .auth-security-note{color:#9AAAC0}
+@media(max-width:600px){
+ #auth .auth-card-wide{border:0!important;box-shadow:none!important;border-radius:0!important}
+ #auth .auth-terms{line-height:1.5}
+}
