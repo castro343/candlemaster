@@ -328,6 +328,21 @@ async function showSession(s){
 let authMode='register',recoveryFlow=false;
 function friendlyAuthError(error,mode=authMode){const raw=String(error?.message||'').toLowerCase();if(raw.includes('invalid login')||raw.includes('invalid credentials'))return 'Email or password is incorrect. Please try again.';if(raw.includes('email not confirmed'))return 'Please confirm your email address before signing in.';if(raw.includes('already registered')||raw.includes('already been registered'))return 'An account with this email already exists. Please log in instead.';if(raw.includes('password should be')||raw.includes('at least 6'))return 'Your password must contain at least 6 characters.';if(raw.includes('rate limit')||raw.includes('too many requests'))return 'Too many attempts. Please wait a moment and try again.';if(raw.includes('network')||raw.includes('fetch'))return 'Connection problem. Check your internet and try again.';if(raw.includes('user not found'))return 'We could not find an account with those details.';return mode==='register'?'We could not create your account right now. Please check your details and try again.':mode==='recovery'?'We could not reset your password. Please request a new reset link and try again.':'We could not sign you in. Please check your details and try again.';}
 function setAuthBusy(busy,label='Please wait…'){const button=$('auth-submit');if(!button)return;button.disabled=busy;button.innerHTML=busy?'<span class="auth-button-spinner" aria-hidden="true"></span><span>'+safe(label)+'</span>':(authMode==='register'?'Create Account':authMode==='recovery'?'Reset Password':authMode==='invite'?'Set Password & Activate':'Sign in');}
+function updatePasswordStrength(){
+ const value=$('password')?.value||'',label=$('password-strength-label'),fill=$('password-strength-fill');
+ if(!label||!fill)return;
+ let score=0;
+ if(value.length>=8)score++;
+ if(/[a-z]/.test(value)&&/[A-Z]/.test(value))score++;
+ if(/\d/.test(value))score++;
+ if(/[^A-Za-z0-9]/.test(value))score++;
+ const levels=['Too short','Weak','Fair','Good','Strong'];
+ const widths=['0%','25%','50%','75%','100%'];
+ label.textContent=value.length<8?'Use 8 or more characters':levels[score];
+ fill.style.width=value.length<8?'8%':widths[score];
+ fill.dataset.strength=value.length<8?'short':levels[score].toLowerCase();
+}
+$('password').addEventListener('input',updatePasswordStrength);
 function setAuthMode(mode){
  authMode=['login','recovery','invite'].includes(mode)?mode:'register';
  const registering=authMode==='register',recovering=authMode==='recovery',inviting=authMode==='invite';
@@ -338,6 +353,10 @@ function setAuthMode(mode){
  $('auth-description').textContent=registering?'Access your trading workspace with a secure WORLD FOREX 254 account.':recovering?'Create a new password to secure your account.':inviting?'Set a password to activate your administrator account.':'Sign in to your trading account.';
  $('auth-login-options').classList.toggle('hidden',authMode!=='login');
  $('password-hint').classList.toggle('hidden',!registering);
+ $('password-strength')?.classList.toggle('hidden',!registering);
+ $('referral-source')?.closest('.auth-field')?.classList.toggle('hidden',!registering);
+ $('password').minLength=registering||recovering||inviting?8:0;
+ $('confirm-password').minLength=registering||recovering||inviting?8:0;
  $('auth-submit').textContent=registering?'Create Account':recovering?'Reset Password':inviting?'Set Password & Activate':'Sign in';
  $('register-fields').classList.toggle('hidden',!registering);
  $('confirm-password-field').classList.toggle('hidden',!registering&&!recovering&&!inviting);
@@ -355,9 +374,11 @@ function setAuthMode(mode){
  $('auth-switch-action').textContent=registering?'Log in':recovering?'Back to Log in':inviting?'':'Sign up';
  $('auth-switch-copy')?.classList.toggle('hidden',inviting);
  $('password').autocomplete=registering||recovering||inviting?'new-password':'current-password';
- $('password').placeholder=recovering?'Enter your new password':inviting?'Create a password for your admin account':'At least 6 characters';
+ $('password').placeholder=recovering?'Enter your new password':inviting?'Create a password for your admin account':registering?'At least 8 characters':'Enter your password';
  $('password').required=true;
  $('confirm-password').placeholder=recovering?'Confirm your new password':'Re-enter your password';
+ $('password-hint').textContent='Use at least 8 characters. Add uppercase letters, numbers and symbols for a stronger password.';
+ updatePasswordStrength();
  $('auth-message').textContent='';
 }
 function authOpen(mode='login'){if($('drawer').classList.contains('open'))showDrawer(false);$('auth').classList.remove('hidden');setAuthMode(mode);$(mode==='recovery'?'password':'email').focus()}
@@ -394,17 +415,17 @@ $('auth-form').onsubmit=async e=>{
   const email=$('email').value.trim(),password=$('password').value;
   if(authMode==='invite'){
    if(!inviteFlow||!session?.user)throw Error('This invitation link is no longer active. Ask your administrator to send a fresh invitation.');
-   if(password.length<6)throw Error('Your password must contain at least 6 characters.');
+   if(password.length<8)throw Error('Your password must contain at least 8 characters.');
    if(password!==$('confirm-password').value)throw Error('Your passwords do not match.');
    const {data,error}=await supabase.auth.updateUser({password});if(error)throw error;
    if(data?.user&&session)session={...session,user:data.user};
    inviteFlow=false;history.replaceState(null,'',window.location.pathname);
    $('password').value='';$('confirm-password').value='';$('auth').classList.add('hidden');
-   $('auth-message').textContent='Your administrator account is active. Welcome to WORLDFOREX254.';
+   $('auth-message').textContent='Your administrator account is active. Welcome to WORLD FOREX 254.';
    await showSession(session);
   }else if(authMode==='recovery'){
    if(!recoveryFlow)throw Error('This password reset link is not active. Please request a fresh reset email.');
-   if(password.length<6)throw Error('Your new password must contain at least 6 characters.');
+   if(password.length<8)throw Error('Your new password must contain at least 8 characters.');
    if(password!==$('confirm-password').value)throw Error('Your new passwords do not match.');
    const {error}=await supabase.auth.updateUser({password});
    if(error)throw error;
@@ -416,7 +437,7 @@ $('auth-form').onsubmit=async e=>{
    const digits=$('phone-number').value.replace(/\D/g,'');
    if(!fullName)throw Error('Enter your full name.');
    if(!/^[17]\d{8}$/.test(digits))throw Error('Enter a valid Kenyan phone number after +254.');
-   if(password.length<6)throw Error('Password must contain at least 6 characters.');
+   if(password.length<8)throw Error('Password must contain at least 8 characters.');
    if(password!==$('confirm-password').value)throw Error('Your passwords do not match.');
    if(!$('terms-accepted').checked)throw Error('Please agree to the Terms & Community Rules.');
    const {data,error}=await supabase.auth.signUp({email,password,options:{data:{
