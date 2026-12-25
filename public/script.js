@@ -1787,9 +1787,9 @@ window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.c
   if(!loadingScreen)return;
   // No rotating placeholder messages, artificial percentage, or added delay.
   // The indeterminate indicator remains visible until the existing load event.
-  window.addEventListener('load',()=>{
-    loadingScreen.classList.add('is-hidden');
-  },{once:true});
+  const dismissLoader=()=>loadingScreen.classList.add('is-hidden');
+  window.addEventListener('load',dismissLoader,{once:true});
+  window.setTimeout(dismissLoader,1500);
 })();
 
 
