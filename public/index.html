@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" type="image/jpeg" href="/branding/logo/logo.jpg"><link rel="stylesheet" href="style.css?v=auth-errors-20261226">
+<link rel="icon" type="image/jpeg" href="/branding/logo/logo.jpg"><link rel="stylesheet" href="style.css?v=auth-errors-20261226b">
 </head>
 <body>
 <div id="brand-loading-screen" class="brand-loading-screen" role="status" aria-live="polite" aria-label="Starting World Forex 254">
@@ -205,7 +205,7 @@
       <p id="auth-description">Access your trading workspace with a secure WORLD FOREX 254 account.</p>
     </div>
     <div class="auth-mode-switch" role="group" aria-label="Choose authentication mode"><button id="auth-mode-register" class="active" type="button" aria-pressed="true">Create account</button><button id="auth-mode-login" type="button" aria-pressed="false">Log in</button></div>
-    <form id="auth-form">
+    <form id="auth-form" novalidate>
       <div id="register-fields" class="auth-register-fields">
         <div class="auth-field"><label for="display-name">Full name</label><input id="display-name" autocomplete="name" placeholder="Enter your full name"></div>
         <div class="auth-field"><label for="phone-number">Phone number</label><div class="auth-phone-wrap"><select id="phone-country-code" aria-label="Phone country code"><option value="+254">KE&nbsp; +254</option></select><input id="phone-number" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="7XX XXX XXX"></div><small class="auth-field-hint">Kenyan mobile number</small></div>
@@ -227,6 +227,6 @@
   </div>
 </section>
 <footer><span>© WORLD FOREX 254</span><span></span></footer>
-<script type="module" src="script.js?v=auth-errors-20261226"></script>
+<script type="module" src="script.js?v=auth-errors-20261226b"></script>
 </body>
 </html>
