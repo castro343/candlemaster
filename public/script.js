@@ -448,7 +448,7 @@ function validateRegistrationFields(){
  if(!email||!/^\\S+@\\S+\\.\\S+$/.test(email)){showAuthFieldError('email','Enter a valid email address, for example name@example.com.');return false}
  if(password.length<8){showAuthFieldError('password','Use at least 8 characters for your password.');return false}
  if(password!==confirm){showAuthFieldError('confirm-password','These passwords do not match. Check and try again.');return false}
- if(!$('terms-accepted').checked){$('terms-row').classList.add('auth-field-invalid');$('terms-row').scrollIntoView({block:'center',behavior:'smooth'});return false}
+ if(!$('terms-accepted').checked){$('terms-row').classList.add('auth-field-invalid');let note=$('terms-row').querySelector('.auth-field-error');if(!note){note=document.createElement('small');note.className='auth-field-error';note.setAttribute('role','alert');$('terms-row').appendChild(note)}note.textContent='Please accept the Terms and Privacy Notice to create your account.';$('terms-row').scrollIntoView({block:'center',behavior:'smooth'});return false}
  return true;
 }
 ['display-name','phone-number','email','password','confirm-password'].forEach(id=>$(id)?.addEventListener('input',()=>{
