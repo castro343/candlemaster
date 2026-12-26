@@ -451,6 +451,20 @@ function validateRegistrationFields(){
  if(!$('terms-accepted').checked){$('terms-row').classList.add('auth-field-invalid');let note=$('terms-row').querySelector('.auth-field-error');if(!note){note=document.createElement('small');note.className='auth-field-error';note.setAttribute('role','alert');$('terms-row').appendChild(note)}note.textContent='Please accept the Terms and Privacy Notice to create your account.';$('terms-row').scrollIntoView({block:'center',behavior:'smooth'});return false}
  return true;
 }
+function validateAuthFields(){
+ if(authMode==='register')return validateRegistrationFields();
+ clearAuthFieldErrors();
+ if(authMode!=='recovery'){
+  const email=$('email').value.trim();
+  if(!email||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){showAuthFieldError('email','Enter a valid email address, for example name@example.com.');return false}
+ }
+ const password=$('password').value;
+ if(password.length<8){showAuthFieldError('password','Use at least 8 characters for your password.');return false}
+ if(authMode==='recovery'||authMode==='invite'){
+  if(password!==$('confirm-password').value){showAuthFieldError('confirm-password','These passwords do not match. Check and try again.');return false}
+ }
+ return true;
+}
 ['display-name','phone-number','email','password','confirm-password'].forEach(id=>$(id)?.addEventListener('input',()=>{
  const field=$(id);field?.removeAttribute('aria-invalid');
  const note=field?.closest('.auth-field')?.querySelector('.auth-field-error');note?.remove();
@@ -459,7 +473,7 @@ $('terms-accepted')?.addEventListener('change',()=>{$('terms-row')?.classList.re
 
 $('auth-form').onsubmit=async e=>{
  e.preventDefault();
- if(authMode==='register'&&!validateRegistrationFields()){return}
+ if(!validateAuthFields()){return}
  clearAuthFieldErrors();
  const button=$('auth-submit');setAuthBusy(true,authMode==='register'?'Creating account…':authMode==='recovery'?'Updating password…':authMode==='invite'?'Activating administrator account…':'Signing in…');
  $('auth-message').textContent='';
