@@ -326,7 +326,6 @@ async function showSession(s){
  syncTradeButton();
 }
 let authMode='register',recoveryFlow=false;
-function friendlyAuthError(error,mode=authMode){const raw=String(error?.message||'').toLowerCase();if(raw.includes('invalid login')||raw.includes('invalid credentials'))return 'Email or password is incorrect. Please try again.';if(raw.includes('email not confirmed'))return 'Please confirm your email address before signing in.';if(raw.includes('already registered')||raw.includes('already been registered'))return 'An account with this email already exists. Please log in instead.';if(raw.includes('password should be')||raw.includes('at least 6'))return 'Your password must contain at least 6 characters.';if(raw.includes('rate limit')||raw.includes('too many requests'))return 'Too many attempts. Please wait a moment and try again.';if(raw.includes('network')||raw.includes('fetch'))return 'Connection problem. Check your internet and try again.';if(raw.includes('user not found'))return 'We could not find an account with those details.';return mode==='register'?'We could not create your account right now. Please check your details and try again.':mode==='recovery'?'We could not reset your password. Please request a new reset link and try again.':'We could not sign you in. Please check your details and try again.';}
 function setAuthBusy(busy,label='Please wait…'){const button=$('auth-submit');if(!button)return;button.disabled=busy;button.innerHTML=busy?'<span class="auth-button-spinner" aria-hidden="true"></span><span>'+safe(label)+'</span>':(authMode==='register'?'Create Account':authMode==='recovery'?'Reset Password':authMode==='invite'?'Set Password & Activate':'Sign in');}
 function updatePasswordStrength(){
  const value=$('password')?.value||'',label=$('password-strength-label'),fill=$('password-strength-fill');
@@ -441,11 +440,11 @@ function friendlyAuthError(error,mode=authMode){
 }
 function validateRegistrationFields(){
  clearAuthFieldErrors();
- const name=$('display-name').value.trim(),digits=$('phone-number').value.replace(/\\D/g,'');
+ const name=$('display-name').value.trim(),digits=$('phone-number').value.replace(/\D/g,'');
  const email=$('email').value.trim(),password=$('password').value,confirm=$('confirm-password').value;
  if(!name){showAuthFieldError('display-name','Enter your full name.');return false}
- if(!/^[17]\\d{8}$/.test(digits)){showAuthFieldError('phone-number','Enter a valid Kenyan mobile number after +254.');return false}
- if(!email||!/^\\S+@\\S+\\.\\S+$/.test(email)){showAuthFieldError('email','Enter a valid email address, for example name@example.com.');return false}
+ if(!/^[17]\d{8}$/.test(digits)){showAuthFieldError('phone-number','Enter a valid Kenyan mobile number after +254.');return false}
+ if(!email||!/^\S+@\S+\.\S+$/.test(email)){showAuthFieldError('email','Enter a valid email address, for example name@example.com.');return false}
  if(password.length<8){showAuthFieldError('password','Use at least 8 characters for your password.');return false}
  if(password!==confirm){showAuthFieldError('confirm-password','These passwords do not match. Check and try again.');return false}
  if(!$('terms-accepted').checked){$('terms-row').classList.add('auth-field-invalid');let note=$('terms-row').querySelector('.auth-field-error');if(!note){note=document.createElement('small');note.className='auth-field-error';note.setAttribute('role','alert');$('terms-row').appendChild(note)}note.textContent='Please accept the Terms and Privacy Notice to create your account.';$('terms-row').scrollIntoView({block:'center',behavior:'smooth'});return false}
@@ -456,7 +455,7 @@ function validateAuthFields(){
  clearAuthFieldErrors();
  if(authMode!=='recovery'){
   const email=$('email').value.trim();
-  if(!email||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){showAuthFieldError('email','Enter a valid email address, for example name@example.com.');return false}
+  if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showAuthFieldError('email','Enter a valid email address, for example name@example.com.');return false}
  }
  const password=$('password').value;
  if(!password){showAuthFieldError('password','Enter your password.');return false}
@@ -913,7 +912,7 @@ $('menu-open').onclick=()=>showDrawer(true);$('menu-close').onclick=()=>showDraw
 $('withdraw-support-float')?.addEventListener('click',()=>openPage('support'));
 function maskDepositPhone(value){
  const raw=String(value||'').trim();if(!raw)return 'No saved phone number';
- const digits=raw.replace(/\\D/g,'');if(digits.length<7)return '••••••••';
+ const digits=raw.replace(/\D/g,'');if(digits.length<7)return '••••••••';
  return digits.slice(0,4)+'***'+digits.slice(-3);
 }
 function closeLiveDepositModal(){
