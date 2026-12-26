@@ -3850,3 +3850,56 @@ body.visitor-view .terminal-header-financial{flex-shrink:0}
  #auth .auth-field-error{animation:auth-error-in .16s ease-out}
 }
 @keyframes auth-error-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+
+/* WORLD FOREX 254 — dedicated admin customer directory */
+.admin-console-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.admin-console-actions button,.admin-secondary-button{
+ min-height:40px;padding:0 14px;border:1px solid #2B3D55;border-radius:9px;
+ background:#142238;color:#EAF1FC;font:600 12px inherit;cursor:pointer
+}
+.admin-console-actions #admin-open-users{background:#2563EB;border-color:#2563EB;color:#fff}
+.admin-customer-directory{display:grid;gap:18px}
+.admin-customer-directory>.admin-section-head{align-items:flex-start}
+.admin-customer-directory .admin-section-head h2{margin:4px 0 7px;font-size:23px}
+.admin-customer-directory .admin-section-head p{max-width:560px;margin:0;color:#91A2BA;font-size:13px;line-height:1.55}
+.admin-user-tabs{display:flex;gap:7px;padding:5px;border:1px solid #26364B;border-radius:11px;background:#0B1422}
+.admin-user-tabs button{flex:1;min-height:42px;padding:8px 12px;border:0;border-radius:8px;background:transparent;color:#9EADC1;font:600 12px inherit;cursor:pointer}
+.admin-user-tabs button.active{background:#2563EB;color:#fff}
+.admin-user-toolbar{display:flex;gap:9px}
+.admin-user-toolbar input{flex:1;min-width:0;height:44px;padding:0 13px;border:1px solid #2A3B53;border-radius:9px;background:#0D1726;color:#F4F7FC;font:13px inherit;outline:none}
+.admin-user-toolbar input:focus{border-color:#2563EB;box-shadow:0 0 0 3px #2563EB22}
+.admin-user-toolbar button,.admin-user-pagination button{min-height:42px;padding:0 14px;border:1px solid #2A3B53;border-radius:9px;background:#142238;color:#EAF1FC;font:600 12px inherit;cursor:pointer}
+.admin-user-results-head{display:flex;justify-content:space-between;gap:10px;color:#91A2BA;font-size:11px;font-weight:650;letter-spacing:.03em}
+.admin-user-records{display:grid;gap:10px}
+.admin-customer-card{padding:15px;border:1px solid #26364B;border-radius:12px;background:#101B2B;min-width:0}
+.admin-customer-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.admin-customer-card-top>div{display:grid;gap:5px;min-width:0}
+.admin-customer-card-top strong{color:#F2F6FC;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.admin-customer-card-top>div>span{color:#A8B6C9;font-size:12px;overflow-wrap:anywhere}
+.admin-user-status{flex:0 0 auto;padding:5px 8px;border-radius:6px;font-size:9px;font-weight:750;letter-spacing:.04em}
+.admin-user-status.verified{background:#123A31;color:#65D8B2}
+.admin-user-status.unverified{background:#3B3018;color:#F5C96B}
+.admin-user-status.failed{background:#3A2028;color:#F28A9A}
+.admin-customer-card-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #26364B}
+.admin-customer-card-meta span{display:grid;gap:5px;min-width:0}
+.admin-customer-card-meta small{color:#8293AA;font-size:9px;font-weight:700;letter-spacing:.06em}
+.admin-customer-card-meta b{color:#D8E2F0;font-size:11px;font-weight:550;overflow-wrap:anywhere;line-height:1.4}
+.admin-attempt-reason{margin:12px 0 0;padding:10px 11px;border-left:2px solid #E16A78;border-radius:0 7px 7px 0;background:#241B25;color:#C9B9C1;font-size:12px;line-height:1.5}
+.admin-attempt-reason b{color:#F0A0AA;font-size:10px;letter-spacing:.04em}
+.admin-user-empty{display:grid;gap:6px;padding:28px 16px;text-align:center;border:1px dashed #30435D;border-radius:11px;color:#9EADC1}
+.admin-user-empty strong{color:#EAF1FC;font-size:14px}
+.admin-user-empty span{font-size:12px}
+.admin-user-pagination{display:flex;justify-content:space-between;gap:10px}
+.admin-user-pagination button:disabled{opacity:.4;cursor:not-allowed}
+.admin-user-privacy-note{margin:0;color:#8091A8;font-size:11px;line-height:1.55}
+@media(max-width:560px){
+ .admin-console-actions{width:100%;margin-top:12px}
+ .admin-console-actions button{flex:1}
+ .admin-customer-directory .admin-section-head{flex-direction:column}
+ .admin-user-tabs button{font-size:11px;padding:7px 5px}
+ .admin-user-toolbar{flex-wrap:wrap}
+ .admin-user-toolbar input{flex-basis:100%}
+ .admin-customer-card-meta{grid-template-columns:1fr 1fr}
+ .admin-customer-card-meta span:last-child{grid-column:1/-1}
+ .admin-customer-card-top{flex-wrap:wrap}
+}
