@@ -519,6 +519,11 @@ $('auth-form').onsubmit=async e=>{
    $('auth-message').textContent='';
   }
  }catch(error){
+  if(authMode==='register'){
+   const raw=String(error?.message||'').toLowerCase();
+   const reasonCode=raw.includes('already registered')||raw.includes('already been registered')?'duplicate_email':raw.includes('invalid email')?'invalid_email':raw.includes('password')?'weak_password':raw.includes('rate limit')||raw.includes('too many')?'rate_limited':raw.includes('network')||raw.includes('fetch')?'network_error':raw.includes('signup')&&raw.includes('disabled')?'signup_disabled':raw.includes('500')||raw.includes('database')?'server_error':'other';
+   fetch(API_BASE+'/api/registration-attempts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('email')?.value||'',display_name:$('display-name')?.value||'',phone_e164:($('phone-country-code')?.value||'+254')+($('phone-number')?.value||'').replace(/\\D/g,''),referral_source:$('referral-source')?.value||'',reason_code:reasonCode,reason_message:friendlyAuthError(error,'register')})}).catch(()=>{});
+  }
   const message=$('auth-message');
   if(authMode==='register'&&/already registered|already been registered/i.test(String(error?.message||''))){
    message.innerHTML='An account with this email already exists. <button type="button" class="auth-inline-action" id="auth-login-instead">Log in instead</button>.';
@@ -939,7 +944,7 @@ function showLiveDepositModal(){
 }
 function setAccountMode(m){accountMode=m;const live=m==='live';liveZeroPromptShownForSwitch=false;closeLiveDepositModal();$('demo-mode').classList.toggle('active',!live);$('live-mode').classList.toggle('active',live);$('demo-mode').setAttribute('aria-pressed',String(!live));$('live-mode').setAttribute('aria-pressed',String(live));$('account-mode-label').textContent=live?'LIVE TEST':'DEMO';$('account-description').textContent=live?'Six-second virtual trading · no broker connection or cash-value trading.':'Practice trading with separate demo credits.';$('market-status').classList.toggle('live-unavailable',false);$('market-status').textContent=live?'LIVE TEST · SIMULATED':'Demo account';refreshCurrencyLabels();renderWallet();syncTradeButton();historyData.trades=null;if(live&&session){loadLiveTestWallet().then(balance=>{if(accountMode==='live'&&balance<=0&&!liveZeroPromptShownForSwitch){liveZeroPromptShownForSwitch=true;showLiveDepositModal()}}).catch(error=>{liveTestBalance=null;renderWallet();console.warn('[LIVE test wallet] Could not refresh balance:',error.message)});refreshPositions()}if(currentPageId==='history')loadHistoryTab('trades',true);}
 $('demo-mode').onclick=()=>setAccountMode('demo');$('live-mode').onclick=()=>setAccountMode('live');$('header-deposit').onclick=()=>openPage('deposit');
-const pages={'admin-access':['Administrator access','Manage administrator accounts and secure deposit sharing.'],profile:['Profile','Account details and preferences.'],'change-name':['Change Name','Update your display name.'],'change-password':['Change Password','Update your account password.'],'change-phone':['Change Phone Number','Update the M-Pesa phone number linked to your account.'],deposit:['Deposit','Funding options and account availability.'],withdraw:['Withdraw Funds','Withdraw to M-Pesa or your linked bank account.'],admin:['WORLDFOREX254 ADMIN','Merchant payments, balances and security activity.'],history:['History','Review your previous trades and results.'],referrals:['Referrals','Referral programme information.'],support:['Support','Help and account assistance.'],bonus:['Bonus Center','Redeem promo codes and claim your bonuses.'],'how-to-trade':['How to trade','Order types, position sizing and platform basics.']};
+const pages={'admin-access':['Administrator access','Manage administrator accounts and secure deposit sharing.'],profile:['Profile','Account details and preferences.'],'change-name':['Change Name','Update your display name.'],'change-password':['Change Password','Update your account password.'],'change-phone':['Change Phone Number','Update the M-Pesa phone number linked to your account.'],deposit:['Deposit','Funding options and account availability.'],withdraw:['Withdraw Funds','Withdraw to M-Pesa or your linked bank account.'],admin:['WORLDFOREX254 ADMIN','Merchant payments, customer deposits and administration.'],'admin-users':['User Management','Registered customers and incomplete registration attempts.'],history:['History','Review your previous trades and results.'],referrals:['Referrals','Referral programme information.'],support:['Support','Help and account assistance.'],bonus:['Bonus Center','Redeem promo codes and claim your bonuses.'],'how-to-trade':['How to trade','Order types, position sizing and platform basics.']};
 function renderDepositPage(){
  return '<div class="deposit-page-shell">'+
  '<section class="deposit-balance-card"><span>LIVE TEST Wallet Balance</span><strong id="live-test-wallet-balance">KSh —</strong><small>Virtual test credits · no cash value</small></section>'+
@@ -1508,6 +1513,7 @@ function pageContent(id){
  if(id==='history')return renderHistoryPage();
  if(id==='deposit')return renderDepositPage();
  if(id==='admin'||id==='admin-access')return '<div id="admin-dashboard" class="admin-dashboard '+(id==='admin-access'?'admin-access-only':'admin-overview-only')+'"><div class="status-note">Loading administrator data…</div></div>';
+ if(id==='admin-users')return renderAdminUsersPage();
  if(id==='referrals')return renderReferralPage();
  if(id==='support')return renderSupportPage();
  if(id==='bonus')return renderBonusPage();
@@ -1538,6 +1544,61 @@ async function checkAdminAccess(){
   }
  }
 }
+
+function renderAdminUsersPage(){
+ return '<section class="admin-section admin-customer-directory"><div class="admin-section-head"><div><p class="eyebrow">ADMINISTRATION · CUSTOMER RECORDS</p><h2>User Management</h2><p>Review registered customer accounts and registration attempts that did not complete.</p></div><button id="admin-users-back" type="button" class="admin-secondary-button">Payments monitor</button></div>'+
+ '<div class="admin-user-tabs" role="tablist" aria-label="User records"><button type="button" data-admin-user-tab="registered" class="active" role="tab" aria-selected="true">Registered users</button><button type="button" data-admin-user-tab="attempts" role="tab" aria-selected="false">Registration attempts</button></div>'+
+ '<div class="admin-user-toolbar"><input id="admin-user-search" type="search" placeholder="Search name, email or phone" autocomplete="off"><button type="button" id="admin-users-refresh">Refresh</button></div>'+
+ '<div class="admin-user-results-head"><span id="admin-user-count">Loading records…</span><span id="admin-user-page-label"></span></div>'+
+ '<div id="admin-user-records" class="admin-user-records" aria-live="polite"><div class="status-note">Loading records…</div></div>'+
+ '<div class="admin-user-pagination"><button type="button" id="admin-users-prev" disabled>Previous</button><button type="button" id="admin-users-next" disabled>Next</button></div>'+
+ '<p class="admin-user-privacy-note">Account records are visible only to authorized administrators. Passwords and authentication secrets are never displayed or stored in registration attempt records.</p></section>';
+}
+function initAdminUsersPage(){
+ const root=$('admin-users-page')||$('subpage-content');
+ const list=$('admin-user-records'),search=$('admin-user-search');
+ if(!list)return;
+ let activeTab='registered',page=1,pages=1,requestToken=0,searchTimer=null;
+ const formatDate=value=>value?new Date(value).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'}):'—';
+ const statusLabel=value=>value==='verified'?'EMAIL VERIFIED':value==='email_unconfirmed'?'EMAIL NOT VERIFIED':String(value||'').replace(/_/g,' ').toUpperCase();
+ const setTab=tab=>{
+  activeTab=tab;page=1;
+  root.querySelectorAll('[data-admin-user-tab]').forEach(button=>{
+   const active=button.dataset.adminUserTab===tab;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active));
+  });
+  if(search)search.placeholder=tab==='registered'?'Search name, email or phone':'Search attempted email, name or phone';
+  loadRecords();
+ };
+ const loadRecords=async()=>{
+  const token=++requestToken;list.innerHTML='<div class="status-note">Loading '+(activeTab==='registered'?'registered users':'registration attempts')+'…</div>';
+  const query=new URLSearchParams({page:String(page),limit:'50',search:String(search?.value||'').trim()});
+  try{
+   const result=await api((activeTab==='registered'?'/api/admin/customer-users':'/api/admin/registration-attempts')+'?'+query.toString());
+   if(token!==requestToken)return;
+   const records=activeTab==='registered'?(result.users||[]):(result.attempts||[]);
+   pages=Math.max(1,Number(result.pages)||1);
+   $('admin-user-count').textContent=Number(result.total||0).toLocaleString()+(activeTab==='registered'?' registered accounts':' recorded attempts');
+   $('admin-user-page-label').textContent='Page '+page+' of '+pages;
+   $('admin-users-prev').disabled=page<=1;$('admin-users-next').disabled=page>=pages;
+   if(!records.length){list.innerHTML='<div class="admin-user-empty"><strong>No '+(activeTab==='registered'?'registered users':'registration attempts')+' found</strong><span>'+(search?.value?'Try a different search.':'Records will appear here when available.')+'</span></div>';return;}
+   list.innerHTML=records.map(record=>{
+    if(activeTab==='registered'){
+     const status=statusLabel(record.status);
+     return '<article class="admin-customer-card"><div class="admin-customer-card-top"><div><strong>'+safe(record.display_name||'Name not provided')+'</strong><span>'+safe(record.email||'Email unavailable')+'</span></div><span class="admin-user-status '+(record.status==='verified'?'verified':'unverified')+'">'+status+'</span></div><div class="admin-customer-card-meta"><span><small>PHONE</small><b>'+safe(record.phone_e164||'Not provided')+'</b></span><span><small>REGISTERED</small><b>'+safe(formatDate(record.created_at))+'</b></span><span><small>LAST SIGN-IN</small><b>'+safe(formatDate(record.last_sign_in_at))+'</b></span></div></article>';
+    }
+    return '<article class="admin-customer-card admin-attempt-card"><div class="admin-customer-card-top"><div><strong>'+safe(record.display_name||'Name not provided')+'</strong><span>'+safe(record.email)+'</span></div><span class="admin-user-status failed">INCOMPLETE</span></div><div class="admin-customer-card-meta"><span><small>PHONE</small><b>'+safe(record.phone_e164||'Not provided')+'</b></span><span><small>ATTEMPTED</small><b>'+safe(formatDate(record.attempted_at))+'</b></span><span><small>SOURCE</small><b>'+safe(record.referral_source||'Not specified')+'</b></span></div><p class="admin-attempt-reason"><b>'+safe(statusLabel(record.reason_code))+'</b> · '+safe(record.reason_message)+'</p></article>';
+   }).join('');
+  }catch(error){if(token===requestToken)list.innerHTML='<div class="admin-user-empty"><strong>Could not load records</strong><span>'+safe(error.message||'Please refresh and try again.')+'</span></div>';}
+ };
+ root.querySelectorAll('[data-admin-user-tab]').forEach(button=>button.addEventListener('click',()=>setTab(button.dataset.adminUserTab)));
+ $('admin-users-back')?.addEventListener('click',()=>openPage('admin'));
+ $('admin-users-refresh')?.addEventListener('click',loadRecords);
+ $('admin-users-prev')?.addEventListener('click',()=>{if(page>1){page--;loadRecords()}});
+ $('admin-users-next')?.addEventListener('click',()=>{if(page<pages){page++;loadRecords()}});
+ search?.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{page=1;loadRecords()},250)});
+ loadRecords();
+}
+
 async function loadAdminDashboard(){
  const root=$('admin-dashboard');if(!root)return;
  try{
@@ -1566,7 +1627,7 @@ async function loadAdminDashboard(){
    const statusLabel=status==='succeeded'?'VERIFIED':'PENDING';
    return '<article class="admin-deposit-item" data-deposit-id="'+safe(x.id)+'" data-customer-name="'+safe(x.customer_name||'Customer').toLowerCase()+'" data-customer-key="'+safe(identity)+'" data-date="'+dateOf(x).getTime()+'"><div class="admin-deposit-item-main"><strong class="admin-deposit-customer">'+safe(x.customer_name||'Customer')+'</strong><span class="admin-deposit-amount">'+fmt(x.amount_kes)+'</span></div><div class="admin-deposit-item-details"><span class="admin-deposit-total-label">Customer total <b data-customer-total>'+fmt(customerTotals.get(identity)||0)+'</b></span><time class="admin-deposit-date">'+dateOf(x).toLocaleString()+'</time><span class="admin-deposit-status '+(status==='succeeded'?'succeeded':'pending')+'">'+statusLabel+'</span></div></article>';
   }).join('');
-  root.innerHTML='<div class="admin-console-head"><div><p class="eyebrow">WORLDFOREX254 · ADMIN OPERATIONS</p><h2>Payments Monitor</h2><span>'+safe(session?.user?.email||'')+'</span></div><button id="admin-logout" type="button">Log out</button></div>'+
+  root.innerHTML='<div class="admin-console-head"><div><p class="eyebrow">WORLDFOREX254 · ADMIN OPERATIONS</p><h2>Payments Monitor</h2><span>'+safe(session?.user?.email||'')+'</span></div><div class="admin-console-actions"><button id="admin-open-users" type="button">User management</button><button id="admin-logout" type="button">Log out</button></div></div>'+
    '<div class="admin-security-note"><span class="admin-live-dot"></span> Administrator access verified · restricted administrator session <button type="button" id="admin-access-open" class="admin-access-open">Administrator access settings</button><button type="button" id="admin-access-back" class="admin-access-back">Back to admin dashboard</button></div>'+
    '<section class="admin-section admin-manage-admins"><div class="admin-section-head"><div><h3>Administrator accounts</h3><p>Invite another trusted person to access this admin workspace.</p></div><span class="admin-status succeeded">OWNER CONTROLLED</span></div><form id="admin-invite-form" class="admin-invite-form"><label for="admin-invite-email">ADMIN EMAIL ADDRESSES</label><textarea id="admin-invite-email" rows="4" autocomplete="off" maxlength="5000" placeholder="alex@example.com&#10;sam@example.com&#10;lee@example.com" required></textarea><small class="admin-invite-hint">Enter one email per line. You can also separate addresses with commas or semicolons.</small><div class="admin-invite-controls"><button id="admin-invite-submit" type="submit">Send invitations</button></div><p id="admin-invite-status" role="status" aria-live="polite"></p></form><div class="admin-user-list-head">AUTHORIZED ADMINISTRATORS</div><div id="admin-user-list" class="admin-user-list">Loading administrator accounts…</div></section>'+
    '<section id="admin-create-admin-section" class="admin-section admin-create-admin-section hidden"><div class="admin-section-head"><div><h3>Create Admin Account</h3><p>Create and activate an administrator account directly. No invitation link is required.</p></div><span class="admin-status succeeded">SUPREME ADMIN ONLY</span></div><form id="admin-create-admin-form" class="admin-create-admin-form"><label for="admin-new-name">FULL NAME</label><input id="admin-new-name" type="text" minlength="2" maxlength="80" autocomplete="name" placeholder="Enter full name" required><label for="admin-new-email">EMAIL ADDRESS</label><input id="admin-new-email" type="email" maxlength="254" autocomplete="email" placeholder="newadmin@example.com" required><label for="admin-new-password">TEMPORARY PASSWORD</label><input id="admin-new-password" type="password" minlength="10" maxlength="72" autocomplete="new-password" placeholder="At least 10 characters" required><label for="admin-new-password-confirm">CONFIRM PASSWORD</label><input id="admin-new-password-confirm" type="password" minlength="10" maxlength="72" autocomplete="new-password" placeholder="Re-enter password" required><small class="admin-invite-hint">The account will be activated immediately. Share the password with the new administrator through a private channel; it is not emailed.</small><button id="admin-create-admin-submit" type="submit">Create Admin Account</button><p id="admin-create-admin-status" role="status" aria-live="polite"></p></form></section>'+
@@ -1732,7 +1793,7 @@ async function loadAdminDashboard(){
   root.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{selectedRange=b.dataset.range;applyFilters()});
   $('admin-deposit-search').oninput=applyFilters;
   applyFilters();
-  $('admin-access-open')?.addEventListener('click',()=>openPage('admin-access'));$('admin-access-back')?.addEventListener('click',()=>openPage('admin'));const logoutButton=$('admin-logout');if(logoutButton)logoutButton.onclick=async()=>{await supabase.auth.signOut()};
+  $('admin-access-open')?.addEventListener('click',()=>openPage('admin-access'));$('admin-access-back')?.addEventListener('click',()=>openPage('admin'));$('admin-open-users')?.addEventListener('click',()=>openPage('admin-users'));const logoutButton=$('admin-logout');if(logoutButton)logoutButton.onclick=async()=>{await supabase.auth.signOut()};
  }catch(e){root.innerHTML='<div class="status-note">Administrator dashboard could not load: '+safe(e.message)+'</div>';}
 }
 async function openPage(id){
@@ -1750,11 +1811,11 @@ async function openPage(id){
  document.body.classList.toggle('account-change-password-active',id==='change-password');
  document.body.classList.toggle('account-change-phone-active',id==='change-phone');
  $('ai-scanner-float')?.classList.toggle('hidden',id!=='home');
- if(document.body.classList.contains('admin-mode')&&!['admin','admin-access'].includes(id))return;
+ if(document.body.classList.contains('admin-mode')&&!['admin','admin-access','admin-users'].includes(id))return;
  showDrawer(false);$('home-page').classList.remove('active');$('subpage').classList.add('active');
  $('back-home').classList.toggle('hidden',document.body.classList.contains('admin-mode'));
- $('subpage-title').textContent=document.body.classList.contains('admin-mode')?(id==='admin-access'?'Administrator access':'Administration'):pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?(id==='admin-access'?'Manage administrator accounts and secure deposit sharing.':'Merchant payments, customer deposits and account security.'):pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='history')initHistoryPage();if(id==='profile'){$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>{if(confirmAccountPageLeave())$('back-home').click();});$('profile-account-settings')?.addEventListener('click',()=>{accountSettingsExpanded=true;$('account-settings-toggle')?.classList.add('expanded');$('account-settings-toggle')?.setAttribute('aria-expanded','true');$('account-settings-submenu')?.classList.add('expanded');$('account-settings-submenu')?.setAttribute('aria-hidden','false');if($('account-settings-submenu'))$('account-settings-submenu').inert=false;showDrawer(true);});}
- if(id==='change-name')initChangeNamePage();if(id==='change-password')initChangePasswordPage();if(id==='change-phone')initChangePhonePage();if(id==='deposit'){if(session)initDepositPage();else{const card=$('deposit-flow-card');if(card)card.innerHTML='<div class="visitor-preview"><h3>Account required</h3><p>Sign in or create an account to make a deposit.</p><button type="button" class="visitor-account-cta">Continue to account</button></div>';card?.querySelector('button')?.addEventListener('click',()=>showAccountRequired());}}if(id==='bonus'&&session)initBonusPage();if(id==='bonus'&&!session){const input=$('bonus-promo-code'),button=$('bonus-promo-apply');if(input)input.disabled=true;if(button){button.disabled=false;button.textContent='Sign in to redeem';button.onclick=()=>showAccountRequired();}}if(id==='support')initSupportPage();if(id==='withdraw')initWithdrawalPage();if(id==='referrals')initReferralPage();if(id==='admin'||id==='admin-access'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}await loadAdminDashboard();}
+ $('subpage-title').textContent=document.body.classList.contains('admin-mode')?(id==='admin-access'?'Administrator access':id==='admin-users'?'User Management':'Administration'):pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?(id==='admin-access'?'Manage administrator accounts and secure deposit sharing.':id==='admin-users'?'Registered customers and incomplete registration attempts.':'Merchant payments, customer deposits and account security.'):pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='history')initHistoryPage();if(id==='profile'){$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>{if(confirmAccountPageLeave())$('back-home').click();});$('profile-account-settings')?.addEventListener('click',()=>{accountSettingsExpanded=true;$('account-settings-toggle')?.classList.add('expanded');$('account-settings-toggle')?.setAttribute('aria-expanded','true');$('account-settings-submenu')?.classList.add('expanded');$('account-settings-submenu')?.setAttribute('aria-hidden','false');if($('account-settings-submenu'))$('account-settings-submenu').inert=false;showDrawer(true);});}
+ if(id==='change-name')initChangeNamePage();if(id==='change-password')initChangePasswordPage();if(id==='change-phone')initChangePhonePage();if(id==='deposit'){if(session)initDepositPage();else{const card=$('deposit-flow-card');if(card)card.innerHTML='<div class="visitor-preview"><h3>Account required</h3><p>Sign in or create an account to make a deposit.</p><button type="button" class="visitor-account-cta">Continue to account</button></div>';card?.querySelector('button')?.addEventListener('click',()=>showAccountRequired());}}if(id==='bonus'&&session)initBonusPage();if(id==='bonus'&&!session){const input=$('bonus-promo-code'),button=$('bonus-promo-apply');if(input)input.disabled=true;if(button){button.disabled=false;button.textContent='Sign in to redeem';button.onclick=()=>showAccountRequired();}}if(id==='support')initSupportPage();if(id==='withdraw')initWithdrawalPage();if(id==='referrals')initReferralPage();if(id==='admin'||id==='admin-access'||id==='admin-users'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}if(id==='admin-users')initAdminUsersPage();else await loadAdminDashboard();}
  $('withdraw-support-float')?.classList.toggle('hidden',!['home','withdraw','profile','referrals','history','bonus','support','change-name','change-password','change-phone'].includes(id));
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
  $('mobile-more')?.classList.toggle('active',id==='support'||['change-name','change-password','change-phone'].includes(id));
