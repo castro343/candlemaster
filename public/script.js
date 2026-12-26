@@ -522,7 +522,7 @@ $('auth-form').onsubmit=async e=>{
   if(authMode==='register'){
    const raw=String(error?.message||'').toLowerCase();
    const reasonCode=raw.includes('already registered')||raw.includes('already been registered')?'duplicate_email':raw.includes('invalid email')?'invalid_email':raw.includes('password')?'weak_password':raw.includes('rate limit')||raw.includes('too many')?'rate_limited':raw.includes('network')||raw.includes('fetch')?'network_error':raw.includes('signup')&&raw.includes('disabled')?'signup_disabled':raw.includes('500')||raw.includes('database')?'server_error':'other';
-   fetch(API_BASE+'/api/registration-attempts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('email')?.value||'',display_name:$('display-name')?.value||'',phone_e164:($('phone-country-code')?.value||'+254')+($('phone-number')?.value||'').replace(/\\D/g,''),referral_source:$('referral-source')?.value||'',reason_code:reasonCode,reason_message:friendlyAuthError(error,'register')})}).catch(()=>{});
+   fetch(API_BASE+'/api/registration-attempts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('email')?.value||'',display_name:$('display-name')?.value||'',phone_e164:($('phone-country-code')?.value||'+254')+($('phone-number')?.value||'').replace(/\D/g,''),referral_source:$('referral-source')?.value||'',reason_code:reasonCode,reason_message:friendlyAuthError(error,'register')})}).catch(()=>{});
   }
   const message=$('auth-message');
   if(authMode==='register'&&/already registered|already been registered/i.test(String(error?.message||''))){
