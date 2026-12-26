@@ -459,7 +459,8 @@ function validateAuthFields(){
   if(!email||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){showAuthFieldError('email','Enter a valid email address, for example name@example.com.');return false}
  }
  const password=$('password').value;
- if(password.length<8){showAuthFieldError('password','Use at least 8 characters for your password.');return false}
+ if(!password){showAuthFieldError('password','Enter your password.');return false}
+ if((authMode==='recovery'||authMode==='invite')&&password.length<8){showAuthFieldError('password','Use at least 8 characters for your new password.');return false}
  if(authMode==='recovery'||authMode==='invite'){
   if(password!==$('confirm-password').value){showAuthFieldError('confirm-password','These passwords do not match. Check and try again.');return false}
  }
