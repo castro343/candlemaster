@@ -407,8 +407,60 @@ function wirePasswordToggle(inputId,buttonId){
  button.onclick=()=>{const show=input.type==='password';input.type=show?'text':'password';button.innerHTML=icon(show);button.setAttribute('aria-label',show?'Hide password':'Show password');button.setAttribute('aria-pressed',String(show));};
 }
 wirePasswordToggle('password','toggle-password');wirePasswordToggle('confirm-password','toggle-confirm-password');
+
+function clearAuthFieldErrors(){
+ document.querySelectorAll('#auth-form .auth-field-error').forEach(node=>node.remove());
+ document.querySelectorAll('#auth-form [aria-invalid="true"]').forEach(node=>node.removeAttribute('aria-invalid'));
+ $('terms-row')?.classList.remove('auth-field-invalid');
+}
+function showAuthFieldError(id,text){
+ const field=$(id);if(!field)return;
+ const wrap=field.closest('.auth-field')||field.parentElement;
+ field.setAttribute('aria-invalid','true');
+ let note=wrap.querySelector('.auth-field-error');
+ if(!note){note=document.createElement('small');note.className='auth-field-error';note.setAttribute('role','alert');wrap.appendChild(note)}
+ note.textContent=text;
+ field.focus?.();
+}
+function friendlyAuthError(error,mode=authMode){
+ const raw=String(error?.message||'').toLowerCase();
+ const code=String(error?.code||'').toLowerCase();
+ if(raw.includes('already registered')||raw.includes('already been registered')||code==='user_already_exists')return 'An account with this email already exists. Sign in instead or reset your password.';
+ if(raw.includes('invalid login')||raw.includes('invalid credentials')||code==='invalid_credentials')return 'The email or password is incorrect. Check both and try again.';
+ if(raw.includes('email not confirmed')||code==='email_not_confirmed')return 'Your email address has not been confirmed yet. Check your inbox for the confirmation link.';
+ if(raw.includes('password should')||raw.includes('password is too')||raw.includes('weak password')||raw.includes('at least 6')||code.includes('password'))return 'Choose a stronger password with at least 8 characters.';
+ if(raw.includes('invalid email')||raw.includes('email address')&&raw.includes('invalid'))return 'Enter a valid email address, for example name@example.com.';
+ if(raw.includes('rate limit')||raw.includes('too many requests')||raw.includes('over_email_send_rate_limit'))return 'Too many attempts in a short time. Please wait a few minutes before trying again.';
+ if(raw.includes('network')||raw.includes('fetch')||raw.includes('failed to fetch'))return 'We could not reach the server. Check your internet connection and try again.';
+ if(raw.includes('user not found'))return 'We could not find an account with that email. Check the address or create an account.';
+ if(raw.includes('signup is disabled')||raw.includes('signups not allowed'))return 'New registrations are temporarily unavailable. Please try again later or contact support.';
+ if(raw.includes('database error saving new user')||raw.includes('internal server error')||raw.includes('500'))return 'Your details look okay, but account creation is temporarily unavailable. Please try again shortly. If it keeps happening, contact support.';
+ if(mode==='recovery')return 'We could not send the password reset. Check the email address and try again in a moment.';
+ if(mode==='login')return 'We could not sign you in. Check your email and password, then try again.';
+ return 'We could not complete registration just now. Please try again in a moment. If the problem continues, contact support.';
+}
+function validateRegistrationFields(){
+ clearAuthFieldErrors();
+ const name=$('display-name').value.trim(),digits=$('phone-number').value.replace(/\\D/g,'');
+ const email=$('email').value.trim(),password=$('password').value,confirm=$('confirm-password').value;
+ if(!name){showAuthFieldError('display-name','Enter your full name.');return false}
+ if(!/^[17]\\d{8}$/.test(digits)){showAuthFieldError('phone-number','Enter a valid Kenyan mobile number after +254.');return false}
+ if(!email||!/^\\S+@\\S+\\.\\S+$/.test(email)){showAuthFieldError('email','Enter a valid email address, for example name@example.com.');return false}
+ if(password.length<8){showAuthFieldError('password','Use at least 8 characters for your password.');return false}
+ if(password!==confirm){showAuthFieldError('confirm-password','These passwords do not match. Check and try again.');return false}
+ if(!$('terms-accepted').checked){$('terms-row').classList.add('auth-field-invalid');$('terms-row').scrollIntoView({block:'center',behavior:'smooth'});return false}
+ return true;
+}
+['display-name','phone-number','email','password','confirm-password'].forEach(id=>$(id)?.addEventListener('input',()=>{
+ const field=$(id);field?.removeAttribute('aria-invalid');
+ const note=field?.closest('.auth-field')?.querySelector('.auth-field-error');note?.remove();
+}));
+$('terms-accepted')?.addEventListener('change',()=>{$('terms-row')?.classList.remove('auth-field-invalid')});
+
 $('auth-form').onsubmit=async e=>{
  e.preventDefault();
+ if(authMode==='register'&&!validateRegistrationFields()){return}
+ clearAuthFieldErrors();
  const button=$('auth-submit');setAuthBusy(true,authMode==='register'?'Creating account…':authMode==='recovery'?'Updating password…':authMode==='invite'?'Activating administrator account…':'Signing in…');
  $('auth-message').textContent='';
  try{
@@ -457,7 +509,14 @@ $('auth-form').onsubmit=async e=>{
   if(authMode==='register'&&/already registered|already been registered/i.test(String(error?.message||''))){
    message.innerHTML='An account with this email already exists. <button type="button" class="auth-inline-action" id="auth-login-instead">Log in instead</button>.';
    $('auth-login-instead')?.addEventListener('click',()=>{setAuthMode('login');$('email').focus()});
-  }else message.textContent=friendlyAuthError(error,authMode);
+  }else {
+   const friendly=friendlyAuthError(error,authMode);
+   const raw=String(error?.message||'').toLowerCase();
+   if(authMode==='register'&&(raw.includes('invalid email')||raw.includes('email address')&&raw.includes('invalid')))showAuthFieldError('email','Enter a valid email address.');
+   else if(authMode==='register'&&(raw.includes('password should')||raw.includes('weak password')))showAuthFieldError('password','Choose a stronger password with at least 8 characters.');
+   else if(authMode==='login'&&(raw.includes('invalid login')||raw.includes('invalid credentials')))showAuthFieldError('password','The email or password is incorrect. Check both and try again.');
+   message.textContent=friendly;
+  }
  }
  finally{setAuthBusy(false)}
 };
