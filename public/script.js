@@ -803,10 +803,12 @@ function ensureTradeToast(){
  document.body.appendChild(toast);return toast;
 }
 let tradeToastTimer=null;
-function showTradeToast(title,asset,detail,kind='success'){
+function showTradeToast(title,asset,detail,kind='success',smallSuffix=''){
  const toast=ensureTradeToast();if(tradeToastTimer)clearTimeout(tradeToastTimer);
  toast.className='trade-toast '+(kind==='error'?'trade-toast-error':'trade-toast-success');
- $('trade-toast-title').textContent=title;$('trade-toast-asset').textContent=asset;$('trade-toast-detail').textContent=detail;
+ $('trade-toast-title').textContent=title;$('trade-toast-asset').textContent=asset;
+ const detailElement=$('trade-toast-detail');detailElement.replaceChildren(document.createTextNode(detail));
+ if(smallSuffix){const suffix=document.createElement('span');suffix.className='trade-toast-detail-note';suffix.textContent=smallSuffix;detailElement.append(document.createTextNode(' '),suffix);}
  toast.classList.remove('hidden');
  tradeToastTimer=setTimeout(()=>toast.classList.add('hidden'),3000);
 }
@@ -874,7 +876,7 @@ async function executeTrade(requestedSide=side){
   $('current-trade-card').classList.add('hidden');
   if(live){
    const won=pnl>0;
-   showTradeToast(won?'LIVE t.win':'LIVE t.loss',asset,(pnl>0?'+':'')+formatKesBalance(pnl)+' · v.r only',won?'success':'error');
+   showTradeToast(won?'LIVE t.win':'LIVE t.loss',asset,(pnl>0?'+':'')+formatKesBalance(pnl)+' ·',won?'success':'error','v.r only');
    $('trade-message').textContent=won?'Simulated LIVE test win. No real market order was placed.':'Simulated LIVE test loss. Only virtual test credits were affected.';
   }else{
    showTradeToast('Demo trade closed',asset,(pnl>0?'+':'')+money(pnl));
