@@ -874,7 +874,7 @@ async function executeTrade(requestedSide=side){
   $('current-trade-card').classList.add('hidden');
   if(live){
    const won=pnl>0;
-   showTradeToast(won?'LIVE test win':'LIVE test loss',asset,(pnl>0?'+':'')+formatKesBalance(pnl)+' · virtual result only',won?'success':'error');
+   showTradeToast(won?'LIVE t.win':'LIVE t.loss',asset,(pnl>0?'+':'')+formatKesBalance(pnl)+' · v.r only',won?'success':'error');
    $('trade-message').textContent=won?'Simulated LIVE test win. No real market order was placed.':'Simulated LIVE test loss. Only virtual test credits were affected.';
   }else{
    showTradeToast('Demo trade closed',asset,(pnl>0?'+':'')+money(pnl));
