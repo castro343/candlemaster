@@ -3903,3 +3903,7 @@ body.visitor-view .terminal-header-financial{flex-shrink:0}
  .admin-customer-card-meta span:last-child{grid-column:1/-1}
  .admin-customer-card-top{flex-wrap:wrap}
 }
+
+
+/* User management: incomplete and unsuccessful deposit records */
+.admin-user-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0 14px}.admin-user-tabs button{border:1px solid #40515e;background:#202e39;color:#bdc8d0;border-radius:5px;padding:10px 13px;font-size:10px;font-weight:700}.admin-user-tabs button.active{background:#2563eb;border-color:#2563eb;color:#fff}.admin-deposit-attempt-amount{color:#f2c879!important;font-family:'Courier New',monospace}.admin-deposit-attempt-card{border-left:3px solid #d97706}
