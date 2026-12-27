@@ -803,10 +803,12 @@ function ensureTradeToast(){
  document.body.appendChild(toast);return toast;
 }
 let tradeToastTimer=null;
-function showTradeToast(title,asset,detail,kind='success',smallSuffix=''){
+function showTradeToast(title,asset,detail,kind='success',smallSuffix='',smallTitleSuffix=''){
  const toast=ensureTradeToast();if(tradeToastTimer)clearTimeout(tradeToastTimer);
  toast.className='trade-toast '+(kind==='error'?'trade-toast-error':'trade-toast-success');
- $('trade-toast-title').textContent=title;$('trade-toast-asset').textContent=asset;
+ const titleElement=$('trade-toast-title');titleElement.replaceChildren(document.createTextNode(title));
+ if(smallTitleSuffix){const titleSuffix=document.createElement('span');titleSuffix.className='trade-toast-detail-note';titleSuffix.textContent=smallTitleSuffix;titleElement.append(document.createTextNode(' '),titleSuffix);}
+ $('trade-toast-asset').textContent=asset;
  const detailElement=$('trade-toast-detail');detailElement.replaceChildren(document.createTextNode(detail));
  if(smallSuffix){const suffix=document.createElement('span');suffix.className='trade-toast-detail-note';suffix.textContent=smallSuffix;detailElement.append(document.createTextNode(' '),suffix);}
  toast.classList.remove('hidden');
@@ -850,7 +852,8 @@ async function executeTrade(requestedSide=side){
   const opened=await api(live?'/api/live-test/trades':'/api/trades',{method:'POST',body:JSON.stringify({side,amount,symbol:marketSymbol})});
   if(live){liveTestBalance=Number(opened.balanceKes??liveTestBalance);renderWallet()}else{try{await loadWallet()}catch{}}
   const entryPrice=Number(opened.referencePrice??opened.trade?.entry_price??100),asset=marketSymbol;
-  showTradeToast(live?'LIVE t trade opened':'Demo trade opened',asset,side.toUpperCase()+' '+(live?formatKesBalance(stakeKes):money(amount))+(live?' · s.m':' · SIMULATED'));
+  if(live)showTradeToast('LIVE',asset,side.toUpperCase()+' '+formatKesBalance(stakeKes)+' ·','success','s.m','t');
+  else showTradeToast('Demo trade opened',asset,side.toUpperCase()+' '+money(amount)+' · SIMULATED');
   const card=$('current-trade-card');if(card)card.classList.remove('hidden');
   const durationMs=6000,startedAt=Date.now();
   const projectedProfit=live?0:Number(opened.rewardUsd??opened.trade?.simulation_metadata?.rewardUsd);
