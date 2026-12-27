@@ -238,6 +238,11 @@ async function loadLiveTestWallet(){
  liveTestBalance=Number(d.balanceKes||0);
  const description=$('account-description');
  if(description&&accountMode==='live')description.textContent=d.specialSimulationDisclosure||'Six-second virtual trading · no broker connection or cash-value trading.';
+ const specialLabel=$('special-simulation-label');
+ const specialHeader=document.querySelector('.trading-terminal-header');
+ const labelText=accountMode==='live'&&d.specialSimulationDisclosure?d.specialSimulationDisclosure:'';
+ if(specialLabel){specialLabel.textContent=labelText;specialLabel.hidden=!labelText;}
+ if(specialHeader)specialHeader.classList.toggle('special-simulation-active',!!labelText);
  renderWallet();
  return liveTestBalance;
 }
