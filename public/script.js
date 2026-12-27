@@ -235,7 +235,10 @@ function renderWallet(){
 }
 async function loadLiveTestWallet(){
  const d=await api('/api/wallet/live-test-kes');
- liveTestBalance=Number(d.balanceKes||0);renderWallet();
+ liveTestBalance=Number(d.balanceKes||0);
+ const description=$('account-description');
+ if(description&&accountMode==='live')description.textContent=d.specialSimulationDisclosure||'Six-second virtual trading · no broker connection or cash-value trading.';
+ renderWallet();
  return liveTestBalance;
 }
 async function loadRealWallet(){
