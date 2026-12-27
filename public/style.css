@@ -1121,7 +1121,7 @@ body.light .live-deposit-card{background:#11151B;color:#F0F3F6}
 .trade-toast-copy{min-width:0;display:grid;gap:4px}
 .trade-toast-copy strong{font-size:13px;font-weight:800}
 .trade-toast-copy span{font-size:11px;color:#b8c8bf}
-.trade-toast-copy b{font-size:12px;color:#e8f4ec;font-variant-numeric:tabular-nums}
+.trade-toast-copy b{font-size:12px;color:#e8f4ec;font-variant-numeric:tabular-nums}.trade-toast-detail-note{font-size:7px!important;font-weight:500;color:#9eafa5;vertical-align:baseline;}
 .trade-toast-error{border-color:#74434a;background:#2a191d}.trade-toast-error .trade-toast-icon{background:#a94450}
 @keyframes tradeToastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
 .current-trade-card{margin:13px 0 16px;padding:15px;border:1px solid #2d4770;border-radius:14px;background:linear-gradient(145deg,#111d31,#101827 70%);box-shadow:0 10px 26px #0003}
