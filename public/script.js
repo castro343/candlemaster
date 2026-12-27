@@ -848,7 +848,7 @@ async function executeTrade(requestedSide=side){
   const opened=await api(live?'/api/live-test/trades':'/api/trades',{method:'POST',body:JSON.stringify({side,amount,symbol:marketSymbol})});
   if(live){liveTestBalance=Number(opened.balanceKes??liveTestBalance);renderWallet()}else{try{await loadWallet()}catch{}}
   const entryPrice=Number(opened.referencePrice??opened.trade?.entry_price??100),asset=marketSymbol;
-  showTradeToast(live?'LIVE test trade opened':'Demo trade opened',asset,side.toUpperCase()+' '+(live?formatKesBalance(stakeKes):money(amount))+(live?' · S.M':' · SIMULATED'));
+  showTradeToast(live?'LIVE t trade opened':'Demo trade opened',asset,side.toUpperCase()+' '+(live?formatKesBalance(stakeKes):money(amount))+(live?' · s.m':' · SIMULATED'));
   const card=$('current-trade-card');if(card)card.classList.remove('hidden');
   const durationMs=6000,startedAt=Date.now();
   const projectedProfit=live?0:Number(opened.rewardUsd??opened.trade?.simulation_metadata?.rewardUsd);
