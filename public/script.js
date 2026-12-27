@@ -1547,7 +1547,7 @@ async function checkAdminAccess(){
 
 function renderAdminUsersPage(){
  return '<section class="admin-section admin-customer-directory"><div class="admin-section-head"><div><p class="eyebrow">ADMINISTRATION · CUSTOMER RECORDS</p><h2>User Management</h2><p>Review registered customer accounts and registration attempts that did not complete.</p></div><button id="admin-users-back" type="button" class="admin-secondary-button">Payments monitor</button></div>'+
- '<div class="admin-user-tabs" role="tablist" aria-label="User records"><button type="button" data-admin-user-tab="registered" class="active" role="tab" aria-selected="true">Registered users</button><button type="button" data-admin-user-tab="attempts" role="tab" aria-selected="false">Registration attempts</button></div>'+
+ '<div class="admin-user-tabs" role="tablist" aria-label="User records"><button type="button" data-admin-user-tab="registered" class="active" role="tab" aria-selected="true">Registered users</button><button type="button" data-admin-user-tab="attempts" role="tab" aria-selected="false">Registration attempts</button><button type="button" data-admin-user-tab="deposits" role="tab" aria-selected="false">Incomplete / failed deposits</button></div>'+
  '<div class="admin-user-toolbar"><input id="admin-user-search" type="search" placeholder="Search name, email or phone" autocomplete="off"><button type="button" id="admin-users-refresh">Refresh</button></div>'+
  '<div class="admin-user-results-head"><span id="admin-user-count">Loading records…</span><span id="admin-user-page-label"></span></div>'+
  '<div id="admin-user-records" class="admin-user-records" aria-live="polite"><div class="status-note">Loading records…</div></div>'+
@@ -1566,27 +1566,31 @@ function initAdminUsersPage(){
   root.querySelectorAll('[data-admin-user-tab]').forEach(button=>{
    const active=button.dataset.adminUserTab===tab;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active));
   });
-  if(search)search.placeholder=tab==='registered'?'Search name, email or phone':'Search attempted email, name or phone';
+  if(search)search.placeholder=tab==='registered'?'Search name, email or phone':tab==='attempts'?'Search attempted email, name or phone':'Search customer name, email or phone';
   loadRecords();
  };
  const loadRecords=async()=>{
-  const token=++requestToken;list.innerHTML='<div class="status-note">Loading '+(activeTab==='registered'?'registered users':'registration attempts')+'…</div>';
+  const token=++requestToken;list.innerHTML='<div class="status-note">Loading '+(activeTab==='registered'?'registered users':activeTab==='attempts'?'registration attempts':'incomplete and failed deposits')+'…</div>';
   const query=new URLSearchParams({page:String(page),limit:'50',search:String(search?.value||'').trim()});
   try{
-   const result=await api((activeTab==='registered'?'/api/admin/customer-users':'/api/admin/registration-attempts')+'?'+query.toString());
+   const endpoint=activeTab==='registered'?'/api/admin/customer-users':activeTab==='attempts'?'/api/admin/registration-attempts':'/api/admin/incomplete-deposits';
+   const result=await api(endpoint+'?'+query.toString());
    if(token!==requestToken)return;
-   const records=activeTab==='registered'?(result.users||[]):(result.attempts||[]);
+   const records=activeTab==='registered'?(result.users||[]):activeTab==='attempts'?(result.attempts||[]):(result.deposits||[]);
    pages=Math.max(1,Number(result.pages)||1);
-   $('admin-user-count').textContent=Number(result.total||0).toLocaleString()+(activeTab==='registered'?' registered accounts':' recorded attempts');
+   $('admin-user-count').textContent=Number(result.total||0).toLocaleString()+(activeTab==='registered'?' registered accounts':activeTab==='attempts'?' recorded attempts':' incomplete / unsuccessful deposits');
    $('admin-user-page-label').textContent='Page '+page+' of '+pages;
    $('admin-users-prev').disabled=page<=1;$('admin-users-next').disabled=page>=pages;
-   if(!records.length){list.innerHTML='<div class="admin-user-empty"><strong>No '+(activeTab==='registered'?'registered users':'registration attempts')+' found</strong><span>'+(search?.value?'Try a different search.':'Records will appear here when available.')+'</span></div>';return;}
+   if(!records.length){list.innerHTML='<div class="admin-user-empty"><strong>No '+(activeTab==='registered'?'registered users':activeTab==='attempts'?'registration attempts':'incomplete or unsuccessful deposits')+' found</strong><span>'+(search?.value?'Try a different search.':'Records will appear here when available.')+'</span></div>';return;}
    list.innerHTML=records.map(record=>{
     if(activeTab==='registered'){
      const status=statusLabel(record.status);
      return '<article class="admin-customer-card"><div class="admin-customer-card-top"><div><strong>'+safe(record.display_name||'Name not provided')+'</strong><span>'+safe(record.email||'Email unavailable')+'</span></div><span class="admin-user-status '+(record.status==='verified'?'verified':'unverified')+'">'+status+'</span></div><div class="admin-customer-card-meta"><span><small>PHONE</small><b>'+safe(record.phone_e164||'Not provided')+'</b></span><span><small>REGISTERED</small><b>'+safe(formatDate(record.created_at))+'</b></span><span><small>LAST SIGN-IN</small><b>'+safe(formatDate(record.last_sign_in_at))+'</b></span></div></article>';
     }
-    return '<article class="admin-customer-card admin-attempt-card"><div class="admin-customer-card-top"><div><strong>'+safe(record.display_name||'Name not provided')+'</strong><span>'+safe(record.email)+'</span></div><span class="admin-user-status failed">INCOMPLETE</span></div><div class="admin-customer-card-meta"><span><small>PHONE</small><b>'+safe(record.phone_e164||'Not provided')+'</b></span><span><small>ATTEMPTED</small><b>'+safe(formatDate(record.attempted_at))+'</b></span><span><small>SOURCE</small><b>'+safe(record.referral_source||'Not specified')+'</b></span></div><p class="admin-attempt-reason"><b>'+safe(statusLabel(record.reason_code))+'</b> · '+safe(record.reason_message)+'</p></article>';
+    if(activeTab==='attempts')return '<article class="admin-customer-card admin-attempt-card"><div class="admin-customer-card-top"><div><strong>'+safe(record.display_name||'Name not provided')+'</strong><span>'+safe(record.email)+'</span></div><span class="admin-user-status failed">INCOMPLETE</span></div><div class="admin-customer-card-meta"><span><small>PHONE</small><b>'+safe(record.phone_e164||'Not provided')+'</b></span><span><small>ATTEMPTED</small><b>'+safe(formatDate(record.attempted_at))+'</b></span><span><small>SOURCE</small><b>'+safe(record.referral_source||'Not specified')+'</b></span></div><p class="admin-attempt-reason"><b>'+safe(statusLabel(record.reason_code))+'</b> · '+safe(record.reason_message)+'</p></article>';
+    const depositStatus=String(record.status||'unknown').toLowerCase(),pending=depositStatus==='pending';
+    const statusClass=pending?'unverified':'failed';
+    return '<article class="admin-customer-card admin-deposit-attempt-card"><div class="admin-customer-card-top"><div><strong>'+safe(record.display_name||'Customer')+'</strong><span>'+safe(record.email||'Email unavailable')+'</span></div><span class="admin-user-status '+statusClass+'">'+safe(depositStatus.replace(/_/g,' ').toUpperCase())+'</span></div><div class="admin-customer-card-meta"><span><small>AMOUNT</small><b class="admin-deposit-attempt-amount">KSh '+Number(record.amount_kes||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})+'</b></span><span><small>PHONE</small><b>'+safe(record.phone_e164||'Not provided')+'</b></span><span><small>INITIATED</small><b>'+safe(formatDate(record.initiated_at))+'</b></span><span><small>PAYMENT PROVIDER</small><b>'+safe(String(record.provider||'Unknown').replace(/_/g,' ').toUpperCase())+'</b></span></div></article>';
    }).join('');
   }catch(error){if(token===requestToken)list.innerHTML='<div class="admin-user-empty"><strong>Could not load records</strong><span>'+safe(error.message||'Please refresh and try again.')+'</span></div>';}
  };
