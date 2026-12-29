@@ -1009,11 +1009,12 @@ function initDepositPage(){
 }
 
 function renderWithdrawalPage(){
- const verifiedPhone=String(accountProfile?.phone_e164||'');
- const digits=verifiedPhone.replace(/\D/g,'');
+ const savedPhone=String(accountProfile?.phone_e164||'');
+ const digits=savedPhone.replace(/\D/g,'');
  const localPhone=digits.startsWith('254')?'0'+digits.slice(3):digits.startsWith('0')?digits:'0'+digits;
- const isPhoneVerified=!!(verifiedPhone&&accountProfile?.phone_verified_at);
- const maskedPhone=isPhoneVerified&&localPhone.length>=10?localPhone.slice(0,4)+'***'+localPhone.slice(-3):'No verified M-Pesa number';
+ const hasSavedPhone=!!savedPhone;
+ const isPhoneVerified=!!(savedPhone&&accountProfile?.phone_verified_at);
+ const maskedPhone=hasSavedPhone&&localPhone.length>=10?localPhone.slice(0,4)+'***'+localPhone.slice(-3):'No M-Pesa number saved';
  return `<div class="withdraw-page-shell">
   <section class="withdraw-balance-card"><div class="withdraw-balance-left"><span class="withdraw-currency-icon">KSh</span><div><strong>Available for Withdrawal</strong><small>Verified payout balance unavailable</small></div></div><div class="withdraw-balance-value"><small>KSh</small><strong>—</strong></div></section>
   <div class="withdraw-method-tabs" role="tablist" aria-label="Withdrawal method">
@@ -1023,7 +1024,7 @@ function renderWithdrawalPage(){
   <section class="withdraw-form-card" id="withdraw-form-card">
    <div id="withdraw-mpesa-form">
     <label class="withdraw-label" for="withdraw-phone">M-PESA PHONE NUMBER</label><div class="withdraw-readonly-field" id="withdraw-phone">${safe(maskedPhone)}</div>
-    <p class="withdraw-help">${isPhoneVerified?'This verified number is saved to your account.':'Verify an M-Pesa number in Account Settings before it can be used for withdrawals.'}</p><button class="withdraw-text-link" id="withdraw-update-phone" type="button">${isPhoneVerified?'Change phone number':'Verify phone number'}</button>
+    <p class="withdraw-help">${isPhoneVerified?'This verified number is saved to your account.':hasSavedPhone?'Your number is saved. SMS verification is not configured, and withdrawals are currently unavailable.':'Save an M-Pesa number in Account Settings. Withdrawals are currently unavailable.'}</p><button class="withdraw-text-link" id="withdraw-update-phone" type="button">${hasSavedPhone?'Edit phone number':'Add phone number'}</button>
     <label class="withdraw-label" for="withdraw-amount">WITHDRAWAL AMOUNT (KES)</label><div class="withdraw-amount-field"><span>KSh</span><input id="withdraw-amount" type="number" inputmode="numeric" min="100" max="150000" step="1" placeholder="Enter amount"></div>
     <div class="withdraw-limits"><span>Min: KSh 100</span><span>Max: KSh 150,000</span></div>
     <div class="withdraw-receive-preview" id="withdraw-mpesa-preview" hidden aria-live="polite">You will receive via M-Pesa <strong id="withdraw-mpesa-preview-amount">KES 0</strong><span class="withdraw-preview-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
