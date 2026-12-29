@@ -957,7 +957,7 @@ function showLiveDepositModal(){
 }
 function setAccountMode(m){accountMode=m;const live=m==='live';liveZeroPromptShownForSwitch=false;closeLiveDepositModal();$('demo-mode').classList.toggle('active',!live);$('live-mode').classList.toggle('active',live);$('demo-mode').setAttribute('aria-pressed',String(!live));$('live-mode').setAttribute('aria-pressed',String(live));$('account-mode-label').textContent=live?'LIVE TEST':'DEMO';$('account-description').textContent=live?'Six-second virtual trading · no broker connection or cash-value trading.':'Practice trading with separate demo credits.';$('market-status').classList.toggle('live-unavailable',false);$('market-status').textContent=live?'LIVE TEST · SIMULATED':'Demo account';refreshCurrencyLabels();renderWallet();syncTradeButton();historyData.trades=null;if(live&&session){loadLiveTestWallet().then(balance=>{if(accountMode==='live'&&balance<=0&&!liveZeroPromptShownForSwitch){liveZeroPromptShownForSwitch=true;showLiveDepositModal()}}).catch(error=>{liveTestBalance=null;renderWallet();console.warn('[LIVE test wallet] Could not refresh balance:',error.message)});refreshPositions()}if(currentPageId==='history')loadHistoryTab('trades',true);}
 $('demo-mode').onclick=()=>setAccountMode('demo');$('live-mode').onclick=()=>setAccountMode('live');$('header-deposit').onclick=()=>openPage('deposit');
-const pages={'admin-access':['Administrator access','Manage administrator accounts and secure deposit sharing.'],profile:['Profile','Account details and preferences.'],'change-name':['Change Name','Update your display name.'],'change-password':['Change Password','Update your account password.'],'change-phone':['Change Phone Number','Update the M-Pesa phone number linked to your account.'],deposit:['Deposit','Funding options and account availability.'],withdraw:['Withdraw Funds','Withdraw to M-Pesa or your linked bank account.'],admin:['WORLDFOREX254 ADMIN','Merchant payments, customer deposits and administration.'],'admin-users':['User Management','Registered customers and incomplete registration attempts.'],history:['History','Review your previous trades and results.'],referrals:['Referrals','Referral programme information.'],support:['Support','Help and account assistance.'],bonus:['Bonus Center','Redeem promo codes and claim your bonuses.'],'how-to-trade':['How to trade','Order types, position sizing and platform basics.']};
+const pages={'admin-access':['Administrator access','Manage administrator accounts and secure deposit sharing.'],'admin-live-credit':['Credit LIVE balance','Issue and review virtual LIVE trading balance credits.'],profile:['Profile','Account details and preferences.'],'change-name':['Change Name','Update your display name.'],'change-password':['Change Password','Update your account password.'],'change-phone':['Change Phone Number','Update the M-Pesa phone number linked to your account.'],deposit:['Deposit','Funding options and account availability.'],withdraw:['Withdraw Funds','Withdraw to M-Pesa or your linked bank account.'],admin:['WORLDFOREX254 ADMIN','Merchant payments, customer deposits and administration.'],'admin-users':['User Management','Registered customers and incomplete registration attempts.'],history:['History','Review your previous trades and results.'],referrals:['Referrals','Referral programme information.'],support:['Support','Help and account assistance.'],bonus:['Bonus Center','Redeem promo codes and claim your bonuses.'],'how-to-trade':['How to trade','Order types, position sizing and platform basics.']};
 function renderDepositPage(){
  return '<div class="deposit-page-shell">'+
  '<section class="deposit-balance-card"><span>LIVE TEST Wallet Balance</span><strong id="live-test-wallet-balance">KSh —</strong><small>Virtual test credits · no cash value</small></section>'+
@@ -1517,6 +1517,55 @@ function initChangePhonePage(){
   finally{button.disabled=false;button.textContent=verifiedPendingSave?'Retry Save':otpRequested?'Verify & Save Number':'Save Phone Number';}
  });
 }
+
+function renderAdminLiveCreditPage(){
+ return '<div class="admin-dashboard admin-live-credit-page"><div class="admin-console-head"><div><p class="eyebrow">WORLDFOREX254 · ADMIN OPERATIONS</p><h2>Credit LIVE Balance</h2><span>Virtual customer balance adjustments</span></div><div class="admin-console-actions"><button id="admin-live-credit-back" type="button">Back to admin dashboard</button></div></div><div class="admin-security-note"><span class="admin-live-dot"></span> Administrator access verified · restricted administrator session</div>'+
+ '<section class="admin-section admin-live-credit-section"><div class="admin-section-head"><div><h3>Credit virtual LIVE balance</h3><p>Add virtual KSh test credits to a customer account. This does not create a deposit or change the real KES wallet.</p></div><span class="admin-status succeeded">VIRTUAL ONLY</span></div><form id="admin-live-credit-form" class="admin-live-credit-form"><div class="admin-credit-fields"><label>ACCOUNT EMAIL<input id="admin-live-credit-email" type="email" maxlength="254" autocomplete="off" placeholder="customer@example.com" required></label><label>REGISTERED PHONE NUMBER<input id="admin-live-credit-phone" type="tel" maxlength="20" autocomplete="off" placeholder="07XXXXXXXX" required></label><label>AMOUNT (KSh)<input id="admin-live-credit-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Enter amount" required></label></div><p class="admin-credit-warning">The email and phone must match the same registered customer. Credits affect only the virtual LIVE trading balance.</p><button id="admin-live-credit-submit" type="submit">Credit LIVE balance</button><p id="admin-live-credit-status" role="status" aria-live="polite"></p></form><div class="admin-credit-history-head"><strong>Recent virtual LIVE credits</strong><button id="admin-live-credit-refresh" type="button" class="admin-secondary-button">Refresh</button></div><div id="admin-live-credit-history" class="admin-live-credit-history"><div class="status-note">Loading credit history…</div></div></section></div>';
+}
+function initAdminLiveCreditPage(){
+  const creditForm=$('admin-live-credit-form');
+  const creditButton=$('admin-live-credit-submit');
+  const creditStatus=$('admin-live-credit-status');
+  const creditHistory=$('admin-live-credit-history');
+  const loadLiveCreditHistory=async()=>{
+   if(!creditHistory)return;
+   creditHistory.innerHTML='<div class="status-note">Loading credit history…</div>';
+   try{
+    const history=await api('/api/admin/live-test-balance/credits');
+    const entries=Array.isArray(history.credits)?history.credits:[];
+    if(!entries.length){creditHistory.innerHTML='<div class="admin-credit-empty">No manual virtual LIVE credits have been issued yet.</div>';return;}
+    creditHistory.innerHTML=entries.map(entry=>{
+     const details=entry.details||{};
+     const amount=Number(details.amount_kes||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
+     const balance=Number(details.balance_after_kes||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
+     const date=entry.created_at?new Date(entry.created_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'}):'—';
+     return '<article class="admin-credit-history-item"><div><strong>'+safe(details.email||'Customer account')+'</strong><span>'+safe(details.phone_e164||'')+'</span></div><b>+KSh '+amount+'</b><small>'+safe(date)+' · New virtual balance KSh '+balance+'</small></article>';
+    }).join('');
+   }catch(error){creditHistory.innerHTML='<div class="admin-credit-empty">Could not load credit history: '+safe(error.message)+'</div>';}
+  };
+  creditForm?.addEventListener('submit',async event=>{
+   event.preventDefault();
+   const email=$('admin-live-credit-email').value.trim().toLowerCase();
+   const phone=$('admin-live-credit-phone').value.trim();
+   const amount=Number($('admin-live-credit-amount').value);
+   if(!Number.isFinite(amount)||amount<=0){creditStatus.textContent='Enter a valid amount greater than zero.';return;}
+   const confirmed=window.confirm('Credit KSh '+amount.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})+' to the virtual LIVE balance for '+email+'? This will not be a deposit.');
+   if(!confirmed)return;
+   creditButton.disabled=true;creditButton.textContent='Crediting…';creditStatus.textContent='Verifying account details…';creditStatus.className='';
+   try{
+    const result=await api('/api/admin/live-test-balance/credit',{method:'POST',body:JSON.stringify({email,phone,amount_kes:amount})});
+    creditStatus.textContent='Success: KSh '+Number(result.amountKes).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})+' added to the virtual LIVE balance. New balance: KSh '+Number(result.balanceAfterKes).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})+'. Real wallet and deposits unchanged.';
+    creditStatus.className='success';
+    creditForm.reset();
+    await loadLiveCreditHistory();
+   }catch(error){creditStatus.textContent=error.message||'Could not credit the virtual LIVE balance.';creditStatus.className='error';}
+   finally{creditButton.disabled=false;creditButton.textContent='Credit LIVE balance';}
+  });
+  $('admin-live-credit-refresh')?.addEventListener('click',loadLiveCreditHistory);
+  loadLiveCreditHistory();
+
+ $('admin-live-credit-back')?.addEventListener('click',()=>openPage('admin'));
+}
 function pageContent(id){
  if(id==='profile')return renderProfilePage();
  if(id==='change-name')return renderChangeNamePage();
@@ -1525,6 +1574,7 @@ function pageContent(id){
  if(id==='withdraw')return renderWithdrawalPage();
  if(id==='history')return renderHistoryPage();
  if(id==='deposit')return renderDepositPage();
+ if(id==='admin-live-credit')return renderAdminLiveCreditPage();
  if(id==='admin'||id==='admin-access')return '<div id="admin-dashboard" class="admin-dashboard '+(id==='admin-access'?'admin-access-only':'admin-overview-only')+'"><div class="status-note">Loading administrator data…</div></div>';
  if(id==='admin-users')return renderAdminUsersPage();
  if(id==='referrals')return renderReferralPage();
@@ -1646,7 +1696,7 @@ async function loadAdminDashboard(){
   }).join('');
   root.innerHTML='<div class="admin-console-head"><div><p class="eyebrow">WORLDFOREX254 · ADMIN OPERATIONS</p><h2>Payments Monitor</h2><span>'+safe(session?.user?.email||'')+'</span></div><div class="admin-console-actions"><button id="admin-open-users" type="button">User management</button><button id="admin-logout" type="button">Log out</button></div></div>'+
    '<div class="admin-security-note"><span class="admin-live-dot"></span> Administrator access verified · restricted administrator session <button type="button" id="admin-access-open" class="admin-access-open">Administrator access settings</button><button type="button" id="admin-access-back" class="admin-access-back">Back to admin dashboard</button></div>'+
-    '<section class="admin-section admin-live-credit-section"><div class="admin-section-head"><div><h3>Credit virtual LIVE balance</h3><p>Add virtual KSh test credits to a customer account. This does not create a deposit or change the real KES wallet.</p></div><span class="admin-status succeeded">VIRTUAL ONLY</span></div><form id="admin-live-credit-form" class="admin-live-credit-form"><div class="admin-credit-fields"><label>ACCOUNT EMAIL<input id="admin-live-credit-email" type="email" maxlength="254" autocomplete="off" placeholder="customer@example.com" required></label><label>REGISTERED PHONE NUMBER<input id="admin-live-credit-phone" type="tel" maxlength="20" autocomplete="off" placeholder="07XXXXXXXX" required></label><label>AMOUNT (KSh)<input id="admin-live-credit-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Enter amount" required></label></div><p class="admin-credit-warning">The email and phone must match the same registered customer. Credits affect only the virtual LIVE trading balance.</p><button id="admin-live-credit-submit" type="submit">Credit LIVE balance</button><p id="admin-live-credit-status" role="status" aria-live="polite"></p></form><div class="admin-credit-history-head"><strong>Recent virtual LIVE credits</strong><button id="admin-live-credit-refresh" type="button" class="admin-secondary-button">Refresh</button></div><div id="admin-live-credit-history" class="admin-live-credit-history"><div class="status-note">Loading credit history…</div></div></section>'+
++
    '<section class="admin-section admin-manage-admins"><div class="admin-section-head"><div><h3>Administrator accounts</h3><p>Invite another trusted person to access this admin workspace.</p></div><span class="admin-status succeeded">OWNER CONTROLLED</span></div><form id="admin-invite-form" class="admin-invite-form"><label for="admin-invite-email">ADMIN EMAIL ADDRESSES</label><textarea id="admin-invite-email" rows="4" autocomplete="off" maxlength="5000" placeholder="alex@example.com&#10;sam@example.com&#10;lee@example.com" required></textarea><small class="admin-invite-hint">Enter one email per line. You can also separate addresses with commas or semicolons.</small><div class="admin-invite-controls"><button id="admin-invite-submit" type="submit">Send invitations</button></div><p id="admin-invite-status" role="status" aria-live="polite"></p></form><div class="admin-user-list-head">AUTHORIZED ADMINISTRATORS</div><div id="admin-user-list" class="admin-user-list">Loading administrator accounts…</div></section>'+
    '<section id="admin-create-admin-section" class="admin-section admin-create-admin-section hidden"><div class="admin-section-head"><div><h3>Create Admin Account</h3><p>Create and activate an administrator account directly. No invitation link is required.</p></div><span class="admin-status succeeded">SUPREME ADMIN ONLY</span></div><form id="admin-create-admin-form" class="admin-create-admin-form"><label for="admin-new-name">FULL NAME</label><input id="admin-new-name" type="text" minlength="2" maxlength="80" autocomplete="name" placeholder="Enter full name" required><label for="admin-new-email">EMAIL ADDRESS</label><input id="admin-new-email" type="email" maxlength="254" autocomplete="email" placeholder="newadmin@example.com" required><label for="admin-new-password">TEMPORARY PASSWORD</label><input id="admin-new-password" type="password" minlength="10" maxlength="72" autocomplete="new-password" placeholder="At least 10 characters" required><label for="admin-new-password-confirm">CONFIRM PASSWORD</label><input id="admin-new-password-confirm" type="password" minlength="10" maxlength="72" autocomplete="new-password" placeholder="Re-enter password" required><small class="admin-invite-hint">The account will be activated immediately. Share the password with the new administrator through a private channel; it is not emailed.</small><button id="admin-create-admin-submit" type="submit">Create Admin Account</button><p id="admin-create-admin-status" role="status" aria-live="polite"></p></form></section>'+
    '<section class="admin-section admin-share-section"><div class="admin-section-head"><div><h3>Shared Deposit Dashboard</h3><p>Create a separate read-only link for people you choose to share it with.</p></div><span class="admin-status succeeded">READ ONLY</span></div><div class="admin-share-actions"><button type="button" id="admin-create-deposit-share">Generate share link</button><button type="button" id="admin-copy-deposit-share" disabled>Copy link</button><button type="button" id="admin-revoke-deposit-share" class="admin-remove-btn" disabled>Revoke link</button></div><input id="admin-deposit-share-url" class="admin-share-url" type="url" readonly placeholder="Your secure deposit dashboard link will appear here"><p id="admin-deposit-share-status" class="admin-share-status" role="status" aria-live="polite">No shared dashboard link has been generated.</p><small>The shared page shows successful deposits only. Customer phone numbers, emails and full receipt references are not displayed. Generating a new link automatically revokes the previous one.</small></section>'+
@@ -1811,47 +1861,7 @@ async function loadAdminDashboard(){
   root.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{selectedRange=b.dataset.range;applyFilters()});
   $('admin-deposit-search').oninput=applyFilters;
   applyFilters();
-  const creditForm=$('admin-live-credit-form');
-  const creditButton=$('admin-live-credit-submit');
-  const creditStatus=$('admin-live-credit-status');
-  const creditHistory=$('admin-live-credit-history');
-  const loadLiveCreditHistory=async()=>{
-   if(!creditHistory)return;
-   creditHistory.innerHTML='<div class="status-note">Loading credit history…</div>';
-   try{
-    const history=await api('/api/admin/live-test-balance/credits');
-    const entries=Array.isArray(history.credits)?history.credits:[];
-    if(!entries.length){creditHistory.innerHTML='<div class="admin-credit-empty">No manual virtual LIVE credits have been issued yet.</div>';return;}
-    creditHistory.innerHTML=entries.map(entry=>{
-     const details=entry.details||{};
-     const amount=Number(details.amount_kes||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
-     const balance=Number(details.balance_after_kes||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
-     const date=entry.created_at?new Date(entry.created_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'}):'—';
-     return '<article class="admin-credit-history-item"><div><strong>'+safe(details.email||'Customer account')+'</strong><span>'+safe(details.phone_e164||'')+'</span></div><b>+KSh '+amount+'</b><small>'+safe(date)+' · New virtual balance KSh '+balance+'</small></article>';
-    }).join('');
-   }catch(error){creditHistory.innerHTML='<div class="admin-credit-empty">Could not load credit history: '+safe(error.message)+'</div>';}
-  };
-  creditForm?.addEventListener('submit',async event=>{
-   event.preventDefault();
-   const email=$('admin-live-credit-email').value.trim().toLowerCase();
-   const phone=$('admin-live-credit-phone').value.trim();
-   const amount=Number($('admin-live-credit-amount').value);
-   if(!Number.isFinite(amount)||amount<=0){creditStatus.textContent='Enter a valid amount greater than zero.';return;}
-   const confirmed=window.confirm('Credit KSh '+amount.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})+' to the virtual LIVE balance for '+email+'? This will not be a deposit.');
-   if(!confirmed)return;
-   creditButton.disabled=true;creditButton.textContent='Crediting…';creditStatus.textContent='Verifying account details…';creditStatus.className='';
-   try{
-    const result=await api('/api/admin/live-test-balance/credit',{method:'POST',body:JSON.stringify({email,phone,amount_kes:amount})});
-    creditStatus.textContent='Success: KSh '+Number(result.amountKes).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})+' added to the virtual LIVE balance. New balance: KSh '+Number(result.balanceAfterKes).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})+'. Real wallet and deposits unchanged.';
-    creditStatus.className='success';
-    creditForm.reset();
-    await loadLiveCreditHistory();
-   }catch(error){creditStatus.textContent=error.message||'Could not credit the virtual LIVE balance.';creditStatus.className='error';}
-   finally{creditButton.disabled=false;creditButton.textContent='Credit LIVE balance';}
-  });
-  $('admin-live-credit-refresh')?.addEventListener('click',loadLiveCreditHistory);
-  loadLiveCreditHistory();
-  $('admin-access-open')?.addEventListener('click',()=>openPage('admin-access'));$('admin-access-back')?.addEventListener('click',()=>openPage('admin'));$('admin-open-users')?.addEventListener('click',()=>openPage('admin-users'));const logoutButton=$('admin-logout');if(logoutButton)logoutButton.onclick=async()=>{await supabase.auth.signOut()};
+  $('admin-access-open')?.addEventListener('click',()=>openPage('admin-access'));$('admin-open-live-credit')?.addEventListener('click',()=>openPage('admin-live-credit'));$('admin-access-back')?.addEventListener('click',()=>openPage('admin'));$('admin-open-users')?.addEventListener('click',()=>openPage('admin-users'));const logoutButton=$('admin-logout');if(logoutButton)logoutButton.onclick=async()=>{await supabase.auth.signOut()};
  }catch(e){root.innerHTML='<div class="status-note">Administrator dashboard could not load: '+safe(e.message)+'</div>';}
 }
 async function openPage(id){
@@ -1869,11 +1879,11 @@ async function openPage(id){
  document.body.classList.toggle('account-change-password-active',id==='change-password');
  document.body.classList.toggle('account-change-phone-active',id==='change-phone');
  $('ai-scanner-float')?.classList.toggle('hidden',id!=='home');
- if(document.body.classList.contains('admin-mode')&&!['admin','admin-access','admin-users'].includes(id))return;
+ if(document.body.classList.contains('admin-mode')&&!['admin','admin-access','admin-users','admin-live-credit'].includes(id))return;
  showDrawer(false);$('home-page').classList.remove('active');$('subpage').classList.add('active');
  $('back-home').classList.toggle('hidden',document.body.classList.contains('admin-mode'));
- $('subpage-title').textContent=document.body.classList.contains('admin-mode')?(id==='admin-access'?'Administrator access':id==='admin-users'?'User Management':'Administration'):pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?(id==='admin-access'?'Manage administrator accounts and secure deposit sharing.':id==='admin-users'?'Registered customers and incomplete registration attempts.':'Merchant payments, customer deposits and account security.'):pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='history')initHistoryPage();if(id==='profile'){$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>{if(confirmAccountPageLeave())$('back-home').click();});$('profile-account-settings')?.addEventListener('click',()=>{accountSettingsExpanded=true;$('account-settings-toggle')?.classList.add('expanded');$('account-settings-toggle')?.setAttribute('aria-expanded','true');$('account-settings-submenu')?.classList.add('expanded');$('account-settings-submenu')?.setAttribute('aria-hidden','false');if($('account-settings-submenu'))$('account-settings-submenu').inert=false;showDrawer(true);});}
- if(id==='change-name')initChangeNamePage();if(id==='change-password')initChangePasswordPage();if(id==='change-phone')initChangePhonePage();if(id==='deposit'){if(session)initDepositPage();else{const card=$('deposit-flow-card');if(card)card.innerHTML='<div class="visitor-preview"><h3>Account required</h3><p>Sign in or create an account to make a deposit.</p><button type="button" class="visitor-account-cta">Continue to account</button></div>';card?.querySelector('button')?.addEventListener('click',()=>showAccountRequired());}}if(id==='bonus'&&session)initBonusPage();if(id==='bonus'&&!session){const input=$('bonus-promo-code'),button=$('bonus-promo-apply');if(input)input.disabled=true;if(button){button.disabled=false;button.textContent='Sign in to redeem';button.onclick=()=>showAccountRequired();}}if(id==='support')initSupportPage();if(id==='withdraw')initWithdrawalPage();if(id==='referrals')initReferralPage();if(id==='admin'||id==='admin-access'||id==='admin-users'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}if(id==='admin-users')initAdminUsersPage();else await loadAdminDashboard();}
+ $('subpage-title').textContent=document.body.classList.contains('admin-mode')?(id==='admin-access'?'Administrator access':id==='admin-users'?'User Management':id==='admin-live-credit'?'Credit LIVE balance':'Administration'):pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?(id==='admin-access'?'Manage administrator accounts and secure deposit sharing.':id==='admin-users'?'Registered customers and incomplete registration attempts.':id==='admin-live-credit'?'Issue and review virtual LIVE trading balance credits.':'Merchant payments, customer deposits and account security.'):pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='history')initHistoryPage();if(id==='profile'){$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>{if(confirmAccountPageLeave())$('back-home').click();});$('profile-account-settings')?.addEventListener('click',()=>{accountSettingsExpanded=true;$('account-settings-toggle')?.classList.add('expanded');$('account-settings-toggle')?.setAttribute('aria-expanded','true');$('account-settings-submenu')?.classList.add('expanded');$('account-settings-submenu')?.setAttribute('aria-hidden','false');if($('account-settings-submenu'))$('account-settings-submenu').inert=false;showDrawer(true);});}
+ if(id==='change-name')initChangeNamePage();if(id==='change-password')initChangePasswordPage();if(id==='change-phone')initChangePhonePage();if(id==='deposit'){if(session)initDepositPage();else{const card=$('deposit-flow-card');if(card)card.innerHTML='<div class="visitor-preview"><h3>Account required</h3><p>Sign in or create an account to make a deposit.</p><button type="button" class="visitor-account-cta">Continue to account</button></div>';card?.querySelector('button')?.addEventListener('click',()=>showAccountRequired());}}if(id==='bonus'&&session)initBonusPage();if(id==='bonus'&&!session){const input=$('bonus-promo-code'),button=$('bonus-promo-apply');if(input)input.disabled=true;if(button){button.disabled=false;button.textContent='Sign in to redeem';button.onclick=()=>showAccountRequired();}}if(id==='support')initSupportPage();if(id==='withdraw')initWithdrawalPage();if(id==='referrals')initReferralPage();if(id==='admin'||id==='admin-access'||id==='admin-users'||id==='admin-live-credit'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}if(id==='admin-users')initAdminUsersPage();else if(id==='admin-live-credit')initAdminLiveCreditPage();else await loadAdminDashboard();}
  $('withdraw-support-float')?.classList.toggle('hidden',!['home','withdraw','profile','referrals','history','bonus','support','change-name','change-password','change-phone'].includes(id));
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
  $('mobile-more')?.classList.toggle('active',id==='support'||['change-name','change-password','change-phone'].includes(id));
