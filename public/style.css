@@ -3921,9 +3921,9 @@ body.visitor-view .terminal-header-financial{flex-shrink:0}
 .admin-live-credit-section .admin-section-head p{max-width:620px;color:#91A2BA;font-size:12px;line-height:1.55}
 .admin-credit-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .admin-credit-fields label{display:grid;gap:7px;color:#9EADC1;font-size:10px;font-weight:750;letter-spacing:.055em}
-.admin-credit-fields input{width:100%;height:44px;padding:0 12px;border:1px solid #2A3B53;border-radius:9px;background:#0D1726;color:#F4F7FC;font:500 13px inherit;outline:none}
+.admin-credit-fields input{width:100%;height:44px;padding:0 12px;border:1px solid #2A3B53;border-radius:9px;background:#0D1726;color:#F4F7FC;font-family:inherit;font-size:13px;font-weight:500;outline:none}
 .admin-credit-fields input:focus{border-color:#2563EB;box-shadow:0 0 0 3px #2563EB22}
-.admin-live-credit-form>button{min-height:43px;padding:0 18px;border:1px solid #2563EB;border-radius:9px;background:#2563EB;color:#fff;font:700 12px inherit;cursor:pointer}
+.admin-live-credit-form>button{min-height:43px;padding:0 18px;border:1px solid #2563EB;border-radius:9px;background:#2563EB;color:#fff;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .admin-live-credit-form>button:disabled{opacity:.55;cursor:wait}
 .admin-credit-warning{margin:0 0 12px;color:#A9B7C9;font-size:11px;line-height:1.5}
 #admin-live-credit-status{min-height:18px;margin:10px 0 0;color:#9EADC1;font-size:11px;line-height:1.5}
