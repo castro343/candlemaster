@@ -3913,3 +3913,31 @@ body.visitor-view .terminal-header-financial{flex-shrink:0}
 .trading-terminal-header.special-simulation-active{height:128px!important;min-height:128px!important}
 .special-simulation-label:not([hidden]){display:block;flex:0 0 12px;height:12px;min-height:12px;padding:0 2px 2px;text-align:right;color:#9AAAC0;font-size:8px;font-weight:500;line-height:10px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:390px){.special-simulation-label:not([hidden]){font-size:7px;letter-spacing:-.1px}}
+
+
+/* Admin virtual LIVE balance credit */
+.admin-live-credit-section{display:grid;gap:15px}
+.admin-live-credit-section .admin-section-head{align-items:flex-start}
+.admin-live-credit-section .admin-section-head p{max-width:620px;color:#91A2BA;font-size:12px;line-height:1.55}
+.admin-credit-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.admin-credit-fields label{display:grid;gap:7px;color:#9EADC1;font-size:10px;font-weight:750;letter-spacing:.055em}
+.admin-credit-fields input{width:100%;height:44px;padding:0 12px;border:1px solid #2A3B53;border-radius:9px;background:#0D1726;color:#F4F7FC;font:500 13px inherit;outline:none}
+.admin-credit-fields input:focus{border-color:#2563EB;box-shadow:0 0 0 3px #2563EB22}
+.admin-live-credit-form>button{min-height:43px;padding:0 18px;border:1px solid #2563EB;border-radius:9px;background:#2563EB;color:#fff;font:700 12px inherit;cursor:pointer}
+.admin-live-credit-form>button:disabled{opacity:.55;cursor:wait}
+.admin-credit-warning{margin:0 0 12px;color:#A9B7C9;font-size:11px;line-height:1.5}
+#admin-live-credit-status{min-height:18px;margin:10px 0 0;color:#9EADC1;font-size:11px;line-height:1.5}
+#admin-live-credit-status.success{color:#65D8B2}
+#admin-live-credit-status.error{color:#F28A9A}
+.admin-credit-history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid #26364B}
+.admin-credit-history-head>strong{color:#EAF1FC;font-size:12px}
+.admin-live-credit-history{display:grid;gap:8px}
+.admin-credit-history-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:12px;border:1px solid #26364B;border-radius:10px;background:#0D1726}
+.admin-credit-history-item>div{display:grid;gap:4px;min-width:0}
+.admin-credit-history-item strong{color:#EAF1FC;font-size:12px;overflow-wrap:anywhere}
+.admin-credit-history-item span,.admin-credit-history-item small{color:#91A2BA;font-size:10px;overflow-wrap:anywhere}
+.admin-credit-history-item>b{color:#65D8B2;font-size:12px;white-space:nowrap}
+.admin-credit-history-item>small{grid-column:1/-1}
+.admin-credit-empty{padding:16px;border:1px dashed #30435D;border-radius:10px;color:#91A2BA;font-size:11px;text-align:center}
+.admin-access-only .admin-live-credit-section{display:none}
+@media(max-width:680px){.admin-credit-fields{grid-template-columns:1fr}.admin-credit-history-item{grid-template-columns:minmax(0,1fr) auto}}
