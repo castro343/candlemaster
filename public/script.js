@@ -1861,7 +1861,7 @@ async function loadAdminDashboard(){
   root.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{selectedRange=b.dataset.range;applyFilters()});
   $('admin-deposit-search').oninput=applyFilters;
   applyFilters();
-  $('admin-access-open')?.addEventListener('click',()=>openPage('admin-access'));$('admin-open-live-credit')?.addEventListener('click',()=>openPage('admin-live-credit'));$('admin-open-live-credit')?.addEventListener('click',()=>openPage('admin-live-credit'));$('admin-access-back')?.addEventListener('click',()=>openPage('admin'));$('admin-open-users')?.addEventListener('click',()=>openPage('admin-users'));const logoutButton=$('admin-logout');if(logoutButton)logoutButton.onclick=async()=>{await supabase.auth.signOut()};
+  $('admin-access-open')?.addEventListener('click',()=>openPage('admin-access'));$('admin-open-live-credit')?.addEventListener('click',()=>openPage('admin-live-credit'));$('admin-access-back')?.addEventListener('click',()=>openPage('admin'));$('admin-open-users')?.addEventListener('click',()=>openPage('admin-users'));const logoutButton=$('admin-logout');if(logoutButton)logoutButton.onclick=async()=>{await supabase.auth.signOut()};
  }catch(e){root.innerHTML='<div class="status-note">Administrator dashboard could not load: '+safe(e.message)+'</div>';}
 }
 async function openPage(id){
