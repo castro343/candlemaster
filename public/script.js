@@ -1419,9 +1419,7 @@ function renderChangePasswordPage(){
 function renderChangePhonePage(){
  const raw=String(accountProfile?.phone_e164||session?.user?.user_metadata?.phone_e164||session?.user?.user_metadata?.phone||'');
  let digits=raw.replace(/\D/g,'');if(digits.startsWith('254'))digits='0'+digits.slice(3);else if(digits.startsWith('7')||digits.startsWith('1'))digits='0'+digits;
- const verified=!!(accountProfile?.phone_e164&&accountProfile?.phone_verified_at);
- const state=verified?'Verified M-Pesa number on file.':'Number saved without SMS verification. SMS verification is not currently available.';
- return accountEditShell('Change Phone Number','Update the M-Pesa phone number linked to your account','<section class="account-edit-card"><form id="change-phone-form"><label for="change-phone-number">M-PESA PHONE NUMBER</label><input id="change-phone-number" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" required placeholder="07XXXXXXXX or +2547XXXXXXXX" value="'+safe(digits)+'" data-initial="'+safe(digits)+'"><p class="account-edit-help">Save your M-Pesa number here and update it whenever needed. Enter 07XXXXXXXX, 01XXXXXXXX or +2547XXXXXXXX.</p><p class="account-phone-state '+(verified?'verified':'unverified')+'">'+state+'</p><button class="account-edit-submit" id="change-phone-submit" type="submit">Save Phone Number</button><p class="account-edit-feedback" id="change-phone-feedback" role="status" aria-live="polite"></p></form></section>');
+ return accountEditShell('Change Phone Number','Update the M-Pesa phone number linked to your account','<section class="account-edit-card"><form id="change-phone-form"><label for="change-phone-number">M-PESA PHONE NUMBER</label><input id="change-phone-number" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" required placeholder="07XXXXXXXX or +2547XXXXXXXX" value="'+safe(digits)+'" data-initial="'+safe(digits)+'"><p class="account-edit-help">Enter your M-Pesa number using 07XXXXXXXX, 01XXXXXXXX or +2547XXXXXXXX.</p><button class="account-edit-submit" id="change-phone-submit" type="submit">Save Phone Number</button><p class="account-edit-feedback" id="change-phone-feedback" role="status" aria-live="polite"></p></form></section>');
 }
 function accountPageIsDirty(){
  if(currentPageId==='change-name'){const el=$('change-display-name');return !!el&&el.value.trim()!==el.dataset.initial;}
@@ -1496,8 +1494,8 @@ function initChangePhonePage(){
    input.value=phone.replace(/^\+254/,'0');
    input.dataset.initial=input.value.replace(/\D/g,'');
    updateDrawerAccount();
-   feedback.textContent='Your M-Pesa phone number has been saved successfully.';
-   feedback.classList.add('success');
+   feedback.textContent='';
+   showTradeToast('Phone number saved','M-PESA ACCOUNT','Your M-Pesa phone number has been saved successfully.','success');
   }catch(error){
    feedback.textContent=error.message||'Your phone number could not be saved. Please try again.';
    feedback.classList.add('error');
