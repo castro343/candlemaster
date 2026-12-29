@@ -1419,12 +1419,12 @@ function renderChangePhonePage(){
  const raw=String(accountProfile?.phone_e164||session?.user?.user_metadata?.phone_e164||session?.user?.user_metadata?.phone||'');
  let digits=raw.replace(/\D/g,'');if(digits.startsWith('254'))digits='0'+digits.slice(3);else if(digits.startsWith('7')||digits.startsWith('1'))digits='0'+digits;
  const verified=!!(accountProfile?.phone_e164&&accountProfile?.phone_verified_at);
- const state=verified?'Verified M-Pesa number on file.':'A new number must be verified by SMS before it can be used for withdrawals.';
- return accountEditShell('Change Phone Number','Update the M-Pesa phone number linked to your account','<section class="account-edit-card"><form id="change-phone-form"><label for="change-phone-number">M-PESA PHONE NUMBER</label><input id="change-phone-number" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" required placeholder="07XXXXXXXX or +2547XXXXXXXX" value="'+safe(digits)+'" data-initial="'+safe(digits)+'"><p class="account-edit-help">This number will be used for all M-Pesa withdrawals. Enter 07XXXXXXXX, 01XXXXXXXX or +2547XXXXXXXX.</p><p class="account-phone-state '+(verified?'verified':'unverified')+'">'+state+'</p><div id="change-phone-otp-wrap" class="account-edit-field account-otp-field" hidden><label for="change-phone-otp">SMS VERIFICATION CODE</label><input id="change-phone-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code"></div><button class="account-edit-submit" id="change-phone-submit" type="submit">Save Phone Number</button><p class="account-edit-feedback" id="change-phone-feedback" role="status" aria-live="polite"></p></form></section>');
+ const state=verified?'Verified M-Pesa number on file.':'Number saved without SMS verification. SMS verification is not currently available.';
+ return accountEditShell('Change Phone Number','Update the M-Pesa phone number linked to your account','<section class="account-edit-card"><form id="change-phone-form"><label for="change-phone-number">M-PESA PHONE NUMBER</label><input id="change-phone-number" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" required placeholder="07XXXXXXXX or +2547XXXXXXXX" value="'+safe(digits)+'" data-initial="'+safe(digits)+'"><p class="account-edit-help">Save your M-Pesa number here and update it whenever needed. Enter 07XXXXXXXX, 01XXXXXXXX or +2547XXXXXXXX.</p><p class="account-phone-state '+(verified?'verified':'unverified')+'">'+state+'</p><button class="account-edit-submit" id="change-phone-submit" type="submit">Save Phone Number</button><p class="account-edit-feedback" id="change-phone-feedback" role="status" aria-live="polite"></p></form></section>');
 }
 function accountPageIsDirty(){
  if(currentPageId==='change-name'){const el=$('change-display-name');return !!el&&el.value.trim()!==el.dataset.initial;}
- if(currentPageId==='change-phone'){const el=$('change-phone-number'),otp=$('change-phone-otp');return (!!el&&el.value.replace(/\D/g,'')!==el.dataset.initial)||!!otp?.value;}
+ if(currentPageId==='change-phone'){const el=$('change-phone-number');return !!el&&el.value.replace(/\D/g,'')!==el.dataset.initial;}
  if(currentPageId==='change-password')return ['current-password','new-password','confirm-new-password'].some(id=>!!$(id)?.value);
  return false;
 }
@@ -1482,39 +1482,25 @@ function normalizeKenyanPhone(value){
 }
 function initChangePhonePage(){
  initAccountEditHeader();
- const form=$('change-phone-form'),input=$('change-phone-number'),otpWrap=$('change-phone-otp-wrap'),otp=$('change-phone-otp'),button=$('change-phone-submit'),feedback=$('change-phone-feedback');
- let pendingPhone='',otpRequested=false,verifiedPendingSave=false;
- const persistVerifiedPhone=async()=>{
-  const saved=await api('/api/account/phone/confirm',{method:'POST',body:JSON.stringify({phone:pendingPhone})});
-  accountProfile=saved.profile||accountProfile;
-  const metaUpdate=await supabase.auth.updateUser({data:{...(session.user.user_metadata||{}),phone_e164:pendingPhone}});
-  if(metaUpdate.error)throw Error('Your number is verified and saved, but the account display could not refresh. Please reload the page.');
-  if(metaUpdate.data?.user&&session)session.user=metaUpdate.data.user;
-  verifiedPendingSave=false;otpRequested=false;otpWrap.hidden=true;otp.value='';
-  input.dataset.initial=input.value.replace(/\D/g,'');updateDrawerAccount();
-  feedback.textContent='Your M-Pesa number has been verified and saved successfully.';feedback.classList.add('success');
- };
+ const form=$('change-phone-form'),input=$('change-phone-number'),button=$('change-phone-submit'),feedback=$('change-phone-feedback');
  form?.addEventListener('submit',async event=>{
   event.preventDefault();feedback.textContent='';feedback.className='account-edit-feedback';
-  if(button.disabled)return;button.disabled=true;
+  let phone;
+  try{phone=normalizeKenyanPhone(input.value);}
+  catch(error){feedback.textContent=error.message;feedback.classList.add('error');input.focus();return;}
+  if(button.disabled)return;button.disabled=true;button.textContent='Saving…';
   try{
-   if(verifiedPendingSave){button.textContent='Saving…';await persistVerifiedPhone();return;}
-   if(!otpRequested){
-    pendingPhone=normalizeKenyanPhone(input.value);
-    if(accountProfile?.phone_e164===pendingPhone&&accountProfile?.phone_verified_at){feedback.textContent='This number is already verified on your account.';feedback.classList.add('success');return;}
-    button.textContent='Sending code…';
-    const {data,error}=await supabase.auth.updateUser({phone:pendingPhone});if(error)throw error;
-    if(data?.user&&session)session.user=data.user;
-    otpRequested=true;otpWrap.hidden=false;button.textContent='Verify & Save Number';
-    feedback.textContent='A 6-digit verification code has been sent to '+pendingPhone+'. Enter it below.';feedback.classList.add('success');otp.focus();return;
-   }
-   const token=String(otp.value||'').trim();if(!/^\d{6}$/.test(token)){feedback.textContent='Enter the 6-digit SMS verification code.';feedback.classList.add('error');otp.focus();return;}
-   button.textContent='Verifying…';
-   const {data,error}=await supabase.auth.verifyOtp({phone:pendingPhone,token,type:'phone_change'});if(error)throw error;
-   if(data?.session)session=data.session;else if(data?.user&&session)session.user=data.user;
-   verifiedPendingSave=true;button.textContent='Saving…';await persistVerifiedPhone();
-  }catch(error){feedback.textContent=error.message||'Your phone number could not be verified. Please try again.';feedback.classList.add('error');}
-  finally{button.disabled=false;button.textContent=verifiedPendingSave?'Retry Save':otpRequested?'Verify & Save Number':'Save Phone Number';}
+   const saved=await api('/api/account/phone',{method:'POST',body:JSON.stringify({phone})});
+   accountProfile=saved.profile||accountProfile;
+   input.value=phone.replace(/^\+254/,'0');
+   input.dataset.initial=input.value.replace(/\D/g,'');
+   updateDrawerAccount();
+   feedback.textContent='Your M-Pesa phone number has been saved successfully.';
+   feedback.classList.add('success');
+  }catch(error){
+   feedback.textContent=error.message||'Your phone number could not be saved. Please try again.';
+   feedback.classList.add('error');
+  }finally{button.disabled=false;button.textContent='Save Phone Number';}
  });
 }
 
