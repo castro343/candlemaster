@@ -1679,7 +1679,7 @@ async function loadAdminDashboard(){
    const statusLabel=status==='succeeded'?'VERIFIED':'PENDING';
    return '<article class="admin-deposit-item" data-deposit-id="'+safe(x.id)+'" data-customer-name="'+safe(x.customer_name||'Customer').toLowerCase()+'" data-customer-key="'+safe(identity)+'" data-date="'+dateOf(x).getTime()+'"><div class="admin-deposit-item-main"><strong class="admin-deposit-customer">'+safe(x.customer_name||'Customer')+'</strong><span class="admin-deposit-amount">'+fmt(x.amount_kes)+'</span></div><div class="admin-deposit-item-details"><span class="admin-deposit-total-label">Customer total <b data-customer-total>'+fmt(customerTotals.get(identity)||0)+'</b></span><time class="admin-deposit-date">'+dateOf(x).toLocaleString()+'</time><span class="admin-deposit-status '+(status==='succeeded'?'succeeded':'pending')+'">'+statusLabel+'</span></div></article>';
   }).join('');
-  root.innerHTML='<div class="admin-console-head"><div><p class="eyebrow">WORLDFOREX254 · ADMIN OPERATIONS</p><h2 class="admin-payments-title">Payments Monitor</h2><span>'+safe(session?.user?.email||'')+'</span></div><div class="admin-console-actions"><button id="admin-open-users" type="button">User management</button><button id="admin-open-live-credit" type="button">Credit LIVE balance</button><button id="admin-logout" type="button">Log out</button></div></div>'+
+  root.innerHTML='<div class="admin-console-head"><div><p class="eyebrow">WORLDFOREX254 · ADMIN OPERATIONS</p><h2 class="admin-payments-title">Payments Monitor</h2><span>'+safe(session?.user?.email||'')+'</span></div><div class="admin-console-actions"><button id="admin-theme-toggle" class="admin-theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><button id="admin-open-users" type="button">User management</button><button id="admin-open-live-credit" type="button">Credit LIVE balance</button><button id="admin-logout" type="button">Log out</button></div></div>'+
    '<div class="admin-security-note"><span class="admin-live-dot"></span> Administrator access verified · restricted administrator session <button type="button" id="admin-access-open" class="admin-access-open">Administrator access settings</button><button type="button" id="admin-access-back" class="admin-access-back">Back to admin dashboard</button></div>'+
 +
    '<section class="admin-section admin-manage-admins"><div class="admin-section-head"><div><h3>Administrator accounts</h3><p>Invite another trusted person to access this admin workspace.</p></div><span class="admin-status succeeded">OWNER CONTROLLED</span></div><form id="admin-invite-form" class="admin-invite-form"><label for="admin-invite-email">ADMIN EMAIL ADDRESSES</label><textarea id="admin-invite-email" rows="4" autocomplete="off" maxlength="5000" placeholder="alex@example.com&#10;sam@example.com&#10;lee@example.com" required></textarea><small class="admin-invite-hint">Enter one email per line. You can also separate addresses with commas or semicolons.</small><div class="admin-invite-controls"><button id="admin-invite-submit" type="submit">Send invitations</button></div><p id="admin-invite-status" role="status" aria-live="polite"></p></form><div class="admin-user-list-head">AUTHORIZED ADMINISTRATORS</div><div id="admin-user-list" class="admin-user-list">Loading administrator accounts…</div></section>'+
@@ -1884,6 +1884,14 @@ function applyTheme(light){
  document.body.classList.toggle('light',light);
  const toggle=$('theme-toggle');
  if(toggle){toggle.classList.toggle('on',!light);toggle.setAttribute('aria-pressed',String(!light));toggle.setAttribute('aria-label',light?'Switch to dark theme':'Switch to light theme');}
+ const adminToggle=$('admin-theme-toggle');
+ if(adminToggle){
+  adminToggle.setAttribute('aria-label',light?'Switch to dark mode':'Switch to light mode');
+  adminToggle.setAttribute('aria-pressed',String(light));
+  adminToggle.innerHTML=light
+   ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>'
+   :'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>';
+ }
  const authToggle=$('auth-theme-toggle');
  if(authToggle){
   authToggle.setAttribute('aria-label',light?'Switch to dark theme':'Switch to light theme');
@@ -1901,6 +1909,7 @@ const initialLightTheme=savedTheme==='light'||(savedTheme===null&&window.matchMe
 applyTheme(initialLightTheme);
 if($('theme-toggle'))$('theme-toggle').onclick=()=>applyTheme(!document.body.classList.contains('light'));
 if($('auth-theme-toggle'))$('auth-theme-toggle').onclick=()=>applyTheme(!document.body.classList.contains('light'));
+document.addEventListener('click',event=>{if(event.target.closest('#admin-theme-toggle'))applyTheme(!document.body.classList.contains('light'));});
 try{
  const rememberedEmail=localStorage.getItem('worldforex254-remembered-email');
  if(rememberedEmail){$('email').value=rememberedEmail;$('remember-me').checked=true;}
