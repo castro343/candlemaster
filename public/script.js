@@ -134,7 +134,7 @@ async function refreshMarketSentiment(){
   status.textContent='TWELVE DATA FOREX CANDLES';
   const widget=$('market-sentiment');
   if(widget){
-   widget.setAttribute('aria-label','Live candle-aligned market sentiment for '+chartSymbol+' '+marketInterval+': bullish '+bullish+' percent, bearish '+bearish+' percent. Latest candle '+latestDirection+'. Binance candle and taker-volume data.');
+   widget.setAttribute('aria-label','Live candle-aligned market sentiment for '+chartSymbol+' '+marketInterval+': bullish '+bullish+' percent, bearish '+bearish+' percent. Latest candle '+latestDirection+'. Twelve Data forex candle data.');
    widget.dataset.updatedAt=data.updatedAt||new Date().toISOString();
    widget.dataset.latestCandleDirection=latestDirection;
   }
