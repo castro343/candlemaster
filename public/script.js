@@ -2177,7 +2177,7 @@ window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.c
     promptElement.className='wf-install-prompt';
     promptElement.setAttribute('role','dialog');
     promptElement.setAttribute('aria-label','Install WORLD FOREX 254');
-    promptElement.innerHTML='<div class="wf-install-icon" aria-hidden="true"><span>WF</span></div><div class="wf-install-content"><strong class="wf-install-title">Install WORLD FOREX 254</strong><p class="wf-install-copy">Add the trading workspace to your device for quicker access.</p><div class="wf-install-actions"><button type="button" class="wf-install-dismiss">Not now</button><button type="button" class="wf-install-action">Install app</button></div></div>';
+    promptElement.innerHTML='<div class="wf-install-icon" aria-hidden="true"><span>WF</span></div><div class="wf-install-content"><strong class="wf-install-title">Install WORLD FOREX 254</strong><p class="wf-install-copy">Install the app for quicker access from your home screen.</p><div class="wf-install-actions"><button type="button" class="wf-install-dismiss">Cancel</button><button type="button" class="wf-install-action">Install app</button></div></div>';
     document.body.appendChild(promptElement);
     promptElement.querySelector('.wf-install-dismiss').addEventListener('click',closePrompt);
     promptElement.querySelector('.wf-install-action').addEventListener('click',async()=>{
