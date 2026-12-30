@@ -3031,7 +3031,7 @@ body.support-page-active .subpage-content{padding:0!important;min-height:0;backg
 body.support-page-active .withdraw-support-float{display:grid!important;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:34;box-shadow:0 5px 22px #20C76A55}
 body.support-page-active .mobile-bottom-nav{z-index:33}
 body.support-page-active .mobile-bottom-nav button.active{color:#2563EB}
-body.light.support-page-active,html.light body.support-page-active{background:#080D18!important;color:#F8FAFC!important}
+body.light.support-page-active,html.light body.support-page-active{background:#f1f3f5!important;color:#202833!important}
 @media(max-width:520px){
  body.support-page-active .main-shell{padding:13px 10px calc(138px + env(safe-area-inset-bottom))}
  body.support-page-active .subpage-head{padding:0 19px;margin-bottom:39px}
@@ -3986,4 +3986,120 @@ body.light .admin-console-actions .admin-theme-toggle:hover{
 }
 @media(max-width:560px){
  .admin-console-actions .admin-theme-toggle{width:38px;min-width:38px;height:38px;min-height:38px;flex:0 0 38px}
+}
+
+
+/* Theme consistency: icon-only admin control and complete admin light palette. */
+body.admin-mode .admin-console-actions .admin-theme-toggle,
+body.admin-mode .admin-console-actions .admin-theme-toggle:hover,
+body.admin-mode .admin-console-actions .admin-theme-toggle:active{
+ width:38px;min-width:38px;height:38px;min-height:38px;flex:0 0 38px;
+ display:inline-grid;place-items:center;padding:0;margin:0;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ box-shadow:none!important;color:#F5B84B!important;transform:none;
+}
+body.admin-mode .admin-console-actions .admin-theme-toggle:hover{color:#FFD477!important}
+body.admin-mode .admin-console-actions .admin-theme-toggle svg{
+ width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;
+ stroke-linecap:round;stroke-linejoin:round;
+}
+body.admin-mode .admin-console-actions .admin-theme-toggle:focus-visible{
+ outline:2px solid #60A5FA;outline-offset:3px;border-radius:5px!important;
+}
+body.light.admin-mode{
+ color-scheme:light;background:#F1F4F8!important;color:#1D2939!important;
+}
+body.light.admin-mode .main-shell,
+body.light.admin-mode #subpage,
+body.light.admin-mode .subpage-content{
+ background:transparent!important;color:#1D2939!important;
+}
+body.light.admin-mode .admin-console-head{
+ background:linear-gradient(125deg,#FFFFFF 0%,#F5F8FC 58%,#EDF3FA 100%)!important;
+ border:1px solid #D7E0EA!important;box-shadow:0 12px 30px rgba(27,45,68,.08)!important;
+}
+body.light.admin-mode .admin-console-head h2{color:#172438!important}
+body.light.admin-mode .admin-console-head .eyebrow{color:#A66A0A!important}
+body.light.admin-mode .admin-console-head>div:first-child>span,
+body.light.admin-mode .admin-console-head span{color:#64748B!important}
+body.light.admin-mode .admin-console-head button:not(.admin-theme-toggle){
+ background:#F0F4F9!important;border:1px solid #D5DFEA!important;color:#344258!important;
+}
+body.light.admin-mode .admin-console-actions .admin-theme-toggle{color:#344258!important}
+body.light.admin-mode .admin-console-actions .admin-theme-toggle:hover{color:#1D4ED8!important}
+body.light.admin-mode .admin-security-note{
+ background:linear-gradient(100deg,#EAF6F0,#F4F9F7)!important;
+ border-color:#C8E2D4!important;color:#276749!important;
+}
+body.light.admin-mode .admin-section,
+body.light.admin-mode .admin-stat,
+body.light.admin-mode .admin-chart-card,
+body.light.admin-mode .admin-quick-summary,
+body.light.admin-mode .admin-user-card,
+body.light.admin-mode .admin-deposit-item,
+body.light.admin-mode .admin-live-credit-history-item{
+ background:#FFFFFF!important;color:#1D2939!important;
+ border-color:#DCE3EB!important;box-shadow:0 7px 22px rgba(28,45,67,.055)!important;
+}
+body.light.admin-mode .admin-section h3,
+body.light.admin-mode .admin-overview-top h3,
+body.light.admin-mode .admin-stat strong,
+body.light.admin-mode .admin-deposit-item strong,
+body.light.admin-mode .admin-user-card strong{color:#1D2939!important}
+body.light.admin-mode .admin-section p,
+body.light.admin-mode .admin-section>small,
+body.light.admin-mode .admin-overview-top>div>p:last-child,
+body.light.admin-mode .admin-stat small,
+body.light.admin-mode .admin-stat-grid-live .admin-stat>span,
+body.light.admin-mode .admin-archive-note{color:#66758A!important}
+body.light.admin-mode .admin-section-head{border-color:#E2E8F0!important}
+body.light.admin-mode .admin-table-wrap{background:#fff!important;border-color:#DCE3EB!important}
+body.light.admin-mode .admin-table th{background:#F2F5F9!important;color:#526174!important;border-color:#E0E6ED!important}
+body.light.admin-mode .admin-table td{background:#fff!important;color:#263548!important;border-color:#E5EAF0!important}
+body.light.admin-mode .admin-table tbody tr:hover{background:#F6F9FC!important}
+body.light.admin-mode .admin-range-switch{background:#F1F5F9!important;border-color:#D8E1EB!important}
+body.light.admin-mode .admin-range-switch button{color:#64748B!important}
+body.light.admin-mode .admin-range-switch button.active{background:#DCE9FF!important;color:#17458E!important;box-shadow:none!important}
+body.light.admin-mode .admin-payout-form input,
+body.light.admin-mode .admin-section input,
+body.light.admin-mode .admin-section textarea,
+body.light.admin-mode .admin-section select,
+body.light.admin-mode .admin-live-credit-form input{
+ background:#F8FAFC!important;color:#1D2939!important;border-color:#CBD5E1!important;
+}
+body.light.admin-mode .admin-section input::placeholder,
+body.light.admin-mode .admin-section textarea::placeholder{color:#8995A5!important}
+body.light.admin-mode .admin-remove-btn.secondary{background:#EEF2F7!important;color:#344258!important;border-color:#CBD5E1!important}
+body.light.admin-mode .admin-archive-note{background:#F5F7FA!important;border-left-color:#D18A16!important}
+body.light.admin-mode .admin-chart-column b,
+body.light.admin-mode .admin-chart-column small{color:#536276!important}
+body.light.admin-mode .admin-status{background:#EEF2F7!important;color:#475569!important;border-color:#D8E0EA!important}
+body.light.admin-mode .admin-status.succeeded{background:#E8F7EF!important;color:#187347!important;border-color:#BFE5CF!important}
+body.light.admin-mode .admin-status.failed{background:#FDECEC!important;color:#A83232!important;border-color:#F3CACA!important}
+body.light.admin-mode .admin-status.pending{background:#FFF5DF!important;color:#8A5A08!important;border-color:#F0D8A5!important}
+
+/* Light theme must also reach overlays, dialogs and support screens. */
+body.light .trade-result-modal,
+body.light .ai-scanner-modal,
+body.light .ai-scanner-overlay{color-scheme:light!important}
+body.light .trade-result-card,
+body.light .ai-scanner-card,
+body.light .visitor-dialog{
+ background:#FFFFFF!important;color:#1D2939!important;border-color:#D7E0EA!important;
+ box-shadow:0 20px 55px rgba(24,39,58,.18)!important;
+}
+body.light .trade-result-card h1,
+body.light .trade-result-card h2,
+body.light .ai-scanner-card h1,
+body.light .ai-scanner-card h2,
+body.light .visitor-dialog h2{color:#172438!important}
+body.light .trade-result-card p,
+body.light .ai-scanner-card p,
+body.light .visitor-dialog p{color:#5B6B7F!important}
+body.light.support-page-active .subpage-content,
+body.light.support-page-active .support-card,
+body.light.support-page-active .support-ticket-card,
+body.light.support-page-active .support-ticket-list,
+body.light.support-page-active .support-ticket-detail{
+ background:#FFFFFF!important;color:#202833!important;border-color:#D7DEE8!important;
 }
