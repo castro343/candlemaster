@@ -833,7 +833,7 @@ async function executeTrade(requestedSide=side){
  const live=accountMode==='live',stakeKes=Math.round(amount*kesPerUsd*100)/100;
  if(live&&stakeKes>liveTestBalance){$('trade-message').textContent='Your LIVE test balance is '+formatKesBalance(liveTestBalance)+'. Reduce the trade amount or deposit to add more virtual credits.';return false}
  tradeInProgress=true;syncTradeButton();$('trade-message').textContent='';
- let progressTimer=null;
+ let progressTimer=null,tradeCompleted=false;
  try{
   const opened=await api(live?'/api/live-test/trades':'/api/trades',{method:'POST',body:JSON.stringify({side,amount,symbol:marketSymbol})});
   if(live){liveTestBalance=Number(opened.balanceKes??liveTestBalance);renderWallet()}else{try{await loadWallet()}catch{}}
@@ -871,6 +871,7 @@ async function executeTrade(requestedSide=side){
    showTradeToast('Demo trade closed',asset,(pnl>0?'+':'')+money(pnl));
    $('trade-message').textContent='Demo trade closed successfully.';
   }
+  tradeCompleted=true;
   return true;
  }catch(e){
   if(progressTimer)clearInterval(progressTimer);
@@ -878,7 +879,7 @@ async function executeTrade(requestedSide=side){
   showTradeToast('Trade needs attention',live?'WORLDFOREX254 LIVE test':'WORLDFOREX254 demo order',e.message||'The order could not be completed.','error');
   $('trade-message').textContent=e.message;await refreshPositions();
   return false;
- }finally{tradeInProgress=false;syncTradeButton();window.dispatchEvent(new Event('wf-trade-finished'));}
+ }finally{tradeInProgress=false;syncTradeButton();if(tradeCompleted)window.dispatchEvent(new Event('wf-trade-finished'));}
 }
 
 function showAccountRequired(){
