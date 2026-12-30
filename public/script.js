@@ -1981,11 +1981,30 @@ window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.c
 (()=> {
   const loadingScreen=document.getElementById('brand-loading-screen');
   if(!loadingScreen)return;
-  // No rotating placeholder messages, artificial percentage, or added delay.
-  // The indeterminate indicator remains visible until the existing load event.
-  const dismissLoader=()=>loadingScreen.classList.add('is-hidden');
+  const status=document.getElementById('brand-loading-status');
+  const stages=[
+    'INITIALIZING TRADING ENVIRONMENT...',
+    'PREPARING CHART WORKSPACE...',
+    'LOADING INTERFACE COMPONENTS...',
+    'FINALIZING YOUR WORKSPACE...'
+  ];
+  let stageIndex=0;
+  if(status){
+    status.textContent=stages[0];
+    const statusTimer=window.setInterval(()=>{
+      if(loadingScreen.classList.contains('is-hidden')){window.clearInterval(statusTimer);return;}
+      stageIndex=(stageIndex+1)%stages.length;
+      status.textContent=stages[stageIndex];
+    },1050);
+  }
+  let dismissed=false;
+  const dismissLoader=()=>{
+    if(dismissed)return;
+    dismissed=true;
+    loadingScreen.classList.add('is-hidden');
+  };
   window.addEventListener('load',dismissLoader,{once:true});
-  window.setTimeout(dismissLoader,1500);
+  window.setTimeout(dismissLoader,1800);
 })();
 
 
@@ -2116,4 +2135,85 @@ window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.c
   if(auth&&typeof MutationObserver!=='undefined'){
     new MutationObserver(()=>{if(canShow())start();}).observe(auth,{attributes:true,attributeFilter:['class']});
   }
+})();
+
+
+// WORLD FOREX 254 — Progressive Web App installation and service worker.
+(()=>{
+  const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches
+    ||window.matchMedia('(display-mode: fullscreen)').matches
+    ||window.navigator.standalone===true;
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',()=>{
+      navigator.serviceWorker.register('/service-worker.js',{scope:'/'})
+        .catch(error=>console.warn('WORLD FOREX 254 offline support could not start:',error));
+    },{once:true});
+  }
+  if(isStandalone())return;
+
+  let installPromptEvent=null;
+  let promptElement=null;
+  let instructionsVisible=false;
+  const isAppleMobile=/iphone|ipad|ipod/i.test(navigator.userAgent)
+    ||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+
+  function closePrompt(){
+    if(promptElement)promptElement.classList.remove('is-visible');
+  }
+  function showInstructions(){
+    if(!promptElement)return;
+    instructionsVisible=true;
+    const copy=promptElement.querySelector('.wf-install-copy');
+    const action=promptElement.querySelector('.wf-install-action');
+    if(copy)copy.textContent=isAppleMobile
+      ?'Tap the Share button in your browser, then choose “Add to Home Screen”.'
+      :'Open your browser menu and choose “Install app” or “Add to Home Screen”.';
+    if(action)action.textContent='Got it';
+    promptElement.classList.add('is-instructions');
+  }
+  function createPrompt(){
+    if(promptElement)return promptElement;
+    promptElement=document.createElement('aside');
+    promptElement.className='wf-install-prompt';
+    promptElement.setAttribute('role','dialog');
+    promptElement.setAttribute('aria-label','Install WORLD FOREX 254');
+    promptElement.innerHTML='<div class="wf-install-icon" aria-hidden="true"><span>WF</span></div><div class="wf-install-content"><strong class="wf-install-title">Install WORLD FOREX 254</strong><p class="wf-install-copy">Add the trading workspace to your device for quicker access.</p><div class="wf-install-actions"><button type="button" class="wf-install-dismiss">Not now</button><button type="button" class="wf-install-action">Install app</button></div></div>';
+    document.body.appendChild(promptElement);
+    promptElement.querySelector('.wf-install-dismiss').addEventListener('click',closePrompt);
+    promptElement.querySelector('.wf-install-action').addEventListener('click',async()=>{
+      if(instructionsVisible){closePrompt();return;}
+      if(installPromptEvent){
+        const promptEvent=installPromptEvent;
+        installPromptEvent=null;
+        closePrompt();
+        try{
+          await promptEvent.prompt();
+          await promptEvent.userChoice;
+        }catch(error){console.warn('App installation prompt was not completed:',error);}
+      }else showInstructions();
+    });
+    return promptElement;
+  }
+  function displayPrompt(){
+    if(isStandalone()||document.visibilityState!=='visible')return;
+    createPrompt();
+    window.setTimeout(()=>{
+      if(!isStandalone()&&document.visibilityState==='visible')promptElement.classList.add('is-visible');
+    },850);
+  }
+  window.addEventListener('beforeinstallprompt',event=>{
+    event.preventDefault();
+    installPromptEvent=event;
+    const action=promptElement?.querySelector('.wf-install-action');
+    if(action&&!instructionsVisible)action.textContent='Install app';
+  });
+  window.addEventListener('appinstalled',()=>{
+    installPromptEvent=null;
+    closePrompt();
+  });
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',displayPrompt,{once:true});
+  else displayPrompt();
+  window.addEventListener('pageshow',()=>{
+    if(!isStandalone())displayPrompt();
+  });
 })();
