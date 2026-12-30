@@ -1,0 +1,28 @@
+{
+  "id": "/",
+  "name": "WORLD FOREX 254",
+  "short_name": "WorldForex254",
+  "description": "WORLD FOREX 254 trading workspace.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B111D",
+  "theme_color": "#0B111D",
+  "categories": ["finance", "business"],
+  "icons": [
+    {
+      "src": "/branding/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/branding/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
