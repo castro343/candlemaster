@@ -4103,3 +4103,69 @@ body.light.support-page-active .support-ticket-list,
 body.light.support-page-active .support-ticket-detail{
  background:#FFFFFF!important;color:#202833!important;border-color:#D7DEE8!important;
 }
+
+
+/* Admin header actions: compact, fixed controls kept outside the title animation. */
+body.admin-mode .admin-console-head>div:first-child{
+ flex:1 1 auto;min-width:0;
+}
+body.admin-mode .admin-console-head .admin-console-actions{
+ position:relative;z-index:3;flex:0 0 auto;flex-wrap:nowrap;
+ align-items:center;justify-content:flex-end;gap:6px;
+ margin:0;padding:0;transform:none;animation:none;
+}
+body.admin-mode .admin-console-head .admin-console-actions button:not(.admin-theme-toggle){
+ flex:0 0 auto;width:auto;min-width:0;min-height:30px;height:30px;
+ padding:0 9px;border:1px solid #34465d;border-radius:7px;
+ background:#17263a;color:#DCE6F4;font-size:10px;font-weight:650;
+ line-height:1;letter-spacing:0;white-space:nowrap;
+ box-shadow:none;transform:none;animation:none;transition:background .15s ease,border-color .15s ease,color .15s ease;
+}
+body.admin-mode .admin-console-head .admin-console-actions #admin-open-users{
+ background:#1D4ED8;border-color:#1D4ED8;color:#fff;
+}
+body.admin-mode .admin-console-head .admin-console-actions #admin-open-live-credit{
+ background:#17263a;border-color:#34465d;color:#DCE6F4;
+}
+body.admin-mode .admin-console-head .admin-console-actions #admin-logout{
+ background:transparent;border-color:#4A3A3A;color:#E7A0A0;
+}
+body.admin-mode .admin-console-head .admin-console-actions button:not(.admin-theme-toggle):hover{
+ transform:none;background:#223650;border-color:#58708F;
+}
+body.admin-mode .admin-console-head .admin-console-actions #admin-open-users:hover{
+ background:#285FE8;border-color:#4D7CF0;
+}
+body.admin-mode .admin-console-head .admin-console-actions #admin-logout:hover{
+ background:#352326;border-color:#805050;color:#FFC0C0;
+}
+body.admin-mode .admin-console-head .admin-console-actions button:not(.admin-theme-toggle):active{
+ transform:none;
+}
+body.light.admin-mode .admin-console-head .admin-console-actions button:not(.admin-theme-toggle){
+ background:#F0F4F9;border-color:#D5DFEA;color:#344258;
+}
+body.light.admin-mode .admin-console-head .admin-console-actions #admin-open-users{
+ background:#2563EB;border-color:#2563EB;color:#fff;
+}
+body.light.admin-mode .admin-console-head .admin-console-actions #admin-logout{
+ background:#FFF5F5;border-color:#F0D5D5;color:#A33B3B;
+}
+@media(max-width:760px){
+ body.admin-mode .admin-console-head{align-items:flex-start;gap:12px}
+ body.admin-mode .admin-console-head .admin-console-actions{
+  flex:0 0 auto;align-self:flex-start;gap:5px;
+ }
+ body.admin-mode .admin-console-head .admin-console-actions button:not(.admin-theme-toggle){
+  min-height:28px;height:28px;padding:0 7px;font-size:9px;
+ }
+}
+@media(max-width:560px){
+ body.admin-mode .admin-console-head{flex-direction:column;align-items:stretch}
+ body.admin-mode .admin-console-head .admin-console-actions{
+  width:100%;margin:0;justify-content:flex-end;gap:5px;
+ }
+ body.admin-mode .admin-console-head .admin-console-actions button:not(.admin-theme-toggle){
+  min-height:29px;height:29px;padding:0 8px;font-size:9px;
+ }
+}
