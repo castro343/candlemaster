@@ -6,7 +6,7 @@ const invitationTokenHash=initialAuthQuery.get('token_hash')||initialAuthHash.ge
 const invitationTokenType=initialAuthQuery.get('type')||initialAuthHash.get('type');
 let inviteFlow=initialAuthQuery.get('auth')==='invite'||invitationTokenType==='invite';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
-let tradeInProgress=false,session=null,accountProfile=null,realKesBalance=null,liveTestBalance=null,realWalletUpdatedAt=null,pendingDepositPrefill=null,liveZeroPromptShownForSwitch=false,currentPageId='home',accountSettingsExpanded=false,walletUsd=1000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',chartSymbol='BTC/USDT',price=null,lastQuoteAt=0,displayCurrency='KES',headerCurrency='KES',kesPerUsd=null,exchangeRates={USD:1},quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,lastCandle=null,chartData=[];
+let tradeInProgress=false,session=null,accountProfile=null,realKesBalance=null,liveTestBalance=null,realWalletUpdatedAt=null,pendingDepositPrefill=null,liveZeroPromptShownForSwitch=false,currentPageId='home',accountSettingsExpanded=false,walletUsd=1000,side='buy',accountMode='demo',marketSymbol='EUR/USD',marketInterval='1m',chartSymbol='EUR/USD',price=null,lastQuoteAt=0,displayCurrency='KES',headerCurrency='KES',kesPerUsd=null,exchangeRates={USD:1},quoteSocket=null,quoteRetry=null,chart=null,candleSeries=null,lastCandle=null,chartData=[];
 const money=n=>{if(!Number.isFinite(kesPerUsd)||kesPerUsd<=0)return'KSh —';const v=Number(n||0)*kesPerUsd;return'KSh '+v.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -97,40 +97,26 @@ async function refreshMarketSentiment(){
  if(!status)return;
  sentimentRequestInFlight=true;
  try{
-  const url=API_BASE+'/api/market/crypto-candles?symbol='+encodeURIComponent(chartSymbol)+'&interval='+encodeURIComponent(marketInterval)+'&limit=30';
+  const url=API_BASE+'/api/market/candles?symbol='+encodeURIComponent(marketSymbol)+'&interval='+encodeURIComponent(marketInterval)+'&limit=30';
   const response=await fetch(url,{cache:'no-store'});
   const data=await response.json();
-  if(!response.ok)throw Error(data.error||'Sentiment data unavailable.');
+  if(!response.ok)throw Error(data.error||'Forex candle data is unavailable.');
   const candles=Array.isArray(data.candles)?data.candles:[];
-  if(!candles.length)throw Error('No candle data available.');
-  let bullishPressure=0,bearishPressure=0,buyVolume=0,sellVolume=0;
+  if(!candles.length)throw Error('No forex candle data available.');
+  let bullishPressure=0,bearishPressure=0;
   candles.forEach((candle,index)=>{
-   const open=Number(candle.open),close=Number(candle.close),quote=Number(candle.quoteVolume)||0;
-   const takerBuy=Number(candle.takerBuyQuoteVolume)||0;
-   const takerSell=Math.max(0,quote-takerBuy);
+   const open=Number(candle.open),close=Number(candle.close);
    if(!Number.isFinite(open)||open<=0||!Number.isFinite(close))return;
    const recency=0.65+0.7*((index+1)/candles.length);
    const bodyMove=(close-open)/open;
-   const candleWeight=Math.max(quote,1)*Math.min(1,Math.abs(bodyMove)*180);
+   const candleWeight=Math.max(1,Math.abs(bodyMove)*100000);
    const directionWeight=candleWeight*recency;
    if(bodyMove>0)bullishPressure+=directionWeight;
    else if(bodyMove<0)bearishPressure+=directionWeight;
-   buyVolume+=takerBuy*recency;
-   sellVolume+=takerSell*recency;
   });
   const priceTotal=bullishPressure+bearishPressure;
-  const volumeTotal=buyVolume+sellVolume;
-  if(priceTotal>0&&volumeTotal>0){
-   const priceBull=bullishPressure/priceTotal;
-   const buyBull=buyVolume/volumeTotal;
-   const bullishRatio=priceBull*0.75+buyBull*0.25;
-   bullishPressure=bullishRatio;
-   bearishPressure=1-bullishRatio;
-  }else if(priceTotal>0){
+  if(priceTotal>0){
    bullishPressure=bullishPressure/priceTotal;
-   bearishPressure=1-bullishPressure;
-  }else if(volumeTotal>0){
-   bullishPressure=buyVolume/volumeTotal;
    bearishPressure=1-bullishPressure;
   }else{
    bullishPressure=0.5;bearishPressure=0.5;
@@ -145,7 +131,7 @@ async function refreshMarketSentiment(){
   if(red)red.style.height=bearish+'%';
   const latest=candles[candles.length-1],latestOpen=Number(latest.open),latestClose=Number(latest.close);
   const latestDirection=latestClose>latestOpen?'BULLISH':latestClose<latestOpen?'BEARISH':'NEUTRAL';
-  status.textContent='BINANCE CANDLE + TAKER VOLUME';
+  status.textContent='TWELVE DATA FOREX CANDLES';
   const widget=$('market-sentiment');
   if(widget){
    widget.setAttribute('aria-label','Live candle-aligned market sentiment for '+chartSymbol+' '+marketInterval+': bullish '+bullish+' percent, bearish '+bearish+' percent. Latest candle '+latestDirection+'. Binance candle and taker-volume data.');
@@ -166,15 +152,15 @@ function startMarketSentiment(){
 
 let chartLoadToken=0;
 const tvIntervals={'1m':'1','5m':'5','15m':'15','30m':'30','1h':'60','4h':'240','1d':'1D'};
-const tvSymbols={'BTC/USDT':'BINANCE:BTCUSDT','ETH/USDT':'BINANCE:ETHUSDT','SOL/USDT':'BINANCE:SOLUSDT','BNB/USDT':'BINANCE:BNBUSDT','XRP/USDT':'BINANCE:XRPUSDT'};
+const tvSymbols={'EUR/USD':'FX:EURUSD','GBP/USD':'FX:GBPUSD','USD/JPY':'FX:USDJPY','AUD/USD':'FX:AUDUSD','USD/CHF':'FX:USDCHF','USD/CAD':'FX:USDCAD','BTC/USDT':'BINANCE:BTCUSDT','ETH/USDT':'BINANCE:ETHUSDT','SOL/USDT':'BINANCE:SOLUSDT','BNB/USDT':'BINANCE:BNBUSDT','XRP/USDT':'BINANCE:XRPUSDT'};
 function loadCandlestickChart(){
  const mount=$('tv-chart-container');if(!mount)return;
  const token=++chartLoadToken;
- const symbol=tvSymbols[chartSymbol]||'BINANCE:BTCUSDT';
+ const symbol=tvSymbols[chartSymbol]||'FX:EURUSD';
  const interval=tvIntervals[marketInterval]||'1';
  const lightTheme=document.body.classList.contains('light');const chartBackground=lightTheme?'#f1f3f5':'#0b0e11';const params=new URLSearchParams({symbol,interval,theme:lightTheme?'light':'dark',style:'1',timezone:'Africa/Nairobi',locale:'en',withdateranges:'0',hide_top_toolbar:'1',hide_side_toolbar:'1',hide_bottom_toolbar:'1',hide_legend:'1',allow_symbol_change:'0',save_image:'0',calendar:'0',hideideas:'1',details:'0',hotlist:'0',news:'0',hide_volume:'1',studies:JSON.stringify([]),toolbarbg:lightTheme?'f1f3f5':'0b0e11',backgroundColor:chartBackground,overrides:JSON.stringify({"mainSeriesProperties.candleStyle.upColor":"#26A65B","mainSeriesProperties.candleStyle.downColor":"#E53935","mainSeriesProperties.candleStyle.borderUpColor":"#26A65B","mainSeriesProperties.candleStyle.borderDownColor":"#E53935","mainSeriesProperties.candleStyle.wickUpColor":"#26A65B","mainSeriesProperties.candleStyle.wickDownColor":"#E53935"}),enable_publishing:'0'});
  const frame=document.createElement('iframe');
- frame.title='TradingView 24/7 cryptocurrency candlestick chart';
+ frame.title='TradingView '+chartSymbol+' forex candlestick chart';
  frame.loading='eager';
  frame.referrerPolicy='origin';
  frame.allowFullscreen=true;
@@ -892,7 +878,7 @@ async function executeTrade(requestedSide=side){
   showTradeToast('Trade needs attention',live?'WORLDFOREX254 LIVE test':'WORLDFOREX254 demo order',e.message||'The order could not be completed.','error');
   $('trade-message').textContent=e.message;await refreshPositions();
   return false;
- }finally{tradeInProgress=false;syncTradeButton();}
+ }finally{tradeInProgress=false;syncTradeButton();window.dispatchEvent(new Event('wf-trade-finished'));}
 }
 
 function showAccountRequired(){
@@ -2143,6 +2129,24 @@ window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.c
   const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches
     ||window.matchMedia('(display-mode: fullscreen)').matches
     ||window.navigator.standalone===true;
+  const SNOOZE_KEY='wf-install-snooze-until';
+  const SNOOZE_MS=7*24*60*60*1000;
+  let installPromptEvent=null;
+  let promptElement=null;
+  let instructionsVisible=false;
+  let dismissedThisPage=false;
+  let promptTimer=null;
+  let firstTradeTriggerUsed=false;
+  const isAppleMobile=/iphone|ipad|ipod/i.test(navigator.userAgent)
+    ||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const isSnoozed=()=>{
+    try{return Number(localStorage.getItem(SNOOZE_KEY)||0)>Date.now();}
+    catch{return false;}
+  };
+  const rememberDismissal=()=>{
+    dismissedThisPage=true;
+    try{localStorage.setItem(SNOOZE_KEY,String(Date.now()+SNOOZE_MS));}catch{}
+  };
   if('serviceWorker' in navigator){
     window.addEventListener('load',()=>{
       navigator.serviceWorker.register('/service-worker.js',{scope:'/'})
@@ -2151,13 +2155,8 @@ window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.c
   }
   if(isStandalone())return;
 
-  let installPromptEvent=null;
-  let promptElement=null;
-  let instructionsVisible=false;
-  const isAppleMobile=/iphone|ipad|ipod/i.test(navigator.userAgent)
-    ||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-
-  function closePrompt(){
+  function closePrompt(snooze=true){
+    if(snooze)rememberDismissal();
     if(promptElement)promptElement.classList.remove('is-visible');
   }
   function showInstructions(){
@@ -2166,7 +2165,7 @@ window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.c
     const copy=promptElement.querySelector('.wf-install-copy');
     const action=promptElement.querySelector('.wf-install-action');
     if(copy)copy.textContent=isAppleMobile
-      ?'Tap the Share button in your browser, then choose “Add to Home Screen”.'
+      ?'Tap Share in Safari, then choose “Add to Home Screen” to install WORLD FOREX 254.'
       :'Open your browser menu and choose “Install app” or “Add to Home Screen”.';
     if(action)action.textContent='Got it';
     promptElement.classList.add('is-instructions');
@@ -2175,31 +2174,46 @@ window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.c
     if(promptElement)return promptElement;
     promptElement=document.createElement('aside');
     promptElement.className='wf-install-prompt';
-    promptElement.setAttribute('role','dialog');
+    promptElement.setAttribute('role','region');
     promptElement.setAttribute('aria-label','Install WORLD FOREX 254');
-    promptElement.innerHTML='<div class="wf-install-icon" aria-hidden="true"><span>WF</span></div><div class="wf-install-content"><strong class="wf-install-title">Install WORLD FOREX 254</strong><p class="wf-install-copy">Install the app for quicker access from your home screen.</p><div class="wf-install-actions"><button type="button" class="wf-install-dismiss">Cancel</button><button type="button" class="wf-install-action">Install app</button></div></div>';
-    document.body.appendChild(promptElement);
-    promptElement.querySelector('.wf-install-dismiss').addEventListener('click',closePrompt);
+    promptElement.innerHTML='<img class="wf-install-icon" src="/branding/logo/logo.jpg" alt="WORLD FOREX 254 logo"><div class="wf-install-content"><strong class="wf-install-title">Install WORLD FOREX 254</strong><p class="wf-install-copy">Faster access, quick market-signal insights, and a smoother trading workspace.</p><div class="wf-install-actions"><button type="button" class="wf-install-dismiss">Not now</button><button type="button" class="wf-install-action">Install app</button></div></div><button type="button" class="wf-install-close" aria-label="Close install invitation">×</button>';
+    const tradePanel=document.querySelector('.trade-panel');
+    const tradeButtons=tradePanel?.querySelector('.trade-buttons');
+    if(tradePanel)tradePanel.insertBefore(promptElement,tradeButtons||tradePanel.firstChild);
+    else (document.querySelector('#home-page')||document.body).prepend(promptElement);
+    promptElement.querySelector('.wf-install-dismiss').addEventListener('click',()=>closePrompt(true));
+    promptElement.querySelector('.wf-install-close').addEventListener('click',()=>closePrompt(true));
     promptElement.querySelector('.wf-install-action').addEventListener('click',async()=>{
-      if(instructionsVisible){closePrompt();return;}
+      if(instructionsVisible){closePrompt(true);return;}
       if(installPromptEvent){
         const promptEvent=installPromptEvent;
         installPromptEvent=null;
-        closePrompt();
         try{
           await promptEvent.prompt();
-          await promptEvent.userChoice;
-        }catch(error){console.warn('App installation prompt was not completed:',error);}
+          const choice=await promptEvent.userChoice;
+          if(choice?.outcome==='accepted')closePrompt(false);
+          else closePrompt(true);
+        }catch(error){
+          console.warn('App installation prompt was not completed:',error);
+          showInstructions();
+        }
       }else showInstructions();
     });
     return promptElement;
   }
   function displayPrompt(){
-    if(isStandalone()||document.visibilityState!=='visible')return;
+    if(isStandalone()||document.visibilityState!=='visible'||isSnoozed()||dismissedThisPage)return;
+    if(typeof tradeInProgress!=='undefined'&&tradeInProgress){
+      schedulePrompt(2500);
+      return;
+    }
     createPrompt();
-    window.setTimeout(()=>{
-      if(!isStandalone()&&document.visibilityState==='visible')promptElement.classList.add('is-visible');
-    },850);
+    promptElement.classList.add('is-visible');
+  }
+  function schedulePrompt(delay=35000){
+    if(promptTimer)window.clearTimeout(promptTimer);
+    if(isStandalone()||isSnoozed()||dismissedThisPage)return;
+    promptTimer=window.setTimeout(displayPrompt,delay);
   }
   window.addEventListener('beforeinstallprompt',event=>{
     event.preventDefault();
@@ -2209,11 +2223,21 @@ window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.c
   });
   window.addEventListener('appinstalled',()=>{
     installPromptEvent=null;
-    closePrompt();
+    dismissedThisPage=true;
+    closePrompt(false);
   });
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',displayPrompt,{once:true});
-  else displayPrompt();
+  window.addEventListener('wf-trade-finished',()=>{
+    if(firstTradeTriggerUsed||promptElement?.classList.contains('is-visible'))return;
+    firstTradeTriggerUsed=true;
+    schedulePrompt(4000);
+  });
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>schedulePrompt(35000),{once:true});
+  else schedulePrompt(35000);
   window.addEventListener('pageshow',()=>{
-    if(!isStandalone())displayPrompt();
+    if(!isStandalone()&&!isSnoozed()&&!dismissedThisPage)schedulePrompt(35000);
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible'&&!isStandalone()&&!isSnoozed()&&!dismissedThisPage)schedulePrompt(35000);
+    else if(promptTimer){window.clearTimeout(promptTimer);promptTimer=null;}
   });
 })();
