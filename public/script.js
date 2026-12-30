@@ -2211,7 +2211,7 @@ window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.c
     createPrompt();
     promptElement.classList.add('is-visible');
   }
-  function schedulePrompt(delay=35000){
+  function schedulePrompt(delay=30000){
     if(promptTimer)window.clearTimeout(promptTimer);
     if(isStandalone()||isSnoozed()||dismissedThisPage)return;
     promptTimer=window.setTimeout(displayPrompt,delay);
@@ -2232,10 +2232,10 @@ window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.c
     firstTradeTriggerUsed=true;
     schedulePrompt(4000);
   });
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>schedulePrompt(35000),{once:true});
-  else schedulePrompt(35000);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>schedulePrompt(30000),{once:true});
+  else schedulePrompt(30000);
   window.addEventListener('pageshow',()=>{
-    if(!isStandalone()&&!isSnoozed()&&!dismissedThisPage)schedulePrompt(35000);
+    if(!isStandalone()&&!isSnoozed()&&!dismissedThisPage)schedulePrompt(30000);
   });
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible'&&!isStandalone()&&!isSnoozed()&&!dismissedThisPage)schedulePrompt(35000);
