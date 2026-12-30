@@ -448,10 +448,10 @@ function friendlyAuthError(error,mode=authMode){
 }
 function validateRegistrationFields(){
  clearAuthFieldErrors();
- const name=$('display-name').value.trim(),digits=$('phone-number').value.replace(/\D/g,'');
+ const name=$('display-name').value.trim();
  const email=$('email').value.trim(),password=$('password').value,confirm=$('confirm-password').value;
  if(!name){showAuthFieldError('display-name','Enter your full name.');return false}
- if(!/^[17]\d{8}$/.test(digits)){showAuthFieldError('phone-number','Enter a valid Kenyan mobile number after +254.');return false}
+ try{normalizeKenyanPhone($('phone-number').value)}catch(error){showAuthFieldError('phone-number','Enter a valid Kenyan mobile number, such as 0712 345 678 or 0112 345 678.');return false}
  if(!email||!/^\S+@\S+\.\S+$/.test(email)){showAuthFieldError('email','Enter a valid email address, for example name@example.com.');return false}
  if(password.length<8){showAuthFieldError('password','Use at least 8 characters for your password.');return false}
  if(password!==confirm){showAuthFieldError('confirm-password','These passwords do not match. Check and try again.');return false}
@@ -508,14 +508,14 @@ $('auth-form').onsubmit=async e=>{
    $('auth-message').textContent='Your password has been reset successfully. You can now use your new password to log in.';
   }else if(authMode==='register'){
    const fullName=$('display-name').value.trim();
-   const digits=$('phone-number').value.replace(/\D/g,'');
+   let phoneE164;
    if(!fullName)throw Error('Enter your full name.');
-   if(!/^[17]\d{8}$/.test(digits))throw Error('Enter a valid Kenyan phone number after +254.');
+   try{phoneE164=normalizeKenyanPhone($('phone-number').value)}catch(error){throw Error('Enter a valid Kenyan mobile number, such as 0712 345 678 or 0112 345 678.')}
    if(password.length<8)throw Error('Password must contain at least 8 characters.');
    if(password!==$('confirm-password').value)throw Error('Your passwords do not match.');
    if(!$('terms-accepted').checked)throw Error('Please agree to the Terms & Community Rules.');
    const {data,error}=await supabase.auth.signUp({email,password,options:{data:{
-    display_name:fullName,phone_e164:$('phone-country-code').value+digits,referral_source:$('referral-source').value||null,referral_code:pendingReferralCode||null
+    display_name:fullName,phone_e164:phoneE164,referral_source:$('referral-source').value||null,referral_code:pendingReferralCode||null
    }}});
    if(error)throw error;
    pendingReferralCode='';try{sessionStorage.removeItem('cm_referral_code')}catch(e){}
