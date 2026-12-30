@@ -10,19 +10,16 @@
   "orientation": "portrait-primary",
   "background_color": "#0B111D",
   "theme_color": "#0B111D",
-  "categories": ["finance", "business"],
+  "categories": [
+    "finance",
+    "business"
+  ],
   "icons": [
     {
-      "src": "/branding/pwa-icon.svg",
+      "src": "/branding/logo/logo.jpg",
       "sizes": "any",
-      "type": "image/svg+xml",
+      "type": "image/jpeg",
       "purpose": "any"
-    },
-    {
-      "src": "/branding/pwa-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
     }
   ]
 }
