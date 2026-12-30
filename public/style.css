@@ -4218,35 +4218,42 @@ body.light.admin-mode .admin-console-head .admin-console-actions #admin-logout{
 }
 @keyframes wf-loader-backlight{0%,100%{opacity:.62;transform:translate(-50%,-68%) scale(.94)}50%{opacity:1;transform:translate(-50%,-68%) scale(1.06)}}
 @keyframes wf-loader-progress{0%{transform:translateX(0);opacity:.7}50%{opacity:1}100%{transform:translateX(340%);opacity:.76}}
-/* Compact installation invitation — returns on a later refresh if dismissed. */
+/* Compact, in-flow PWA invitation: never overlays the trading controls or trade notifications. */
 .wf-install-prompt{
-  position:fixed;z-index:100500;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));
-  width:min(440px,calc(100vw - 28px));display:flex;align-items:center;gap:12px;
-  padding:13px 14px;border:1px solid rgba(91,119,139,.32);border-radius:13px;
+  position:relative;display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:10px;
+  width:min(100%,560px);max-height:0;overflow:hidden;margin:0 auto;
+  padding:0 12px;border:0;border-radius:11px;
   background:linear-gradient(145deg,#142130 0%,#0D1723 100%);color:#F3F6FA;
-  box-shadow:0 18px 55px rgba(0,0,0,.42),0 1px 0 rgba(255,255,255,.035) inset;
-  opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,14px) scale(.985);
-  transition:opacity .24s ease,transform .24s ease,visibility .24s ease;
+  box-shadow:0 10px 26px rgba(0,0,0,.24);
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px);
+  transition:max-height .32s ease,margin .32s ease,padding .32s ease,opacity .24s ease,transform .32s ease,visibility .24s ease,border-color .24s ease;
 }
-.wf-install-prompt.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0) scale(1)}
+.wf-install-prompt.is-visible{
+  max-height:190px;margin:0 0 12px;padding:11px 36px 11px 11px;
+  border:1px solid rgba(91,119,139,.32);opacity:1;visibility:visible;
+  pointer-events:auto;transform:translateY(0);
+}
 .wf-install-icon{
-  width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;
-  border:1px solid rgba(38,166,154,.28);border-radius:10px;
-  background:radial-gradient(circle at 30% 20%,rgba(38,166,154,.2),transparent 72%),#101D29;
-  box-shadow:0 0 22px rgba(38,166,154,.1);
+  width:38px;height:38px;display:block;object-fit:cover;flex:0 0 38px;
+  border:1px solid rgba(255,255,255,.12);border-radius:9px;
+  box-shadow:0 0 18px rgba(38,166,154,.12);
 }
-.wf-install-icon span{font-size:12px;font-weight:800;letter-spacing:-.04em;color:#39B5A7}
-.wf-install-content{min-width:0;flex:1}
-.wf-install-title{display:block;font-size:12px;font-weight:700;letter-spacing:.005em}
-.wf-install-copy{margin:4px 0 9px;color:#91A2B3;font-size:10px;line-height:1.45}
-.wf-install-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px}
-.wf-install-actions button{min-height:31px;padding:0 11px;border-radius:6px;font-size:10px;font-weight:700}
-.wf-install-dismiss{border:1px solid #344454;background:transparent;color:#A9B6C3}
-.wf-install-action{border:1px solid #218F86;background:#26A69A;color:#061B1A}
-.wf-install-prompt.is-instructions .wf-install-copy{font-size:10px;line-height:1.55}
+.wf-install-content{min-width:0}
+.wf-install-title{display:block;font-size:11px;font-weight:800;letter-spacing:.005em;padding-right:2px}
+.wf-install-copy{margin:3px 0 7px;color:#AAB8C6;font-size:10px;line-height:1.4}
+.wf-install-actions{display:flex;justify-content:flex-start;align-items:center;gap:13px}
+.wf-install-actions button{min-height:29px;padding:0 12px;border-radius:6px;font-size:10px;font-weight:800}
+.wf-install-dismiss{border:0!important;background:transparent!important;color:#AAB8C6!important;padding-left:0!important;padding-right:2px!important}
+.wf-install-action{border:1px solid #2563EB;background:#2563EB;color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.22)}
+.wf-install-close{
+  position:absolute;top:6px;right:7px;width:25px;height:25px;padding:0;
+  border:0;background:transparent;color:#9AA9B8;font-size:21px;line-height:1;
+}
+.wf-install-prompt.is-instructions{max-height:210px}
+.wf-install-prompt.is-instructions .wf-install-copy{font-size:10px;line-height:1.5}
 @media(min-width:700px){
- .wf-install-prompt{left:auto;right:24px;bottom:24px;transform:translateY(14px) scale(.985)}
- .wf-install-prompt.is-visible{transform:translateY(0) scale(1)}
+ .wf-install-prompt{max-width:560px}
+ .wf-install-prompt.is-visible{margin-bottom:14px}
 }
 @media(prefers-reduced-motion:reduce){
  .brand-loading-logo,.brand-loading-content::before{animation:none}
@@ -4254,3 +4261,19 @@ body.light.admin-mode .admin-console-head .admin-console-actions #admin-logout{
  .wf-install-prompt{transition:none}
 }
 
+
+/* Keep the complete account balance readable on narrow terminal headers. */
+.terminal-header-financial .terminal-balance{min-width:0;overflow:visible}
+.terminal-header-financial #wallet{
+  min-width:0;max-width:none;overflow:visible;text-overflow:clip;white-space:nowrap;
+  font-size:clamp(10px,2.9vw,12px)!important;letter-spacing:-.35px!important;
+  line-height:1.25!important;font-variant-numeric:tabular-nums;
+}
+@media(max-width:390px){
+ .terminal-header-financial{grid-template-columns:minmax(0,1.3fr) minmax(0,1.05fr) auto 52px!important;column-gap:5px!important}
+ .terminal-header-financial #wallet{font-size:clamp(9px,2.8vw,11px)!important;letter-spacing:-.45px!important}
+}
+@media(max-width:350px){
+ .terminal-header-financial{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) auto 48px!important;column-gap:4px!important}
+ .terminal-header-financial #wallet{font-size:9px!important;letter-spacing:-.5px!important}
+}
