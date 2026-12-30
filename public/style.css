@@ -1300,6 +1300,9 @@ body.admin-mode .subpage-head{display:none!important}
 body.admin-mode .subpage-content{padding:0;background:transparent;border:0;box-shadow:none}
 .admin-console-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:0 0 20px;padding:19px;border:1px solid #34445a;border-radius:13px;background:linear-gradient(130deg,#14243a,#111a28 65%,#101722)}
 .admin-console-head h2{margin:0 0 6px;color:#f5f7fb;font-size:24px}
+.admin-payments-title{display:inline-block;white-space:nowrap;clip-path:inset(0 0 0 100%);animation:adminPaymentsType 1.8s steps(15,end) 2.4s forwards}
+@keyframes adminPaymentsType{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@media(prefers-reduced-motion:reduce){.admin-payments-title{clip-path:none;animation:none}}
 .admin-console-head span{color:#a7b6c8;font-size:11px;overflow-wrap:anywhere}
 .admin-console-head button{flex:0 0 auto;padding:10px 14px;border:1px solid #52647a;border-radius:7px;background:#25364b;color:#f3f7fc;font-size:11px;font-weight:800}
 .admin-dashboard{gap:14px}
