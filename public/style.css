@@ -4169,3 +4169,88 @@ body.light.admin-mode .admin-console-head .admin-console-actions #admin-logout{
   min-height:29px;height:29px;padding:0 8px;font-size:9px;
  }
 }
+
+
+/* WORLD FOREX 254 — cohesive teal/coral loading identity */
+.brand-loading-screen{
+  background:
+    radial-gradient(ellipse 42% 34% at 50% 43%,rgba(38,166,154,.105) 0%,rgba(38,166,154,.035) 44%,transparent 76%),
+    radial-gradient(ellipse 70% 58% at 50% 48%,rgba(16,26,42,.16) 0%,transparent 75%),
+    linear-gradient(145deg,#101A2A 0%,#0B111D 52%,#090F19 100%);
+}
+.brand-loading-content{isolation:isolate}
+.brand-loading-logo{
+  position:relative;z-index:0;
+  filter:drop-shadow(0 5px 13px rgba(0,0,0,.2));
+  animation:wf-loader-breathe 3.8s ease-in-out infinite;
+}
+.brand-loading-content::before{
+  content:"";position:absolute;z-index:-1;top:50%;left:50%;
+  width:clamp(150px,43vw,190px);aspect-ratio:1;transform:translate(-50%,-68%);
+  border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(38,166,154,.17) 0%,rgba(38,166,154,.07) 39%,transparent 72%);
+  filter:blur(8px);animation:wf-loader-backlight 4.2s ease-in-out infinite;
+}
+.brand-loading-identity h1{
+  letter-spacing:.025em;
+}
+.brand-loading-identity h1 span{
+  color:#26A69A;font-weight:550;letter-spacing:.015em;
+}
+.brand-loading-progress{
+  height:2px;margin-bottom:15px;background:#1B2A36;
+  box-shadow:0 0 0 1px rgba(255,255,255,.018) inset,0 2px 10px rgba(0,0,0,.2);
+}
+.brand-loading-progress span{
+  width:42%;left:-42%;
+  background:linear-gradient(90deg,#26A69A 0%,#46B8A8 58%,#EF5350 100%);
+  box-shadow:0 0 8px rgba(38,166,154,.48),0 0 13px rgba(239,83,80,.18);
+  animation:wf-loader-progress 1.8s cubic-bezier(.45,.05,.35,.95) infinite;
+}
+.brand-loading-status{
+  min-height:18px;color:rgba(151,169,184,.72);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+  font-size:9px;font-weight:500;letter-spacing:.085em;line-height:1.6;
+}
+@keyframes wf-loader-breathe{
+  0%,100%{filter:drop-shadow(0 5px 13px rgba(0,0,0,.2)) drop-shadow(0 0 8px rgba(38,166,154,.08));transform:translateY(0)}
+  50%{filter:drop-shadow(0 5px 13px rgba(0,0,0,.2)) drop-shadow(0 0 15px rgba(38,166,154,.18));transform:translateY(-2px)}
+}
+@keyframes wf-loader-backlight{0%,100%{opacity:.62;transform:translate(-50%,-68%) scale(.94)}50%{opacity:1;transform:translate(-50%,-68%) scale(1.06)}}
+@keyframes wf-loader-progress{0%{transform:translateX(0);opacity:.7}50%{opacity:1}100%{transform:translateX(340%);opacity:.76}}
+/* Compact installation invitation — returns on a later refresh if dismissed. */
+.wf-install-prompt{
+  position:fixed;z-index:100500;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));
+  width:min(440px,calc(100vw - 28px));display:flex;align-items:center;gap:12px;
+  padding:13px 14px;border:1px solid rgba(91,119,139,.32);border-radius:13px;
+  background:linear-gradient(145deg,#142130 0%,#0D1723 100%);color:#F3F6FA;
+  box-shadow:0 18px 55px rgba(0,0,0,.42),0 1px 0 rgba(255,255,255,.035) inset;
+  opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,14px) scale(.985);
+  transition:opacity .24s ease,transform .24s ease,visibility .24s ease;
+}
+.wf-install-prompt.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0) scale(1)}
+.wf-install-icon{
+  width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;
+  border:1px solid rgba(38,166,154,.28);border-radius:10px;
+  background:radial-gradient(circle at 30% 20%,rgba(38,166,154,.2),transparent 72%),#101D29;
+  box-shadow:0 0 22px rgba(38,166,154,.1);
+}
+.wf-install-icon span{font-size:12px;font-weight:800;letter-spacing:-.04em;color:#39B5A7}
+.wf-install-content{min-width:0;flex:1}
+.wf-install-title{display:block;font-size:12px;font-weight:700;letter-spacing:.005em}
+.wf-install-copy{margin:4px 0 9px;color:#91A2B3;font-size:10px;line-height:1.45}
+.wf-install-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.wf-install-actions button{min-height:31px;padding:0 11px;border-radius:6px;font-size:10px;font-weight:700}
+.wf-install-dismiss{border:1px solid #344454;background:transparent;color:#A9B6C3}
+.wf-install-action{border:1px solid #218F86;background:#26A69A;color:#061B1A}
+.wf-install-prompt.is-instructions .wf-install-copy{font-size:10px;line-height:1.55}
+@media(min-width:700px){
+ .wf-install-prompt{left:auto;right:24px;bottom:24px;transform:translateY(14px) scale(.985)}
+ .wf-install-prompt.is-visible{transform:translateY(0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+ .brand-loading-logo,.brand-loading-content::before{animation:none}
+ .brand-loading-progress span{animation:none;left:0;width:100%;opacity:.85}
+ .wf-install-prompt{transition:none}
+}
+
