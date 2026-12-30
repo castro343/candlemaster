@@ -1311,6 +1311,12 @@ body.admin-mode .subpage-content{padding:0;background:transparent;border:0;box-s
 @keyframes adminPaymentsOrange{from{background-position:0 50%}to{background-position:100% 50%}}
 @keyframes adminPaymentsCursor{0%,100%{border-right-color:#F59E0B}50%{border-right-color:transparent}}
 @media(prefers-reduced-motion:reduce){.admin-payments-title{max-width:none;overflow:visible;border-right:0;animation:none}}
+.admin-console-head>div:first-child>span{
+ display:block;position:static;max-width:none;overflow:visible;white-space:normal;
+ margin-top:2px;color:#a7b6c8!important;font-size:11px;line-height:1.4;
+ background:none!important;-webkit-text-fill-color:currentColor!important;
+ border:0!important;animation:none!important;transform:none!important;clip-path:none!important;
+}
 .admin-console-head span{color:#a7b6c8;font-size:11px;overflow-wrap:anywhere}
 .admin-console-head button{flex:0 0 auto;padding:10px 14px;border:1px solid #52647a;border-radius:7px;background:#25364b;color:#f3f7fc;font-size:11px;font-weight:800}
 .admin-dashboard{gap:14px}
