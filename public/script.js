@@ -2131,7 +2131,8 @@ window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.c
     ||window.matchMedia('(display-mode: fullscreen)').matches
     ||window.navigator.standalone===true;
   const SNOOZE_KEY='wf-install-snooze-until';
-  const SNOOZE_MS=7*24*60*60*1000;
+  const SNOOZE_MS=30*24*60*60*1000;
+  const AUTO_HIDE_MS=9000;
   let installPromptEvent=null;
   let promptElement=null;
   let instructionsVisible=false;
@@ -2178,10 +2179,7 @@ window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.c
     promptElement.setAttribute('role','region');
     promptElement.setAttribute('aria-label','Install WORLD FOREX 254');
     promptElement.innerHTML='<img class="wf-install-icon" src="/branding/logo/logo.jpg" alt="WORLD FOREX 254 logo"><div class="wf-install-content"><strong class="wf-install-title">Install WORLD FOREX 254</strong><p class="wf-install-copy">Faster access, quick market-signal insights, and a smoother trading workspace.</p><div class="wf-install-actions"><button type="button" class="wf-install-dismiss">Not now</button><button type="button" class="wf-install-action">Install app</button></div></div><button type="button" class="wf-install-close" aria-label="Close install invitation">×</button>';
-    const tradePanel=document.querySelector('.trade-panel');
-    const tradeButtons=tradePanel?.querySelector('.trade-buttons');
-    if(tradePanel)tradePanel.insertBefore(promptElement,tradeButtons||tradePanel.firstChild);
-    else (document.querySelector('#home-page')||document.body).prepend(promptElement);
+    document.body.appendChild(promptElement);
     promptElement.querySelector('.wf-install-dismiss').addEventListener('click',()=>closePrompt(true));
     promptElement.querySelector('.wf-install-close').addEventListener('click',()=>closePrompt(true));
     promptElement.querySelector('.wf-install-action').addEventListener('click',async()=>{
@@ -2210,6 +2208,8 @@ window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.c
     }
     createPrompt();
     promptElement.classList.add('is-visible');
+    if(promptTimer)window.clearTimeout(promptTimer);
+    promptTimer=window.setTimeout(()=>closePrompt(false),AUTO_HIDE_MS);
   }
   function schedulePrompt(delay=30000){
     if(promptTimer)window.clearTimeout(promptTimer);
@@ -2227,18 +2227,13 @@ window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.c
     dismissedThisPage=true;
     closePrompt(false);
   });
-  window.addEventListener('wf-trade-finished',()=>{
-    if(firstTradeTriggerUsed||promptElement?.classList.contains('is-visible'))return;
-    firstTradeTriggerUsed=true;
-    schedulePrompt(4000);
-  });
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>schedulePrompt(30000),{once:true});
-  else schedulePrompt(30000);
-  window.addEventListener('pageshow',()=>{
-    if(!isStandalone()&&!isSnoozed()&&!dismissedThisPage)schedulePrompt(30000);
+  const queueWelcomePrompt=()=>schedulePrompt(1400);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',queueWelcomePrompt,{once:true});
+  else queueWelcomePrompt();
+  window.addEventListener('pageshow',event=>{
+    if(event.persisted&&!isStandalone()&&!isSnoozed()&&!dismissedThisPage)schedulePrompt(900);
   });
   document.addEventListener('visibilitychange',()=>{
-    if(document.visibilityState==='visible'&&!isStandalone()&&!isSnoozed()&&!dismissedThisPage)schedulePrompt(35000);
-    else if(promptTimer){window.clearTimeout(promptTimer);promptTimer=null;}
+    if(document.visibilityState==='hidden'&&promptTimer){window.clearTimeout(promptTimer);promptTimer=null;}
   });
 })();
