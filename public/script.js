@@ -2135,12 +2135,8 @@ window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.c
   const AUTO_HIDE_MS=9000;
   let installPromptEvent=null;
   let promptElement=null;
-  let instructionsVisible=false;
   let dismissedThisPage=false;
   let promptTimer=null;
-  let firstTradeTriggerUsed=false;
-  const isAppleMobile=/iphone|ipad|ipod/i.test(navigator.userAgent)
-    ||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const isSnoozed=()=>{
     try{return Number(localStorage.getItem(SNOOZE_KEY)||0)>Date.now();}
     catch{return false;}
@@ -2161,79 +2157,64 @@ window.setInterval(()=>{syncTradeButton();if(session&&$('home-page').classList.c
     if(snooze)rememberDismissal();
     if(promptElement)promptElement.classList.remove('is-visible');
   }
-  function showInstructions(){
-    if(!promptElement)return;
-    instructionsVisible=true;
-    const copy=promptElement.querySelector('.wf-install-copy');
-    const action=promptElement.querySelector('.wf-install-action');
-    if(copy)copy.textContent=isAppleMobile
-      ?'Tap Share in Safari, then choose “Add to Home Screen” to install WORLD FOREX 254.'
-      :'Open your browser menu and choose “Install app” or “Add to Home Screen”.';
-    if(action)action.textContent='Got it';
-    promptElement.classList.add('is-instructions');
-  }
   function createPrompt(){
     if(promptElement)return promptElement;
     promptElement=document.createElement('aside');
     promptElement.className='wf-install-prompt';
     promptElement.setAttribute('role','region');
     promptElement.setAttribute('aria-label','Install WORLD FOREX 254');
-    promptElement.innerHTML='<img class="wf-install-icon" src="/branding/logo/logo.jpg" alt="WORLD FOREX 254 logo"><div class="wf-install-content"><strong class="wf-install-title">Install WORLD FOREX 254</strong><p class="wf-install-copy">Faster access, quick market-signal insights, and a smoother trading workspace.</p><div class="wf-install-actions"><button type="button" class="wf-install-dismiss">Not now</button><button type="button" class="wf-install-action">Install app</button></div></div><button type="button" class="wf-install-close" aria-label="Close install invitation">×</button>';
+    promptElement.innerHTML='<img class="wf-install-icon" src="/branding/logo/logo.jpg" alt="WORLD FOREX 254 logo"><div class="wf-install-content"><strong class="wf-install-title">Install WORLD FOREX 254</strong><p class="wf-install-copy">Install the app for faster access and a smoother trading workspace.</p><div class="wf-install-actions"><button type="button" class="wf-install-dismiss">Not now</button><button type="button" class="wf-install-action">Install app</button></div></div><button type="button" class="wf-install-close" aria-label="Close install invitation">×</button>';
     document.body.appendChild(promptElement);
     promptElement.querySelector('.wf-install-dismiss').addEventListener('click',()=>closePrompt(true));
     promptElement.querySelector('.wf-install-close').addEventListener('click',()=>closePrompt(true));
     promptElement.querySelector('.wf-install-action').addEventListener('click',async()=>{
-      if(instructionsVisible){closePrompt(true);return;}
-      if(installPromptEvent){
-        const promptEvent=installPromptEvent;
-        installPromptEvent=null;
-        try{
-          await promptEvent.prompt();
-          const choice=await promptEvent.userChoice;
-          if(choice?.outcome==='accepted')closePrompt(false);
-          else closePrompt(true);
-        }catch(error){
-          console.warn('App installation prompt was not completed:',error);
-          showInstructions();
-        }
-      }else showInstructions();
+      if(!installPromptEvent)return;
+      const nativePrompt=installPromptEvent;
+      installPromptEvent=null;
+      try{
+        await nativePrompt.prompt();
+        const choice=await nativePrompt.userChoice;
+        if(choice?.outcome==='accepted')closePrompt(false);
+        else closePrompt(true);
+      }catch(error){
+        console.warn('Native app installation prompt failed:',error);
+        closePrompt(false);
+      }
     });
     return promptElement;
   }
   function displayPrompt(){
-    if(isStandalone()||document.visibilityState!=='visible'||isSnoozed()||dismissedThisPage)return;
+    promptTimer=null;
+    if(!installPromptEvent||isStandalone()||document.visibilityState!=='visible'||isSnoozed()||dismissedThisPage)return;
     if(typeof tradeInProgress!=='undefined'&&tradeInProgress){
       schedulePrompt(2500);
       return;
     }
     createPrompt();
     promptElement.classList.add('is-visible');
-    if(promptTimer)window.clearTimeout(promptTimer);
+    promptElement.querySelector('.wf-install-action').disabled=false;
     promptTimer=window.setTimeout(()=>closePrompt(false),AUTO_HIDE_MS);
   }
-  function schedulePrompt(delay=30000){
+  function schedulePrompt(delay=1200){
     if(promptTimer)window.clearTimeout(promptTimer);
-    if(isStandalone()||isSnoozed()||dismissedThisPage)return;
+    if(!installPromptEvent||isStandalone()||isSnoozed()||dismissedThisPage)return;
     promptTimer=window.setTimeout(displayPrompt,delay);
   }
   window.addEventListener('beforeinstallprompt',event=>{
     event.preventDefault();
     installPromptEvent=event;
-    const action=promptElement?.querySelector('.wf-install-action');
-    if(action&&!instructionsVisible)action.textContent='Install app';
+    schedulePrompt(1200);
   });
   window.addEventListener('appinstalled',()=>{
     installPromptEvent=null;
     dismissedThisPage=true;
     closePrompt(false);
   });
-  const queueWelcomePrompt=()=>schedulePrompt(1400);
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',queueWelcomePrompt,{once:true});
-  else queueWelcomePrompt();
   window.addEventListener('pageshow',event=>{
-    if(event.persisted&&!isStandalone()&&!isSnoozed()&&!dismissedThisPage)schedulePrompt(900);
+    if(event.persisted&&installPromptEvent&&!isStandalone()&&!isSnoozed()&&!dismissedThisPage)schedulePrompt(500);
   });
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='hidden'&&promptTimer){window.clearTimeout(promptTimer);promptTimer=null;}
+    else if(document.visibilityState==='visible'&&installPromptEvent)schedulePrompt(500);
   });
 })();
