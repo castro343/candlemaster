@@ -4267,3 +4267,57 @@ body.light.admin-mode .admin-console-head .admin-console-actions #admin-logout{
  .terminal-header-financial{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) auto 48px!important;column-gap:4px!important}
  .terminal-header-financial #wallet{font-size:9px!important;letter-spacing:-.5px!important}
 }
+
+
+/* WORLD FOREX 254 — private AI Analyst workspace */
+.admin-analyst-page{gap:14px}
+.admin-analyst-page .admin-console-head h2{margin:3px 0 5px;font-size:clamp(20px,3vw,27px);font-weight:800;letter-spacing:-.035em;color:#F4F7FC}
+.admin-analyst-page .admin-console-head>div:first-child>span{display:block;color:#94A3B8;font-size:11px}
+.admin-analyst-page .admin-analyst-privacy{border-color:rgba(37,99,235,.35);background:linear-gradient(145deg,#14243A,#121C2B)}
+.admin-analyst-privacy strong{display:block;color:#DCE8FF;font-size:12px}
+.admin-analyst-privacy p{margin:5px 0 0}
+.admin-analyst-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.admin-analyst-stat-grid .admin-stat{min-height:100px;background:#141D2D;border-color:#303E52;box-shadow:0 7px 20px rgba(0,0,0,.12)}
+.admin-analyst-stat-grid .admin-stat strong{font-size:clamp(17px,2.4vw,23px);font-variant-numeric:tabular-nums}
+.admin-analyst-stat-grid .admin-stat span{display:block;margin-top:5px;color:#8E9DB0;font-size:10px;line-height:1.4}
+.admin-analyst-data-line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:0 2px;color:#91A0B4;font-size:10px}
+.admin-analyst-chat{display:grid;gap:14px}
+.admin-analyst-chat .admin-section-head{align-items:flex-start}
+.admin-analyst-chat .admin-section-head p{margin:5px 0 0}
+.admin-analyst-prompts{display:flex;flex-wrap:wrap;gap:7px}
+.admin-analyst-prompts button{min-height:32px;padding:7px 10px;border:1px solid #35465D;border-radius:7px;background:#19283D;color:#D7E4F6;font-size:10px;font-weight:650}
+.admin-analyst-prompts button:hover{border-color:#4C78C6;background:#203653}
+.admin-analyst-question-label{margin-bottom:-9px;color:#91A3BA;font-size:9px;font-weight:800;letter-spacing:.1em}
+.admin-analyst-chat textarea{width:100%;min-height:86px;padding:12px;border:1px solid #36465C;border-radius:9px;background:#0E1725;color:#EDF3FC;font:inherit;font-size:12px;line-height:1.55;resize:vertical;outline:none}
+.admin-analyst-chat textarea:focus{border-color:#3979F6;box-shadow:0 0 0 3px rgba(37,99,235,.13)}
+.admin-analyst-actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.admin-analyst-actions button{min-height:34px;padding:0 12px;border:1px solid #34465E;border-radius:7px;background:#19283D;color:#DCE7F5;font-size:10px;font-weight:750}
+.admin-analyst-actions #ai-analyst-ask{border-color:#2563EB;background:#2563EB;color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.18)}
+.admin-analyst-actions button:disabled{opacity:.42;cursor:not-allowed}
+.admin-analyst-answer{min-height:150px;padding:16px;border:1px solid #34445A;border-radius:9px;background:#0D1624;color:#E5EDF8;font-size:12px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.admin-analyst-meta{color:#8191A6;font-size:10px}
+.admin-analyst-disclaimer h3{margin-bottom:7px}
+.admin-analyst-disclaimer p{margin:0}
+body.light.admin-mode .admin-analyst-page .admin-console-head h2{color:#172438}
+body.light.admin-mode .admin-analyst-page .admin-console-head>div:first-child>span{color:#64748B}
+body.light.admin-mode .admin-analyst-page .admin-analyst-privacy{background:#EFF5FF;border-color:#D5E3FC}
+body.light.admin-mode .admin-analyst-privacy strong{color:#1D3D70}
+body.light.admin-mode .admin-analyst-stat-grid .admin-stat{background:#fff;border-color:#D8E0EA;box-shadow:0 6px 18px rgba(25,42,70,.06)}
+body.light.admin-mode .admin-analyst-stat-grid .admin-stat span,
+body.light.admin-mode .admin-analyst-data-line{color:#64748B}
+body.light.admin-mode .admin-analyst-prompts button,
+body.light.admin-mode .admin-analyst-actions button{background:#F0F4FA;border-color:#D5DFEA;color:#334155}
+body.light.admin-mode .admin-analyst-actions #ai-analyst-ask{background:#2563EB;border-color:#2563EB;color:#fff}
+body.light.admin-mode .admin-analyst-chat textarea{background:#fff;border-color:#D2DCE8;color:#1F2937}
+body.light.admin-mode .admin-analyst-answer{background:#F7F9FC;border-color:#D8E0EA;color:#243247}
+body.admin-mode .admin-console-head .admin-console-actions #admin-open-analyst{background:#2563EB;border-color:#2563EB;color:#fff}
+body.light.admin-mode .admin-console-head .admin-console-actions #admin-open-analyst{background:#2563EB;border-color:#2563EB;color:#fff}
+@media(max-width:650px){
+ .admin-analyst-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .admin-analyst-stat-grid .admin-stat{min-height:92px;padding:12px}
+ .admin-analyst-data-line{align-items:flex-start;flex-direction:column;gap:4px}
+ .admin-analyst-chat .admin-section-head{flex-direction:column}
+ .admin-analyst-prompts button{flex:1 1 auto;text-align:left}
+ .admin-analyst-actions button{flex:1 1 auto}
+}
+@media(max-width:360px){.admin-analyst-stat-grid{grid-template-columns:1fr}}
