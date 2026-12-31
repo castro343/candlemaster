@@ -1589,12 +1589,13 @@ function renderAnalystReport(target,value){
  };
  labels.forEach((label,index)=>{
   const items=groups[label]||[];
-  if(!items.length)return;
   const section=document.createElement('section');section.className='analyst-report-section';
   const heading=document.createElement('h4');heading.textContent=label;section.appendChild(heading);
   const body=document.createElement('div');body.className='analyst-report-copy';
-  if(index===0){body.textContent=items.join(' ');}
-  else{const list=document.createElement('ul');items.forEach(item=>{const li=document.createElement('li');li.textContent=item;list.appendChild(li);});body.appendChild(list);}
+  if(items.length){
+   if(index===0){body.textContent=items.join(' ');}
+   else{const list=document.createElement('ul');items.forEach(item=>{const li=document.createElement('li');li.textContent=item;list.appendChild(li);});body.appendChild(list);}
+  }else{const p=document.createElement('p');p.textContent=index===2?'No figures were explicitly stated.':index===3?'No specific issue was explicitly identified.':index===4?'No specific action was explicitly recommended.':'No separate observations were provided.';body.appendChild(p);}
   section.appendChild(body);target.appendChild(section);
  });
  if(!target.children.length){const p=document.createElement('p');p.textContent=raw;target.appendChild(p);}
