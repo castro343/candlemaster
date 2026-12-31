@@ -2052,7 +2052,7 @@ async function loadAdminDashboard(){
    const search=String($('admin-deposit-search')?.value||'').trim().toLowerCase();
    const visible=customerDeposits.filter(x=>dateOf(x).getTime()>=start&&(!search||String(x.customer_name||'').toLowerCase().includes(search)));
    const totals=new Map();
-   visible.forEach(x=>{const key=customerIdentity(x);totals.set(key,(totals.get(key)||0)+Number(x.amount_kes||0));});
+   visible.forEach(x=>{const key=customerIdentity(x);totals.set(key,(totals.get(key)||0)+safeNumber(x.amount_kes));});
    const visibleIds=new Set(visible.map(x=>String(x.id)));
    root.querySelectorAll('[data-deposit-id]').forEach(row=>{
     row.hidden=!visibleIds.has(row.dataset.depositId);
@@ -2070,7 +2070,7 @@ async function loadAdminDashboard(){
   root.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{selectedRange=b.dataset.range;applyFilters()});
   $('admin-deposit-search').oninput=applyFilters;
   applyFilters();
-  $('admin-access-open')?.addEventListener('click',()=>openPage('admin-access'));$('admin-open-live-credit')?.addEventListener('click',()=>openPage('admin-live-credit'));$('admin-access-back')?.addEventListener('click',()=>openPage('admin'));$('admin-open-users')?.addEventListener('click',()=>openPage('admin-users'));$('admin-open-analyst')?.remove();const accountMenuButton=$('admin-account-menu'),accountDropdown=$('admin-account-dropdown');if(accountMenuButton&&accountDropdown){accountMenuButton.addEventListener('click',()=>{const open=accountDropdown.hidden;accountDropdown.hidden=!open;accountMenuButton.setAttribute('aria-expanded',String(open));});document.addEventListener('click',event=>{if(!event.target.closest('.admin-account-menu-wrap')){accountDropdown.hidden=true;accountMenuButton.setAttribute('aria-expanded','false');}});}initAdminOrb();const logoutButton=$('admin-logout');if(logoutButton)logoutButton.onclick=async()=>{await supabase.auth.signOut()};
+  $('admin-access-open')?.addEventListener('click',()=>openPage('admin-access'));$('admin-open-live-credit')?.addEventListener('click',()=>openPage('admin-live-credit'));$('admin-access-back')?.addEventListener('click',()=>openPage('admin'));$('admin-open-users')?.addEventListener('click',()=>openPage('admin-users'));$('admin-open-analyst')?.remove();if(!root.dataset.accountMenuBound){root.dataset.accountMenuBound='true';root.addEventListener('click',event=>{const target=event.target instanceof Element?event.target:null;if(!target)return;const accountButton=target.closest('#admin-account-menu');if(accountButton){event.preventDefault();event.stopPropagation();const dropdown=$('admin-account-dropdown');if(dropdown){const open=dropdown.hidden;dropdown.hidden=!open;accountButton.setAttribute('aria-expanded',String(open));}return;}});document.addEventListener('click',event=>{const target=event.target instanceof Element?event.target:null;if(target?.closest('.admin-account-menu-wrap'))return;const dropdown=$('admin-account-dropdown'),button=$('admin-account-menu');if(dropdown)dropdown.hidden=true;if(button)button.setAttribute('aria-expanded','false');});}initAdminOrb();const logoutButton=$('admin-logout');if(logoutButton)logoutButton.onclick=async()=>{await supabase.auth.signOut()};
  }catch(e){root.innerHTML='<div class="status-note">Administrator dashboard could not load: '+safe(e.message)+'</div>';}
 }
 async function openPage(id){
