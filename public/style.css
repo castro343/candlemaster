@@ -4464,3 +4464,56 @@ body.light.admin-mode .analyst-footnote{color:#718095}
  .analyst-workspace-head{gap:6px}
  .analyst-secure-label{font-size:6px}
 }
+
+/* WORLD FOREX 254 AI Analyst — obsidian, emerald, white, amber */
+body.admin-mode:has(.admin-analyst-page) #subpage-content{background:#090B0E!important;border:1px solid #1F2630!important;color:#F8FAFC!important}
+.admin-analyst-page{color:#F8FAFC!important}
+.admin-analyst-page .analyst-header{border-bottom-color:#1F2630!important}
+.admin-analyst-page .analyst-brand-mark{background:#12161C!important;border:1px solid #1F2630!important;color:#10B981!important}
+.admin-analyst-page .analyst-brand p{color:#A1AAB5!important}
+.admin-analyst-page .analyst-brand h2{color:#F8FAFC!important}
+.admin-analyst-page .analyst-connection{color:#F8FAFC!important}
+.admin-analyst-page .analyst-connection i,.admin-analyst-page .analyst-connection.is-online i,.admin-analyst-page .analyst-secure-label i{background:#10B981!important;box-shadow:0 0 0 3px rgba(16,185,129,.13)!important}
+.admin-analyst-page .analyst-connection.is-offline i{background:#F59E0B!important;box-shadow:0 0 0 3px rgba(245,158,11,.13)!important}
+.admin-analyst-page .analyst-icon-btn{background:#12161C!important;border-color:#1F2630!important;color:#F8FAFC!important}
+.admin-analyst-page .analyst-icon-btn:hover{border-color:#10B981!important;color:#10B981!important}
+.admin-analyst-page .analyst-metrics{gap:9px}
+.admin-analyst-page .analyst-metric{position:relative;min-height:100px;padding:13px 14px;background:#12161C!important;border:1px solid #1F2630!important;box-shadow:0 7px 18px rgba(0,0,0,.2)!important}
+.admin-analyst-page .analyst-metric:before{display:none!important;content:none!important}
+.admin-analyst-page .analyst-metric span{max-width:calc(100% - 65px);color:#A1AAB5!important}
+.admin-analyst-page .analyst-metric strong{color:#F8FAFC!important;font-variant-numeric:tabular-nums lining-nums!important}
+.admin-analyst-page .analyst-metric.metric-positive strong{color:#10B981!important}
+.admin-analyst-page .analyst-metric.metric-warning strong{color:#F59E0B!important}
+.admin-analyst-page .analyst-metric-badge{position:absolute;top:11px;right:11px;padding:4px 6px;border:1px solid #29313B;border-radius:5px;background:#171D25;color:#9BA6B2;font-size:7px;font-weight:800;letter-spacing:.06em;line-height:1}
+.admin-analyst-page .metric-positive .analyst-metric-badge{border-color:rgba(16,185,129,.28);background:rgba(16,185,129,.09);color:#10B981}
+.admin-analyst-page .metric-warning .analyst-metric-badge{border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.09);color:#F59E0B}
+.admin-analyst-page .analyst-metric small{color:#77818D!important}
+.admin-analyst-page .analyst-data-status{color:#89939F!important}
+.admin-analyst-page .analyst-workspace{background:#12161C!important;border:1px solid #1F2630!important;box-shadow:0 10px 26px rgba(0,0,0,.24)!important}
+.admin-analyst-page .analyst-kicker{color:#10B981!important}
+.admin-analyst-page .analyst-workspace-head h3{color:#F8FAFC!important}
+.admin-analyst-page .analyst-workspace-head p{color:#929DA9!important}
+.admin-analyst-page .analyst-secure-label{background:rgba(16,185,129,.07)!important;border-color:rgba(16,185,129,.25)!important;color:#10B981!important}
+.admin-analyst-page .analyst-topic-tabs{border-bottom-color:#1F2630!important}
+.admin-analyst-page .analyst-topic-tabs button{color:#A1AAB5!important}
+.admin-analyst-page .analyst-topic-tabs button:hover{background:rgba(16,185,129,.07)!important;color:#F8FAFC!important}
+.admin-analyst-page .analyst-topic-tabs button.active{border:1px solid #10B981!important;background:rgba(16,185,129,.14)!important;color:#10B981!important}
+.admin-analyst-page .analyst-composer textarea{background:#0A0D12!important;border:1px solid #1F2630!important;color:#F8FAFC!important}
+.admin-analyst-page .analyst-composer textarea:focus{border-color:#10B981!important;box-shadow:0 0 0 2px rgba(16,185,129,.14)!important}
+.admin-analyst-page .analyst-composer button{background:#10B981!important;border:1px solid #10B981!important;color:#05080A!important;box-shadow:0 0 16px rgba(16,185,129,.25)!important}
+.admin-analyst-page .analyst-composer button:hover{background:#34D399!important}
+.admin-analyst-page .analyst-composer button:disabled{opacity:.6!important}
+.admin-analyst-page .analyst-input-message{margin:-2px 2px 0;padding:8px 10px;border:1px solid rgba(245,158,11,.28);border-radius:7px;background:rgba(245,158,11,.07);color:#F59E0B;font-size:10px;line-height:1.45}
+.admin-analyst-page .analyst-response{background:#0D1116!important;border:1px solid #1F2630!important}
+.admin-analyst-page .analyst-response-top{background:#12161C!important;border-bottom-color:#1F2630!important}
+.admin-analyst-page .analyst-ai-mark{background:rgba(16,185,129,.1)!important;border-color:rgba(16,185,129,.32)!important;color:#10B981!important}
+.admin-analyst-page .analyst-response-top strong{color:#F8FAFC!important}
+.admin-analyst-page .analyst-voice-controls button{background:#1A212B!important;border:1px solid #2B3541!important;color:#F8FAFC!important}
+.admin-analyst-page .analyst-voice-controls button:first-child{color:#10B981!important}
+.admin-analyst-page .analyst-voice-controls button:hover{border-color:#10B981!important;color:#10B981!important}
+.admin-analyst-page .analyst-report-section h4{color:#10B981!important}
+.admin-analyst-page .analyst-report-copy{color:#D1D8E0!important}
+.admin-analyst-page .analyst-report-copy li::marker{color:#10B981!important}
+.admin-analyst-page .analyst-footnote{color:#89939F!important}
+.admin-analyst-page button:focus-visible,.admin-analyst-page textarea:focus-visible{outline:2px solid #10B981!important;outline-offset:2px}
+@media(max-width:720px){.admin-analyst-page .analyst-metric{min-height:84px;padding:11px}.admin-analyst-page .analyst-metric-badge{top:9px;right:9px;font-size:6px}.admin-analyst-page .analyst-metric span{max-width:calc(100% - 56px)}}
