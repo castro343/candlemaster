@@ -1543,17 +1543,18 @@ function renderAdminAnalystPage(){
  return '<div class="admin-dashboard admin-analyst-page">'+
  '<header class="analyst-header"><div class="analyst-brand"><span class="analyst-brand-mark">WF</span><div><p>WORLD FOREX 254</p><h2>AI Analyst</h2></div></div><div class="analyst-header-tools"><span class="analyst-connection" id="ai-analyst-connection"><i></i><span>Connecting</span></span><button class="analyst-icon-btn" id="admin-analyst-refresh" type="button" aria-label="Refresh analytics" title="Refresh analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2"/></svg></button><button class="analyst-icon-btn" id="admin-analyst-back" type="button" aria-label="Back to admin dashboard" title="Back to admin dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11"/></svg></button></div></header>'+
  '<section class="analyst-metrics" aria-label="Platform analytics">'+
- '<article class="analyst-metric metric-gold"><span>REGISTERED CUSTOMERS</span><strong id="ai-kpi-users">—</strong><small>Current accounts</small></article>'+
- '<article class="analyst-metric metric-teal"><span>NEW · LAST 30 DAYS</span><strong id="ai-kpi-new30">—</strong><small>Recent registrations</small></article>'+
- '<article class="analyst-metric metric-cyan"><span>SUCCESSFUL DEPOSITS</span><strong id="ai-kpi-deposits">—</strong><small>Verified funding</small></article>'+
- '<article class="analyst-metric metric-amber"><span>PENDING DEPOSITS</span><strong id="ai-kpi-pending">—</strong><small>Awaiting confirmation</small></article>'+
- '<article class="analyst-metric metric-blue"><span>LIVE S.M ACTIVITY</span><strong id="ai-kpi-live">—</strong><small>Virtual trades recorded</small></article>'+
- '<article class="analyst-metric metric-silver"><span>REFERRAL SIGNUPS</span><strong id="ai-kpi-referrals">—</strong><small>Recorded referrals</small></article></section>'+
+ '<article class="analyst-metric metric-neutral"><span>REGISTERED CUSTOMERS</span><b class="analyst-metric-badge">ALL TIME</b><strong id="ai-kpi-users">—</strong><small>Current accounts</small></article>'+
+ '<article class="analyst-metric metric-positive"><span>NEW · LAST 30 DAYS</span><b class="analyst-metric-badge">30D</b><strong id="ai-kpi-new30">—</strong><small>Recent registrations</small></article>'+
+ '<article class="analyst-metric metric-positive"><span>SUCCESSFUL DEPOSITS</span><b class="analyst-metric-badge">VERIFIED</b><strong id="ai-kpi-deposits">—</strong><small>Verified funding</small></article>'+
+ '<article class="analyst-metric metric-warning"><span>PENDING DEPOSITS</span><b class="analyst-metric-badge">REVIEW</b><strong id="ai-kpi-pending">—</strong><small>Awaiting confirmation</small></article>'+
+ '<article class="analyst-metric metric-neutral"><span>LIVE S.M ACTIVITY</span><b class="analyst-metric-badge">VIRTUAL</b><strong id="ai-kpi-live">—</strong><small>Virtual trades recorded</small></article>'+
+ '<article class="analyst-metric metric-neutral"><span>REFERRAL SIGNUPS</span><b class="analyst-metric-badge">TOTAL</b><strong id="ai-kpi-referrals">—</strong><small>Recorded referrals</small></article></section>'+
  '<div class="analyst-data-status"><span id="ai-analyst-data-status" role="status">Loading platform analytics…</span><span id="ai-analyst-data-time"></span></div>'+
  '<section class="analyst-workspace"><div class="analyst-workspace-head"><div><span class="analyst-kicker">INTELLIGENCE WORKSPACE</span><h3>Ask World Forex Intelligence</h3><p>Explore platform performance and get concise, data-led recommendations.</p></div><span class="analyst-secure-label"><i></i> PRIVATE SESSION</span></div>'+
  '<nav class="analyst-topic-tabs" aria-label="Analysis topics"><button type="button" class="active" aria-pressed="true" data-analyst-question="Give me a brief executive overview. What are the top three priorities?">Overview</button><button type="button" aria-pressed="false" data-analyst-question="Briefly assess customer growth and give two practical improvements.">Growth</button><button type="button" aria-pressed="false" data-analyst-question="Briefly assess deposit performance and key risks to monitor.">Payments</button><button type="button" aria-pressed="false" data-analyst-question="Briefly assess LIVE S.M virtual activity. Keep it separate from real KES funds.">System Activity</button></nav>'+
  '<div class="analyst-composer"><label class="sr-only" for="ai-analyst-question">Ask World Forex Intelligence</label><textarea id="ai-analyst-question" rows="2" maxlength="400" placeholder="Ask about growth, deposits, customer activity or platform performance…"></textarea><button id="ai-analyst-ask" type="button" aria-label="Send question"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 17 8-17 8 3-8-3-8Zm3 8h14"/></svg><span>Send</span></button></div>'+
- '<div class="analyst-response" id="ai-analyst-response" aria-live="polite"><div class="analyst-response-top"><span class="analyst-ai-mark">AI</span><div><strong>Intelligence report</strong><small id="ai-analyst-answer-meta">Ready when you are</small></div><div class="analyst-voice-controls"><button id="ai-analyst-speak" type="button" hidden aria-label="Listen to report" title="Listen to report">▶ Listen</button><button id="ai-analyst-pause" type="button" hidden aria-label="Pause voice report">Ⅱ Pause</button><button id="ai-analyst-stop" type="button" hidden aria-label="Stop voice report">■ Stop</button></div></div><div id="ai-analyst-answer" class="analyst-report-body" role="status">Select a topic or enter a question to generate a concise intelligence report.</div></div></section>'+
+ '<p class="analyst-input-message" id="ai-analyst-input-message" role="status" hidden></p>'+
+ '<div class="analyst-response" id="ai-analyst-response" aria-live="polite" hidden><div class="analyst-response-top"><span class="analyst-ai-mark">AI</span><div><strong>Intelligence report</strong><small id="ai-analyst-answer-meta">Ready when you are</small></div><div class="analyst-voice-controls"><button id="ai-analyst-speak" type="button" hidden aria-label="Listen to report" title="Listen to report">▶ Listen</button><button id="ai-analyst-pause" type="button" hidden aria-label="Pause voice report">Ⅱ Pause</button><button id="ai-analyst-stop" type="button" hidden aria-label="Stop voice report">■ Stop</button></div></div><div id="ai-analyst-answer" class="analyst-report-body" role="status">Select a topic or enter a question to generate a concise intelligence report.</div></div></section>'+
  '<p class="analyst-footnote">Aggregate platform analytics only · LIVE S.M and DEMO are virtual · Customer deposits are not company profit.</p></div>';
 }
 function cleanAnalystSpeechText(value){
@@ -1634,19 +1635,23 @@ async function initAdminAnalystPage(){
  };
  const ask=async question=>{
   const clean=String(question||find('ai-analyst-question')?.value||'').trim();
-  if(clean.length<3){if(answer)answer.textContent='Please enter a question first.';return;}
+  if(clean.length<3){const message=find('ai-analyst-input-message');if(message){message.textContent='Please enter a question first.';message.hidden=false;}find('ai-analyst-question')?.focus();return;}
+  const inputMessage=find('ai-analyst-input-message');if(inputMessage){inputMessage.hidden=true;inputMessage.textContent='';}
+  if(answer)answer.closest('#ai-analyst-response')?.setAttribute('hidden','');
   if(askButton){askButton.disabled=true;askButton.innerHTML='<span>Analyzing…</span>';}
-  if(answer)answer.textContent='Gemini is reviewing the latest WORLD FOREX 254 metrics…';
+  if(find('ai-analyst-answer-meta'))find('ai-analyst-answer-meta').textContent='Analyzing current platform data';
   if(find('ai-analyst-answer-meta'))find('ai-analyst-answer-meta').textContent='Analysis in progress';
   setConnection(true,'Connected');
   stopVoice();
   try{
    const result=await api('/api/admin/ai-analyst/ask',{method:'POST',body:JSON.stringify({question:clean})});
    lastAnswer=cleanAnalystSpeechText(String(result.answer||''));
+   if(!lastAnswer)throw new Error('The analyst returned an empty report. Please try again.');
    renderAnalystReport(answer,lastAnswer);
+   answer?.closest('#ai-analyst-response')?.removeAttribute('hidden');
    if(find('ai-analyst-answer-meta'))find('ai-analyst-answer-meta').textContent='Generated '+new Date(result.generatedAt||Date.now()).toLocaleString('en-KE')+' · '+(result.model||'Gemini');
    setVoiceState('ready');
-  }catch(error){lastAnswer='';if(answer)answer.textContent=error.message||'AI Analyst could not complete the request.';if(find('ai-analyst-answer-meta'))find('ai-analyst-answer-meta').textContent='Analysis unavailable · Try again';setVoiceState('ready');}
+  }catch(error){lastAnswer='';if(answer)answer.closest('#ai-analyst-response')?.setAttribute('hidden','');const message=find('ai-analyst-input-message');if(message){message.textContent=error.message||'AI Analyst could not complete the request.';message.hidden=false;}if(find('ai-analyst-answer-meta'))find('ai-analyst-answer-meta').textContent='Analysis unavailable · Try again';setVoiceState('ready');}
   finally{if(askButton){askButton.disabled=false;askButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 17 8-17 8 3-8-3-8Zm3 8h14"/></svg><span>Send</span>';}}
  };
  find('admin-analyst-back')?.addEventListener('click',()=>openPage('admin'));
