@@ -1554,7 +1554,15 @@ function renderAdminAnalystPage(){
  '<div id="ai-analyst-answer" class="admin-analyst-answer" role="status" aria-live="polite">Choose a topic or ask a question to generate a short business report.</div><small id="ai-analyst-answer-meta" class="admin-analyst-meta"></small></section>'+
  '<p class="admin-analyst-footnote">Aggregate data only · LIVE S.M and DEMO are virtual · Deposits are not company profit.</p></div>';
 }
-function cleanAnalystSpeechText(value){return String(value||'').replace(/^\\s{0,3}#{1,6}\\s*/gm,'').replace(/\\*{1,2}([^*]+)\\*{1,2}/g,'$1').replace(/^\\s*[-*]\\s+/gm,'').replace(/\\n{3,}/g,'\\n\\n').trim();}\nasync function initAdminAnalystPage(){
+function cleanAnalystSpeechText(value){
+ return String(value||'')
+  .replace(/^\s{0,3}#{1,6}\s*/gm,'')
+  .replace(/\*{1,2}([^*]+)\*{1,2}/g,'$1')
+  .replace(/^\s*[-*]\s+/gm,'')
+  .replace(/\n{3,}/g,'\n\n')
+  .trim();
+}
+async function initAdminAnalystPage(){
  const root=$('subpage-content'),find=id=>root?.querySelector('#'+id);
  const fmt=value=>Number(value||0).toLocaleString('en-KE',{maximumFractionDigits:2});
  const status=find('ai-analyst-data-status'),answer=find('ai-analyst-answer'),askButton=find('ai-analyst-ask');
