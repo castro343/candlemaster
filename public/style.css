@@ -4875,3 +4875,20 @@ body.light.admin-mode .admin-quick-actions button svg{stroke:#3478B9}
  body.admin-mode .admin-quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
  body.admin-mode .admin-quick-actions button{min-width:0;padding:10px 8px;font-size:10px}
 }
+
+
+/* Keep the administrator account popover fully inside narrow phone screens. */
+@media(max-width:600px){
+ body.admin-mode .admin-account-menu-wrap{position:static}
+ body.admin-mode .admin-account-dropdown{
+  position:fixed;
+  top:calc(env(safe-area-inset-top,0px) + 72px);
+  right:14px;
+  left:auto;
+  width:min(250px,calc(100vw - 28px));
+  max-width:calc(100vw - 28px);
+  box-sizing:border-box;
+  z-index:9999;
+ }
+ body.admin-mode .admin-account-dropdown-email{overflow-wrap:anywhere;word-break:break-word}
+}
