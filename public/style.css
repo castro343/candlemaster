@@ -4163,7 +4163,7 @@ body.light.admin-mode .admin-console-head .admin-console-actions #admin-logout{
 @media(max-width:560px){
  body.admin-mode .admin-console-head{flex-direction:column;align-items:stretch}
  body.admin-mode .admin-console-head .admin-console-actions{
-  width:100%;margin:0;justify-content:flex-end;gap:5px;
+  width:100%;margin:0;justify-content:flex-start;flex-wrap:wrap;gap:5px;
  }
  body.admin-mode .admin-console-head .admin-console-actions button:not(.admin-theme-toggle){
   min-height:29px;height:29px;padding:0 8px;font-size:9px;
