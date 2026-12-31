@@ -1542,7 +1542,7 @@ function initAdminLiveCreditPage(){
 function renderAdminAnalystPage(){
  return '<div class="admin-dashboard admin-analyst-page"><div class="admin-console-head"><div><p class="eyebrow">WORLDFOREX254 · INTELLIGENCE</p><h2>AI Analyst</h2><span>Private business intelligence · Gemini Flash</span></div><div class="admin-console-actions"><button id="admin-analyst-refresh" type="button">Refresh data</button><button id="admin-analyst-back" type="button">Back to admin</button></div></div>'+
  '<div class="admin-security-note"><span class="admin-live-dot"></span> Admin-only · Read-only analytics · No account or payment changes</div>'+
- '<section class="admin-section admin-analyst-privacy"><strong>Data protection</strong><p>Gemini receives aggregate platform statistics only. Customer names, emails, phone numbers, account IDs and payment references are excluded. Do not enter personal customer information in questions.</p></section>'+
+ '<section class="admin-section admin-analyst-privacy"><strong>Data protection</strong><p>Gemini receives aggregate platform statistics only. Customer names, emails, phone numbers, account IDs and payment references are excluded. Do not enter personal customer information in questions. Google’s free-tier data handling rules may allow submitted content to be reviewed or used to improve services.</p></section>'+
  '<div class="admin-analyst-stat-grid">'+
  '<article class="admin-stat"><small>REGISTERED CUSTOMERS</small><strong id="ai-kpi-users">—</strong><span>Current accounts</span></article>'+
  '<article class="admin-stat"><small>NEW · LAST 30 DAYS</small><strong id="ai-kpi-new30">—</strong><span>New registrations</span></article>'+
