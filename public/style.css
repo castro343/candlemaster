@@ -4842,3 +4842,36 @@ body.wf-ai-briefing-open{overflow:auto!important}
   .wf-ai-briefing-card{max-height:64dvh!important}
 }
 @media(prefers-reduced-motion:reduce){.wf-ai-speaking-word.is-speaking{animation:none}}
+
+
+/* Admin header refresh: compact profile menu and dedicated management actions */
+body.admin-mode .admin-console-head{overflow:visible}
+body.admin-mode .admin-console-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;width:auto;margin:0}
+body.admin-mode .admin-console-actions .admin-theme-toggle{display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid #344B67;border-radius:13px;background:linear-gradient(145deg,#1B2D45,#111D2D);color:#D8E9FC}
+body.admin-mode .admin-console-actions .admin-theme-toggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+body.admin-mode .admin-account-menu-wrap{position:relative;z-index:30}
+body.admin-mode .admin-console-actions .admin-account-menu{display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid #4B6381;border-radius:50%;background:linear-gradient(145deg,#29496C,#14263D);color:#EAF5FF;box-shadow:0 5px 16px #0004,inset 0 1px 0 #ffffff20}
+body.admin-mode .admin-console-actions .admin-account-menu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.admin-mode .admin-console-actions .admin-account-menu:hover{border-color:#8FD8FF;background:linear-gradient(145deg,#355F88,#1A3552)}
+body.admin-mode .admin-account-dropdown[hidden]{display:none!important}
+body.admin-mode .admin-account-dropdown{position:absolute;top:calc(100% + 10px);right:0;width:min(250px,calc(100vw - 42px));padding:12px;border:1px solid #344B67;border-radius:14px;background:linear-gradient(150deg,#172A42,#0C1726);box-shadow:0 18px 42px #0009;z-index:50}
+body.admin-mode .admin-account-dropdown-label{color:#8FD8FF;font-size:9px;font-weight:850;letter-spacing:1.2px}
+body.admin-mode .admin-account-dropdown-email{margin:7px 0 12px;color:#DCE8F5;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+body.admin-mode .admin-console-actions .admin-account-dropdown button#admin-logout{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;padding:10px 11px;border:1px solid #75404A;border-radius:9px;background:linear-gradient(110deg,#3A2029,#271820);color:#FFDCE1;font-size:11px;font-weight:800}
+body.admin-mode .admin-account-dropdown button#admin-logout svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.admin-mode .admin-quick-actions{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 18px}
+body.admin-mode .admin-quick-actions button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:10px 15px;border:1px solid #31527A;border-radius:11px;background:linear-gradient(120deg,#1A3555,#14243A);color:#DCEBFA;font-size:11px;font-weight:800;box-shadow:0 5px 14px #0002;transition:transform .18s,border-color .18s,background .18s}
+body.admin-mode .admin-quick-actions button:hover{transform:translateY(-1px);border-color:#65B9F5;background:linear-gradient(120deg,#23496F,#172D48)}
+body.admin-mode .admin-quick-actions button svg{width:17px;height:17px;fill:none;stroke:#8FD8FF;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.light.admin-mode .admin-account-dropdown{background:linear-gradient(150deg,#FFFFFF,#EEF4FA);border-color:#CBD8E6;box-shadow:0 18px 42px #1D355522}
+body.light.admin-mode .admin-account-dropdown-email{color:#34465B}
+body.light.admin-mode .admin-console-actions .admin-account-menu{background:linear-gradient(145deg,#E7F2FC,#D5E7F7);color:#23496F;border-color:#B8CEE3}
+body.light.admin-mode .admin-quick-actions button{background:linear-gradient(120deg,#EAF3FC,#DDEBFA);border-color:#C3D7EB;color:#24415F}
+body.light.admin-mode .admin-quick-actions button svg{stroke:#3478B9}
+@media(max-width:600px){
+ body.admin-mode .admin-console-head{align-items:flex-start;gap:10px;padding:17px 14px}
+ body.admin-mode .admin-console-actions{width:auto;margin:0;gap:7px}
+ body.admin-mode .admin-console-actions .admin-theme-toggle,body.admin-mode .admin-console-actions .admin-account-menu{width:38px;height:38px;flex:0 0 38px;padding:0}
+ body.admin-mode .admin-quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+ body.admin-mode .admin-quick-actions button{min-width:0;padding:10px 8px;font-size:10px}
+}
