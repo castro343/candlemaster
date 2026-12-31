@@ -1601,6 +1601,93 @@ function renderAnalystReport(target,value){
  });
  if(!target.children.length){const p=document.createElement('p');p.textContent=raw;target.appendChild(p);}
 }
+
+/* WORLD FOREX 254 — floating AI command orb */
+function initAdminOrb(){
+ if(!document.body.classList.contains('admin-mode')||currentPageId!=='admin')return;
+ let orb=$('wf-ai-orb'),panel=$('wf-ai-briefing');
+ if(!orb){
+  document.body.insertAdjacentHTML('beforeend',
+   '<button id="wf-ai-orb" class="wf-ai-orb" type="button" aria-label="Run WORLD FOREX 254 system analysis" title="Ask World Forex Intelligence"><span class="wf-ai-orb-shell"><svg viewBox="0 0 330 330" aria-hidden="true"><g class="wf-ai-orb-face"><path class="wf-ai-orb-eye" d="M122 148 Q117 164 118.5 185"/><path class="wf-ai-orb-eye" d="M210 147 Q205 164 207 187"/></g></svg></span><span class="wf-ai-orb-pulse"></span></button>'+
+   '<div id="wf-ai-briefing" class="wf-ai-briefing" hidden role="dialog" aria-modal="true" aria-labelledby="wf-ai-briefing-title"><button class="wf-ai-backdrop" type="button" aria-label="Close intelligence briefing"></button><section class="wf-ai-briefing-card"><header class="wf-ai-briefing-head"><div class="wf-ai-briefing-identity"><span class="wf-ai-mini-orb">AI</span><div><small>WORLD FOREX 254 · SYSTEM INTELLIGENCE</small><h2 id="wf-ai-briefing-title">System briefing</h2><p id="wf-ai-briefing-meta">Preparing a fresh platform scan…</p></div></div><button id="wf-ai-close" class="wf-ai-close" type="button" aria-label="Close briefing">×</button></header><div class="wf-ai-scan-state" id="wf-ai-scan-state"><span class="wf-ai-scan-ring"></span><div><strong>Analyzing your platform</strong><small>Reviewing growth, deposits, customer activity, virtual trading and support signals.</small></div></div><div id="wf-ai-briefing-report" class="wf-ai-briefing-report" aria-live="polite"></div><p id="wf-ai-briefing-error" class="wf-ai-briefing-error" role="alert" hidden></p><footer class="wf-ai-briefing-footer"><span id="wf-ai-voice-status">Voice briefing will start automatically when ready.</span><div class="wf-ai-voice-actions"><button id="wf-ai-voice-toggle" type="button" hidden>Ⅱ Pause</button><button id="wf-ai-voice-stop" type="button" hidden>■ Stop</button><button id="wf-ai-rescan" type="button">↻ Run again</button></div></footer><p class="wf-ai-briefing-note">Read-only analysis · Customer deposits are not company profit · LIVE S.M and DEMO activity are virtual.</p></section></div>');
+  orb=$('wf-ai-orb');panel=$('wf-ai-briefing');
+ }
+ orb.classList.remove('hidden');
+ if(orb.dataset.initialized==='true')return;
+ orb.dataset.initialized='true';
+ let lastReport='',busy=false,voiceState='idle',requestToken=0;
+ const face=orb.querySelector('.wf-ai-orb-face'),head=orb.querySelector('.wf-ai-orb-shell');
+ let lookX=-68,lookY=-30,target={x:-68,y:-30},holdUntil=0;
+ const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ document.addEventListener('pointerdown',event=>{
+  if(orb.hidden||orb.classList.contains('hidden'))return;
+  const r=orb.getBoundingClientRect(),dx=event.clientX-(r.left+r.width/2),dy=event.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,reach=Math.min(1,d/100);
+  target={x:dx/d*75*reach,y:dy/d*65*reach};holdUntil=performance.now()+2200;
+ },{capture:true,passive:true});
+ const animate=now=>{
+  let goal=performance.now()<holdUntil?target:reduced?{x:-68,y:-30}:{x:Math.sin(now/1100)*68,y:-22};
+  lookX+=(goal.x-lookX)*.12;lookY+=(goal.y-lookY)*.12;
+  const turn=lookX/75;
+  face?.setAttribute('transform','translate('+ (165+lookX)+' '+(165+lookY)+') scale('+(1-Math.abs(turn)*.15)+' 1) translate(-165 -165)');
+  if(head&&!reduced)head.style.transform='translateX('+(turn*4)+'px) rotate('+(turn*8)+'deg)';
+  requestAnimationFrame(animate);
+ };
+ requestAnimationFrame(animate);
+ const blink=()=>{if(!reduced){orb.classList.add('blink');setTimeout(()=>orb.classList.remove('blink'),120);}setTimeout(blink,2200+Math.random()*3000);};
+ setTimeout(blink,1800);
+ const voiceStatus=$('wf-ai-voice-status'),voiceToggle=$('wf-ai-voice-toggle'),voiceStop=$('wf-ai-voice-stop'),report=$('wf-ai-briefing-report'),scanState=$('wf-ai-scan-state'),errorBox=$('wf-ai-briefing-error'),meta=$('wf-ai-briefing-meta');
+ const stopVoice=()=>{if('speechSynthesis'in window)window.speechSynthesis.cancel();voiceState='idle';voiceToggle.hidden=true;voiceStop.hidden=true;if(voiceStatus)voiceStatus.textContent='Voice briefing stopped.';};
+ const speak=()=>{
+  if(!lastReport||!('speechSynthesis'in window)){if(voiceStatus)voiceStatus.textContent='Voice playback is not supported in this browser.';return;}
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(lastReport);utterance.rate=.96;utterance.pitch=1;utterance.lang='en-GB';
+  utterance.onstart=()=>{voiceState='speaking';voiceToggle.hidden=false;voiceStop.hidden=false;voiceToggle.textContent='Ⅱ Pause';voiceStatus.textContent='Reading the system briefing aloud…';};
+  utterance.onend=()=>{voiceState='idle';voiceToggle.hidden=true;voiceStop.hidden=true;voiceStatus.textContent='Voice briefing complete.';};
+  utterance.onerror=()=>{voiceState='idle';voiceToggle.hidden=true;voiceStop.hidden=true;voiceStatus.textContent='Automatic voice playback was blocked. Tap Listen to start.';voiceToggle.hidden=false;voiceToggle.textContent='▶ Listen';};
+  window.speechSynthesis.speak(utterance);
+ };
+ const runScan=async()=>{
+  if(busy)return;
+  busy=true;const token=++requestToken;lastReport='';stopVoice();
+  if(report)report.replaceChildren();
+  if(errorBox){errorBox.hidden=true;errorBox.textContent='';}
+  if(scanState){scanState.hidden=false;scanState.querySelector('strong').textContent='Analyzing your platform';}
+  if(meta)meta.textContent='Live scan in progress…';
+  const rescan=$('wf-ai-rescan');if(rescan){rescan.disabled=true;rescan.textContent='Scanning…';}
+  try{
+   const result=await api('/api/admin/ai-analyst/ask',{method:'POST',body:JSON.stringify({question:'Run a comprehensive system-wide executive analysis of WORLD FOREX 254 using the latest available platform snapshot. Summarize the current overall health, customer growth and activity, verified and pending deposits, failed payment signals, support workload, LIVE S.M virtual activity, data-quality limitations, the most important risks and opportunities, and the top three practical actions for the administrator. Clearly distinguish customer deposits from company revenue or profit and virtual trading activity from real cash. Use readable section labels and concise bullet points; prioritize actionable findings.'})});
+   if(token!==requestToken)return;
+   lastReport=cleanAnalystSpeechText(String(result.answer||''));
+   if(!lastReport)throw Error('The analyst returned an empty briefing. Please run the scan again.');
+   renderAnalystReport(report,lastReport);
+   if(scanState)scanState.hidden=true;
+   if(meta)meta.textContent='Generated '+new Date(result.generatedAt||Date.now()).toLocaleString('en-KE')+' · '+(result.model||'Gemini 3.5 Flash-Lite');
+   if('speechSynthesis'in window){if(voiceStatus)voiceStatus.textContent='Starting voice briefing…';speak();}
+   else if(voiceStatus)voiceStatus.textContent='Voice playback is not supported in this browser.';
+  }catch(err){
+   if(token!==requestToken)return;
+   if(scanState){scanState.hidden=false;scanState.querySelector('strong').textContent='Analysis unavailable';scanState.querySelector('small').textContent='The scan could not be completed. Your dashboard data has not been changed.';}
+   if(errorBox){errorBox.textContent=err.message||'The system analysis could not be completed.';errorBox.hidden=false;}
+   if(meta)meta.textContent='Scan unsuccessful · Try again';
+   if(voiceStatus)voiceStatus.textContent='No report is available to read.';
+  }finally{if(token===requestToken){busy=false;if(rescan){rescan.disabled=false;rescan.textContent='↻ Run again';}}}
+ };
+ const open=()=>{panel.hidden=false;document.body.classList.add('wf-ai-briefing-open');runScan();};
+ const close=()=>{panel.hidden=true;document.body.classList.remove('wf-ai-briefing-open');stopVoice();};
+ orb.addEventListener('click',open);
+ $('wf-ai-close')?.addEventListener('click',close);
+ panel.querySelector('.wf-ai-backdrop')?.addEventListener('click',close);
+ $('wf-ai-rescan')?.addEventListener('click',runScan);
+ voiceToggle?.addEventListener('click',()=>{
+  if(!('speechSynthesis'in window))return;
+  if(voiceState==='speaking'&&window.speechSynthesis.speaking){window.speechSynthesis.pause();voiceState='paused';voiceToggle.textContent='▶ Resume';voiceStatus.textContent='Voice briefing paused.';}
+  else if(voiceState==='paused'&&window.speechSynthesis.paused){window.speechSynthesis.resume();voiceState='speaking';voiceToggle.textContent='Ⅱ Pause';voiceStatus.textContent='Resuming voice briefing…';}
+  else speak();
+ });
+ voiceStop?.addEventListener('click',stopVoice);
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&panel&&!panel.hidden)close();});
+}
+
 async function initAdminAnalystPage(){
  const root=$('subpage-content'),find=id=>root?.querySelector('#'+id);
  const fmt=value=>Number(value||0).toLocaleString('en-KE',{maximumFractionDigits:2});
@@ -1980,7 +2067,7 @@ async function loadAdminDashboard(){
   root.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{selectedRange=b.dataset.range;applyFilters()});
   $('admin-deposit-search').oninput=applyFilters;
   applyFilters();
-  $('admin-access-open')?.addEventListener('click',()=>openPage('admin-access'));$('admin-open-live-credit')?.addEventListener('click',()=>openPage('admin-live-credit'));$('admin-access-back')?.addEventListener('click',()=>openPage('admin'));$('admin-open-users')?.addEventListener('click',()=>openPage('admin-users'));$('admin-open-analyst')?.addEventListener('click',()=>openPage('admin-analyst'));const logoutButton=$('admin-logout');if(logoutButton)logoutButton.onclick=async()=>{await supabase.auth.signOut()};
+  $('admin-access-open')?.addEventListener('click',()=>openPage('admin-access'));$('admin-open-live-credit')?.addEventListener('click',()=>openPage('admin-live-credit'));$('admin-access-back')?.addEventListener('click',()=>openPage('admin'));$('admin-open-users')?.addEventListener('click',()=>openPage('admin-users'));$('admin-open-analyst')?.remove();initAdminOrb();const logoutButton=$('admin-logout');if(logoutButton)logoutButton.onclick=async()=>{await supabase.auth.signOut()};
  }catch(e){root.innerHTML='<div class="status-note">Administrator dashboard could not load: '+safe(e.message)+'</div>';}
 }
 async function openPage(id){
@@ -1999,6 +2086,8 @@ async function openPage(id){
  document.body.classList.toggle('account-change-phone-active',id==='change-phone');
  $('ai-scanner-float')?.classList.toggle('hidden',id!=='home');
  if(document.body.classList.contains('admin-mode')&&!['admin','admin-access','admin-users','admin-live-credit','admin-analyst'].includes(id))return;
+ $('wf-ai-orb')?.classList.toggle('hidden',id!=='admin');
+ if(id!=='admin'&&$('wf-ai-briefing')&&!$('wf-ai-briefing').hidden){$('wf-ai-briefing').hidden=true;document.body.classList.remove('wf-ai-briefing-open');if('speechSynthesis'in window)window.speechSynthesis.cancel();}
  showDrawer(false);$('home-page').classList.remove('active');$('subpage').classList.add('active');
  $('back-home').classList.toggle('hidden',document.body.classList.contains('admin-mode'));
  $('subpage-title').textContent=document.body.classList.contains('admin-mode')?(id==='admin-access'?'Administrator access':id==='admin-users'?'User Management':id==='admin-live-credit'?'Credit LIVE balance':id==='admin-analyst'?'AI Analyst':'Administration'):pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?(id==='admin-access'?'Manage administrator accounts and secure deposit sharing.':id==='admin-users'?'Registered customers and incomplete registration attempts.':id==='admin-live-credit'?'Issue and review virtual LIVE trading balance credits.':id==='admin-analyst'?'Private WORLD FOREX 254 business intelligence and reports.':'Merchant payments, customer deposits and account security.'):pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='history')initHistoryPage();if(id==='profile'){$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>{if(confirmAccountPageLeave())$('back-home').click();});$('profile-account-settings')?.addEventListener('click',()=>{accountSettingsExpanded=true;$('account-settings-toggle')?.classList.add('expanded');$('account-settings-toggle')?.setAttribute('aria-expanded','true');$('account-settings-submenu')?.classList.add('expanded');$('account-settings-submenu')?.setAttribute('aria-hidden','false');if($('account-settings-submenu'))$('account-settings-submenu').inert=false;showDrawer(true);});}
