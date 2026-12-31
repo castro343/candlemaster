@@ -944,7 +944,7 @@ function showLiveDepositModal(){
 }
 function setAccountMode(m){accountMode=m;const live=m==='live';liveZeroPromptShownForSwitch=false;closeLiveDepositModal();$('demo-mode').classList.toggle('active',!live);$('live-mode').classList.toggle('active',live);$('demo-mode').setAttribute('aria-pressed',String(!live));$('live-mode').setAttribute('aria-pressed',String(live));$('account-mode-label').textContent=live?'LIVE TEST':'DEMO';$('account-description').textContent=live?'Six-second virtual trading · no broker connection or cash-value trading.':'Practice trading with separate demo credits.';$('market-status').classList.toggle('live-unavailable',false);$('market-status').textContent=live?'LIVE TEST · SIMULATED':'Demo account';refreshCurrencyLabels();renderWallet();syncTradeButton();historyData.trades=null;if(live&&session){loadLiveTestWallet().then(balance=>{if(accountMode==='live'&&balance<=0&&!liveZeroPromptShownForSwitch){liveZeroPromptShownForSwitch=true;showLiveDepositModal()}}).catch(error=>{liveTestBalance=null;renderWallet();console.warn('[LIVE test wallet] Could not refresh balance:',error.message)});refreshPositions()}if(currentPageId==='history')loadHistoryTab('trades',true);}
 $('demo-mode').onclick=()=>setAccountMode('demo');$('live-mode').onclick=()=>setAccountMode('live');$('header-deposit').onclick=()=>openPage('deposit');
-const pages={'admin-access':['Administrator access','Manage administrator accounts and secure deposit sharing.'],'admin-live-credit':['Credit LIVE balance','Issue and review virtual LIVE trading balance credits.'],profile:['Profile','Account details and preferences.'],'change-name':['Change Name','Update your display name.'],'change-password':['Change Password','Update your account password.'],'change-phone':['Change Phone Number','Update the M-Pesa phone number linked to your account.'],deposit:['Deposit','Funding options and account availability.'],withdraw:['Withdraw Funds','Withdraw to M-Pesa or your linked bank account.'],admin:['WORLDFOREX254 ADMIN','Merchant payments, customer deposits and administration.'],'admin-users':['User Management','Registered customers and incomplete registration attempts.'],history:['History','Review your previous trades and results.'],referrals:['Referrals','Referral programme information.'],support:['Support','Help and account assistance.'],bonus:['Bonus Center','Redeem promo codes and claim your bonuses.'],'how-to-trade':['How to trade','Order types, position sizing and platform basics.']};
+const pages={'admin-access':['Administrator access','Manage administrator accounts and secure deposit sharing.'],'admin-live-credit':['Credit LIVE balance','Issue and review virtual LIVE trading balance credits.'],'admin-analyst':['AI Analyst','Private WORLD FOREX 254 business intelligence and reports.'],profile:['Profile','Account details and preferences.'],'change-name':['Change Name','Update your display name.'],'change-password':['Change Password','Update your account password.'],'change-phone':['Change Phone Number','Update the M-Pesa phone number linked to your account.'],deposit:['Deposit','Funding options and account availability.'],withdraw:['Withdraw Funds','Withdraw to M-Pesa or your linked bank account.'],admin:['WORLDFOREX254 ADMIN','Merchant payments, customer deposits and administration.'],'admin-users':['User Management','Registered customers and incomplete registration attempts.'],history:['History','Review your previous trades and results.'],referrals:['Referrals','Referral programme information.'],support:['Support','Help and account assistance.'],bonus:['Bonus Center','Redeem promo codes and claim your bonuses.'],'how-to-trade':['How to trade','Order types, position sizing and platform basics.']};
 function renderDepositPage(){
  return '<div class="deposit-page-shell">'+
  '<section class="deposit-balance-card"><span>LIVE TEST Wallet Balance</span><strong id="live-test-wallet-balance">KSh —</strong><small>Virtual test credits · no cash value</small></section>'+
@@ -1538,6 +1538,86 @@ function initAdminLiveCreditPage(){
 
  $('admin-live-credit-back')?.addEventListener('click',()=>openPage('admin'));
 }
+
+function renderAdminAnalystPage(){
+ return '<div class="admin-dashboard admin-analyst-page"><div class="admin-console-head"><div><p class="eyebrow">WORLDFOREX254 · INTELLIGENCE</p><h2>AI Analyst</h2><span>Private business intelligence · Gemini Flash</span></div><div class="admin-console-actions"><button id="admin-analyst-refresh" type="button">Refresh data</button><button id="admin-analyst-back" type="button">Back to admin</button></div></div>'+
+ '<div class="admin-security-note"><span class="admin-live-dot"></span> Admin-only · Read-only analytics · No account or payment changes</div>'+
+ '<section class="admin-section admin-analyst-privacy"><strong>Data protection</strong><p>Gemini receives aggregate platform statistics only. Customer names, emails, phone numbers, account IDs and payment references are excluded. Do not enter personal customer information in questions.</p></section>'+
+ '<div class="admin-analyst-stat-grid">'+
+ '<article class="admin-stat"><small>REGISTERED CUSTOMERS</small><strong id="ai-kpi-users">—</strong><span>Current accounts</span></article>'+
+ '<article class="admin-stat"><small>NEW · LAST 30 DAYS</small><strong id="ai-kpi-new30">—</strong><span>New registrations</span></article>'+
+ '<article class="admin-stat"><small>SUCCESSFUL DEPOSITS</small><strong id="ai-kpi-deposits">—</strong><span>Verified customer funding</span></article>'+
+ '<article class="admin-stat"><small>PENDING DEPOSITS</small><strong id="ai-kpi-pending">—</strong><span>Awaiting confirmation</span></article>'+
+ '<article class="admin-stat"><small>LIVE S.M ACTIVITY</small><strong id="ai-kpi-live">—</strong><span>Virtual trades recorded</span></article>'+
+ '<article class="admin-stat"><small>REFERRAL SIGNUPS</small><strong id="ai-kpi-referrals">—</strong><span>Recorded referrals</span></article></div>'+
+ '<div class="admin-analyst-data-line"><span id="ai-analyst-data-status" role="status">Loading platform metrics…</span><span id="ai-analyst-data-time"></span></div>'+
+ '<section class="admin-section admin-analyst-chat"><div class="admin-section-head"><div><h3>Ask WORLD FOREX 254</h3><p>Ask about platform performance, customer growth, payments, support or virtual trading activity.</p></div><span class="admin-status succeeded">READ ONLY</span></div>'+
+ '<div class="admin-analyst-prompts"><button type="button" data-analyst-question="Give me an executive overview of WORLD FOREX 254 and highlight the most important metrics.">Executive overview</button><button type="button" data-analyst-question="Analyze customer growth, recent registrations, active customers and referrals.">Customer growth</button><button type="button" data-analyst-question="Analyze successful, pending and unsuccessful deposits. What should the admin monitor?">Payment analysis</button><button type="button" data-analyst-question="Analyze LIVE S.M virtual activity separately from real KES deposits and wallets.">LIVE S.M analysis</button><button type="button" data-analyst-question="Suggest practical growth and customer-retention improvements based on the available metrics.">Growth strategy</button></div>'+
+ '<label class="admin-analyst-question-label" for="ai-analyst-question">YOUR QUESTION</label><textarea id="ai-analyst-question" rows="3" maxlength="600" placeholder="Example: What should I focus on this week to improve customer growth?"></textarea>'+
+ '<div class="admin-analyst-actions"><button id="ai-analyst-ask" type="button">Ask Gemini</button><button id="ai-analyst-speak" type="button" disabled>Play voice report</button><button id="ai-analyst-pause" type="button" disabled>Pause</button><button id="ai-analyst-stop" type="button" disabled>Stop</button></div>'+
+ '<div id="ai-analyst-answer" class="admin-analyst-answer" role="status" aria-live="polite">Your AI business reports will appear here. Choose a suggested question or ask your own.</div><small id="ai-analyst-answer-meta" class="admin-analyst-meta"></small></section>'+
+ '<section class="admin-section admin-analyst-disclaimer"><h3>Reporting boundaries</h3><p>Successful deposits are customer funding, not automatically company revenue or profit. LIVE S.M and DEMO activity is virtual simulation data, not real broker execution or cash-value trading results. Profit reporting stays unavailable until verified revenue and expense records exist.</p></section></div>';
+}
+async function initAdminAnalystPage(){
+ const root=$('subpage-content'),find=id=>root?.querySelector('#'+id);
+ const fmt=value=>Number(value||0).toLocaleString('en-KE',{maximumFractionDigits:2});
+ const status=find('ai-analyst-data-status'),answer=find('ai-analyst-answer'),askButton=find('ai-analyst-ask');
+ let lastAnswer='';
+ const setVoiceControls=enabled=>{['ai-analyst-speak','ai-analyst-pause','ai-analyst-stop'].forEach(id=>{const el=find(id);if(el)el.disabled=!enabled;});};
+ const stopVoice=()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();setVoiceControls(Boolean(lastAnswer));};
+ const loadMetrics=async()=>{
+  if(status)status.textContent='Refreshing anonymized platform metrics…';
+  try{
+   const result=await api('/api/admin/ai-analyst/overview');
+   const m=result.metrics||{},d=m.deposits||{},live=m.liveSm||{},growth=m.registrations||{},activity=m.customerActivity||{};
+   if(find('ai-kpi-users'))find('ai-kpi-users').textContent=fmt(m.registeredCustomers);
+   if(find('ai-kpi-new30'))find('ai-kpi-new30').textContent=fmt(growth.last30Days);
+   if(find('ai-kpi-deposits'))find('ai-kpi-deposits').textContent='KSh '+fmt(d.successfulTotalKes);
+   if(find('ai-kpi-pending'))find('ai-kpi-pending').textContent='KSh '+fmt(d.pendingTotalKes);
+   if(find('ai-kpi-live'))find('ai-kpi-live').textContent=fmt(live.tradesRecorded);
+   if(find('ai-kpi-referrals'))find('ai-kpi-referrals').textContent=fmt(activity.referralSignups);
+   if(status)status.textContent=(m.dataQuality?.cappedTables?.length?'Some datasets reached the 5,000-row analysis limit.':'All available analytics loaded.')+' · Signed in last 7 days: '+fmt(activity.signedInLast7Days);
+   if(find('ai-analyst-data-time'))find('ai-analyst-data-time').textContent='Updated '+new Date(m.generatedAt||Date.now()).toLocaleString('en-KE');
+  }catch(error){if(status)status.textContent=error.message||'Could not load analytics.';}
+ };
+ const ask=async question=>{
+  const clean=String(question||find('ai-analyst-question')?.value||'').trim();
+  if(clean.length<3){if(answer)answer.textContent='Please enter a question first.';return;}
+  if(askButton){askButton.disabled=true;askButton.textContent='Analyzing…';}
+  if(answer)answer.textContent='Gemini is reviewing the latest WORLD FOREX 254 metrics…';
+  if(find('ai-analyst-answer-meta'))find('ai-analyst-answer-meta').textContent='';
+  stopVoice();
+  try{
+   const result=await api('/api/admin/ai-analyst/ask',{method:'POST',body:JSON.stringify({question:clean})});
+   lastAnswer=String(result.answer||'');
+   if(answer)answer.textContent=lastAnswer||'Gemini returned an empty report.';
+   if(find('ai-analyst-answer-meta'))find('ai-analyst-answer-meta').textContent='Generated '+new Date(result.generatedAt||Date.now()).toLocaleString('en-KE')+' · '+(result.model||'Gemini');
+   setVoiceControls(Boolean(lastAnswer));
+  }catch(error){lastAnswer='';if(answer)answer.textContent=error.message||'AI Analyst could not complete the request.';setVoiceControls(false);}
+  finally{if(askButton){askButton.disabled=false;askButton.textContent='Ask Gemini';}}
+ };
+ find('admin-analyst-back')?.addEventListener('click',()=>openPage('admin'));
+ find('admin-analyst-refresh')?.addEventListener('click',loadMetrics);
+ askButton?.addEventListener('click',()=>ask());
+ find('ai-analyst-question')?.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key==='Enter')ask();});
+ root?.querySelectorAll('[data-analyst-question]').forEach(button=>button.addEventListener('click',()=>{const question=button.getAttribute('data-analyst-question')||'';if(find('ai-analyst-question'))find('ai-analyst-question').value=question;ask(question);}));
+ find('ai-analyst-speak')?.addEventListener('click',()=>{
+  if(!lastAnswer||!('speechSynthesis' in window))return;
+  if(window.speechSynthesis.paused){window.speechSynthesis.resume();return;}
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(lastAnswer);
+  utterance.rate=1;utterance.pitch=1;
+  utterance.onend=()=>setVoiceControls(Boolean(lastAnswer));
+  utterance.onerror=()=>setVoiceControls(Boolean(lastAnswer));
+  window.speechSynthesis.speak(utterance);
+ });
+ find('ai-analyst-pause')?.addEventListener('click',()=>{if(!('speechSynthesis' in window))return;if(window.speechSynthesis.speaking&&!window.speechSynthesis.paused)window.speechSynthesis.pause();else if(window.speechSynthesis.paused)window.speechSynthesis.resume();});
+ find('ai-analyst-stop')?.addEventListener('click',stopVoice);
+ if(!('speechSynthesis' in window))find('ai-analyst-speak')?.setAttribute('title','Voice reports are not supported in this browser.');
+ setVoiceControls(false);
+ await loadMetrics();
+}
+
 function pageContent(id){
  if(id==='profile')return renderProfilePage();
  if(id==='change-name')return renderChangeNamePage();
@@ -1547,6 +1627,7 @@ function pageContent(id){
  if(id==='history')return renderHistoryPage();
  if(id==='deposit')return renderDepositPage();
  if(id==='admin-live-credit')return renderAdminLiveCreditPage();
+ if(id==='admin-analyst')return renderAdminAnalystPage();
  if(id==='admin'||id==='admin-access')return '<div id="admin-dashboard" class="admin-dashboard '+(id==='admin-access'?'admin-access-only':'admin-overview-only')+'"><div class="status-note">Loading administrator data…</div></div>';
  if(id==='admin-users')return renderAdminUsersPage();
  if(id==='referrals')return renderReferralPage();
@@ -1666,7 +1747,7 @@ async function loadAdminDashboard(){
    const statusLabel=status==='succeeded'?'VERIFIED':'PENDING';
    return '<article class="admin-deposit-item" data-deposit-id="'+safe(x.id)+'" data-customer-name="'+safe(x.customer_name||'Customer').toLowerCase()+'" data-customer-key="'+safe(identity)+'" data-date="'+dateOf(x).getTime()+'"><div class="admin-deposit-item-main"><strong class="admin-deposit-customer">'+safe(x.customer_name||'Customer')+'</strong><span class="admin-deposit-amount">'+fmt(x.amount_kes)+'</span></div><div class="admin-deposit-item-details"><span class="admin-deposit-total-label">Customer total <b data-customer-total>'+fmt(customerTotals.get(identity)||0)+'</b></span><time class="admin-deposit-date">'+dateOf(x).toLocaleString()+'</time><span class="admin-deposit-status '+(status==='succeeded'?'succeeded':'pending')+'">'+statusLabel+'</span></div></article>';
   }).join('');
-  root.innerHTML='<div class="admin-console-head"><div><p class="eyebrow">WORLDFOREX254 · ADMIN OPERATIONS</p><h2 class="admin-payments-title">Payments Monitor</h2><span>'+safe(session?.user?.email||'')+'</span></div><div class="admin-console-actions"><button id="admin-theme-toggle" class="admin-theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><button id="admin-open-users" type="button">User management</button><button id="admin-open-live-credit" type="button">Credit LIVE balance</button><button id="admin-logout" type="button">Log out</button></div></div>'+
+  root.innerHTML='<div class="admin-console-head"><div><p class="eyebrow">WORLDFOREX254 · ADMIN OPERATIONS</p><h2 class="admin-payments-title">Payments Monitor</h2><span>'+safe(session?.user?.email||'')+'</span></div><div class="admin-console-actions"><button id="admin-theme-toggle" class="admin-theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><button id="admin-open-users" type="button">User management</button><button id="admin-open-analyst" type="button">AI Analyst</button><button id="admin-open-live-credit" type="button">Credit LIVE balance</button><button id="admin-logout" type="button">Log out</button></div></div>'+
    '<div class="admin-security-note"><span class="admin-live-dot"></span> Administrator access verified · restricted administrator session <button type="button" id="admin-access-open" class="admin-access-open">Administrator access settings</button><button type="button" id="admin-access-back" class="admin-access-back">Back to admin dashboard</button></div>'+
 +
    '<section class="admin-section admin-manage-admins"><div class="admin-section-head"><div><h3>Administrator accounts</h3><p>Invite another trusted person to access this admin workspace.</p></div><span class="admin-status succeeded">OWNER CONTROLLED</span></div><form id="admin-invite-form" class="admin-invite-form"><label for="admin-invite-email">ADMIN EMAIL ADDRESSES</label><textarea id="admin-invite-email" rows="4" autocomplete="off" maxlength="5000" placeholder="alex@example.com&#10;sam@example.com&#10;lee@example.com" required></textarea><small class="admin-invite-hint">Enter one email per line. You can also separate addresses with commas or semicolons.</small><div class="admin-invite-controls"><button id="admin-invite-submit" type="submit">Send invitations</button></div><p id="admin-invite-status" role="status" aria-live="polite"></p></form><div class="admin-user-list-head">AUTHORIZED ADMINISTRATORS</div><div id="admin-user-list" class="admin-user-list">Loading administrator accounts…</div></section>'+
@@ -1833,7 +1914,7 @@ async function loadAdminDashboard(){
   root.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{selectedRange=b.dataset.range;applyFilters()});
   $('admin-deposit-search').oninput=applyFilters;
   applyFilters();
-  $('admin-access-open')?.addEventListener('click',()=>openPage('admin-access'));$('admin-open-live-credit')?.addEventListener('click',()=>openPage('admin-live-credit'));$('admin-access-back')?.addEventListener('click',()=>openPage('admin'));$('admin-open-users')?.addEventListener('click',()=>openPage('admin-users'));const logoutButton=$('admin-logout');if(logoutButton)logoutButton.onclick=async()=>{await supabase.auth.signOut()};
+  $('admin-access-open')?.addEventListener('click',()=>openPage('admin-access'));$('admin-open-live-credit')?.addEventListener('click',()=>openPage('admin-live-credit'));$('admin-access-back')?.addEventListener('click',()=>openPage('admin'));$('admin-open-users')?.addEventListener('click',()=>openPage('admin-users'));$('admin-open-analyst')?.addEventListener('click',()=>openPage('admin-analyst'));const logoutButton=$('admin-logout');if(logoutButton)logoutButton.onclick=async()=>{await supabase.auth.signOut()};
  }catch(e){root.innerHTML='<div class="status-note">Administrator dashboard could not load: '+safe(e.message)+'</div>';}
 }
 async function openPage(id){
@@ -1851,11 +1932,11 @@ async function openPage(id){
  document.body.classList.toggle('account-change-password-active',id==='change-password');
  document.body.classList.toggle('account-change-phone-active',id==='change-phone');
  $('ai-scanner-float')?.classList.toggle('hidden',id!=='home');
- if(document.body.classList.contains('admin-mode')&&!['admin','admin-access','admin-users','admin-live-credit'].includes(id))return;
+ if(document.body.classList.contains('admin-mode')&&!['admin','admin-access','admin-users','admin-live-credit','admin-analyst'].includes(id))return;
  showDrawer(false);$('home-page').classList.remove('active');$('subpage').classList.add('active');
  $('back-home').classList.toggle('hidden',document.body.classList.contains('admin-mode'));
- $('subpage-title').textContent=document.body.classList.contains('admin-mode')?(id==='admin-access'?'Administrator access':id==='admin-users'?'User Management':id==='admin-live-credit'?'Credit LIVE balance':'Administration'):pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?(id==='admin-access'?'Manage administrator accounts and secure deposit sharing.':id==='admin-users'?'Registered customers and incomplete registration attempts.':id==='admin-live-credit'?'Issue and review virtual LIVE trading balance credits.':'Merchant payments, customer deposits and account security.'):pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='history')initHistoryPage();if(id==='profile'){$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>{if(confirmAccountPageLeave())$('back-home').click();});$('profile-account-settings')?.addEventListener('click',()=>{accountSettingsExpanded=true;$('account-settings-toggle')?.classList.add('expanded');$('account-settings-toggle')?.setAttribute('aria-expanded','true');$('account-settings-submenu')?.classList.add('expanded');$('account-settings-submenu')?.setAttribute('aria-hidden','false');if($('account-settings-submenu'))$('account-settings-submenu').inert=false;showDrawer(true);});}
- if(id==='change-name')initChangeNamePage();if(id==='change-password')initChangePasswordPage();if(id==='change-phone')initChangePhonePage();if(id==='deposit'){if(session)initDepositPage();else{const card=$('deposit-flow-card');if(card)card.innerHTML='<div class="visitor-preview"><h3>Account required</h3><p>Sign in or create an account to make a deposit.</p><button type="button" class="visitor-account-cta">Continue to account</button></div>';card?.querySelector('button')?.addEventListener('click',()=>showAccountRequired());}}if(id==='bonus'&&session)initBonusPage();if(id==='bonus'&&!session){const input=$('bonus-promo-code'),button=$('bonus-promo-apply');if(input)input.disabled=true;if(button){button.disabled=false;button.textContent='Sign in to redeem';button.onclick=()=>showAccountRequired();}}if(id==='support')initSupportPage();if(id==='withdraw')initWithdrawalPage();if(id==='referrals')initReferralPage();if(id==='admin'||id==='admin-access'||id==='admin-users'||id==='admin-live-credit'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}if(id==='admin-users')initAdminUsersPage();else if(id==='admin-live-credit')initAdminLiveCreditPage();else await loadAdminDashboard();}
+ $('subpage-title').textContent=document.body.classList.contains('admin-mode')?(id==='admin-access'?'Administrator access':id==='admin-users'?'User Management':id==='admin-live-credit'?'Credit LIVE balance':id==='admin-analyst'?'AI Analyst':'Administration'):pages[id][0];$('subpage-description').textContent=document.body.classList.contains('admin-mode')?(id==='admin-access'?'Manage administrator accounts and secure deposit sharing.':id==='admin-users'?'Registered customers and incomplete registration attempts.':id==='admin-live-credit'?'Issue and review virtual LIVE trading balance credits.':id==='admin-analyst'?'Private WORLD FOREX 254 business intelligence and reports.':'Merchant payments, customer deposits and account security.'):pages[id][1];$('subpage-content').innerHTML=pageContent(id);if(id==='history')initHistoryPage();if(id==='profile'){$('profile-menu-open')?.addEventListener('click',()=>showDrawer(true));$('profile-back-trading')?.addEventListener('click',()=>{if(confirmAccountPageLeave())$('back-home').click();});$('profile-account-settings')?.addEventListener('click',()=>{accountSettingsExpanded=true;$('account-settings-toggle')?.classList.add('expanded');$('account-settings-toggle')?.setAttribute('aria-expanded','true');$('account-settings-submenu')?.classList.add('expanded');$('account-settings-submenu')?.setAttribute('aria-hidden','false');if($('account-settings-submenu'))$('account-settings-submenu').inert=false;showDrawer(true);});}
+ if(id==='change-name')initChangeNamePage();if(id==='change-password')initChangePasswordPage();if(id==='change-phone')initChangePhonePage();if(id==='deposit'){if(session)initDepositPage();else{const card=$('deposit-flow-card');if(card)card.innerHTML='<div class="visitor-preview"><h3>Account required</h3><p>Sign in or create an account to make a deposit.</p><button type="button" class="visitor-account-cta">Continue to account</button></div>';card?.querySelector('button')?.addEventListener('click',()=>showAccountRequired());}}if(id==='bonus'&&session)initBonusPage();if(id==='bonus'&&!session){const input=$('bonus-promo-code'),button=$('bonus-promo-apply');if(input)input.disabled=true;if(button){button.disabled=false;button.textContent='Sign in to redeem';button.onclick=()=>showAccountRequired();}}if(id==='support')initSupportPage();if(id==='withdraw')initWithdrawalPage();if(id==='referrals')initReferralPage();if(id==='admin'||id==='admin-access'||id==='admin-users'||id==='admin-live-credit'||id==='admin-analyst'){const ok=await checkAdminAccess();if(!ok){$('subpage-content').innerHTML='<div class="status-note">Administrator access required.</div>';return;}if(id==='admin-users')initAdminUsersPage();else if(id==='admin-live-credit')initAdminLiveCreditPage();else if(id==='admin-analyst')initAdminAnalystPage();else await loadAdminDashboard();}
  $('withdraw-support-float')?.classList.toggle('hidden',!['home','withdraw','profile','referrals','history','bonus','support','change-name','change-password','change-phone'].includes(id));
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
  $('mobile-more')?.classList.toggle('active',id==='support'||['change-name','change-password','change-phone'].includes(id));
