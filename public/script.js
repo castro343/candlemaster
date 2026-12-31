@@ -1609,7 +1609,7 @@ function initAdminOrb(){
  if(!orb){
   document.body.insertAdjacentHTML('beforeend',
    '<button id="wf-ai-orb" class="wf-ai-orb" type="button" aria-label="Run WORLD FOREX 254 system analysis" title="Ask World Forex Intelligence"><span class="wf-ai-orb-shell"><svg viewBox="0 0 330 330" aria-hidden="true"><g class="wf-ai-orb-face"><path class="wf-ai-orb-eye" d="M122 148 Q117 164 118.5 185"/><path class="wf-ai-orb-eye" d="M210 147 Q205 164 207 187"/></g></svg></span><span class="wf-ai-orb-pulse"></span></button>'+
-   '<div id="wf-ai-briefing" class="wf-ai-briefing" hidden role="dialog" aria-modal="false" aria-labelledby="wf-ai-briefing-title"><section class="wf-ai-briefing-card"><header class="wf-ai-briefing-head"><div class="wf-ai-briefing-identity"><span class="wf-ai-mini-orb">AI</span><div><small>WORLD FOREX 254 · SYSTEM INTELLIGENCE</small><h2 id="wf-ai-briefing-title">System briefing</h2><p id="wf-ai-briefing-meta">Preparing a fresh platform scan…</p></div></div><button id="wf-ai-close" class="wf-ai-close" type="button" aria-label="Close briefing">×</button></header><div class="wf-ai-scan-state" id="wf-ai-scan-state"><span class="wf-ai-scan-ring"></span><div><strong>Analyzing your platform</strong><small>Reviewing growth, deposits, customer activity, virtual trading and support signals.</small></div></div><div id="wf-ai-briefing-report" class="wf-ai-briefing-report" aria-live="polite"></div><p id="wf-ai-briefing-error" class="wf-ai-briefing-error" role="alert" hidden></p><footer class="wf-ai-briefing-footer"><span id="wf-ai-voice-status">Voice briefing will start automatically when ready.</span><div class="wf-ai-voice-actions"><button id="wf-ai-voice-toggle" type="button" hidden>Ⅱ Pause</button><button id="wf-ai-voice-stop" type="button" hidden>■ Stop</button><button id="wf-ai-rescan" type="button">↻ Run again</button></div></footer><p class="wf-ai-briefing-note">Read-only analysis · Customer deposits are not company profit · LIVE S.M and DEMO activity are virtual.</p></section></div>');
+   '<div id="wf-ai-briefing" class="wf-ai-briefing" hidden role="dialog" aria-modal="false" aria-labelledby="wf-ai-briefing-title"><section class="wf-ai-briefing-card"><header class="wf-ai-briefing-head"><div class="wf-ai-briefing-identity"><span class="wf-ai-mini-orb">AI</span><div><small>WORLD FOREX 254 · SYSTEM INTELLIGENCE</small><h2 id="wf-ai-briefing-title">System briefing</h2><p id="wf-ai-briefing-meta">Preparing a fresh platform scan…</p></div></div><button id="wf-ai-close" class="wf-ai-close" type="button" aria-label="Close briefing">×</button></header><div class="wf-ai-scan-state" id="wf-ai-scan-state"><span class="wf-ai-scan-ring"></span><div><strong>Analyzing your platform</strong><small>Reviewing growth, deposits, customer activity, virtual trading and support signals.</small></div></div><div id="wf-ai-briefing-report" class="wf-ai-briefing-report" aria-live="polite"></div><p id="wf-ai-briefing-error" class="wf-ai-briefing-error" role="alert" hidden></p><footer class="wf-ai-briefing-footer"><span id="wf-ai-voice-status">Voice briefing will start automatically when ready.</span><span id="wf-ai-speaking-word" class="wf-ai-speaking-word" aria-live="polite" hidden></span><div class="wf-ai-voice-actions"><button id="wf-ai-voice-toggle" type="button" hidden>Ⅱ Pause</button><button id="wf-ai-voice-stop" type="button" hidden>■ Stop</button><button id="wf-ai-rescan" type="button">↻ Run again</button></div></footer><p class="wf-ai-briefing-note">Read-only analysis · Customer deposits are not company profit · LIVE S.M and DEMO activity are virtual.</p></section></div>');
   orb=$('wf-ai-orb');panel=$('wf-ai-briefing');
  }
  orb.classList.remove('hidden');
@@ -1635,15 +1635,17 @@ function initAdminOrb(){
  requestAnimationFrame(animate);
  const blink=()=>{if(!reduced){orb.classList.add('blink');setTimeout(()=>orb.classList.remove('blink'),120);}setTimeout(blink,2200+Math.random()*3000);};
  setTimeout(blink,1800);
- const voiceStatus=$('wf-ai-voice-status'),voiceToggle=$('wf-ai-voice-toggle'),voiceStop=$('wf-ai-voice-stop'),report=$('wf-ai-briefing-report'),scanState=$('wf-ai-scan-state'),errorBox=$('wf-ai-briefing-error'),meta=$('wf-ai-briefing-meta');
- const stopVoice=()=>{if('speechSynthesis'in window)window.speechSynthesis.cancel();voiceState='idle';voiceToggle.hidden=true;voiceStop.hidden=true;if(voiceStatus)voiceStatus.textContent='Voice briefing stopped.';};
+ const voiceStatus=$('wf-ai-voice-status'),voiceToggle=$('wf-ai-voice-toggle'),voiceStop=$('wf-ai-voice-stop'),report=$('wf-ai-briefing-report'),scanState=$('wf-ai-scan-state'),errorBox=$('wf-ai-briefing-error'),meta=$('wf-ai-briefing-meta'),wordGlow=$('wf-ai-speaking-word');
+ const clearWordGlow=()=>{if(wordGlow){wordGlow.hidden=true;wordGlow.textContent='';wordGlow.classList.remove('is-speaking');}};
+ const stopVoice=()=>{if('speechSynthesis'in window)window.speechSynthesis.cancel();voiceState='idle';voiceToggle.hidden=true;voiceStop.hidden=true;clearWordGlow();if(voiceStatus)voiceStatus.textContent='Voice briefing stopped.';};
  const speak=()=>{
   if(!lastReport||!('speechSynthesis'in window)){if(voiceStatus)voiceStatus.textContent='Voice playback is not supported in this browser.';return;}
   window.speechSynthesis.cancel();
   const utterance=new SpeechSynthesisUtterance(lastReport);utterance.rate=.96;utterance.pitch=1;utterance.lang='en-GB';
   utterance.onstart=()=>{voiceState='speaking';voiceToggle.hidden=false;voiceStop.hidden=false;voiceToggle.textContent='Ⅱ Pause';voiceStatus.textContent='Reading the system briefing aloud…';};
-  utterance.onend=()=>{voiceState='idle';voiceToggle.hidden=true;voiceStop.hidden=true;voiceStatus.textContent='Voice briefing complete.';};
-  utterance.onerror=()=>{voiceState='idle';voiceToggle.hidden=true;voiceStop.hidden=true;voiceStatus.textContent='Automatic voice playback was blocked. Tap Listen to start.';voiceToggle.hidden=false;voiceToggle.textContent='▶ Listen';};
+  utterance.onboundary=event=>{if(!wordGlow||!event||!Number.isFinite(event.charIndex))return;const text=utterance.text||'';const start=event.charIndex;const before=text.slice(0,start);const match=before.match(/[\\w’'-]+$/);let word=match?.[0]||'';if(!word){const next=text.slice(start).match(/^[\\w’'-]+/);word=next?.[0]||'';}if(word){wordGlow.textContent=word;wordGlow.hidden=false;wordGlow.classList.remove('is-speaking');void wordGlow.offsetWidth;wordGlow.classList.add('is-speaking');}};
+  utterance.onend=()=>{voiceState='idle';voiceToggle.hidden=true;voiceStop.hidden=true;clearWordGlow();voiceStatus.textContent='Voice briefing complete.';};
+  utterance.onerror=()=>{voiceState='idle';voiceToggle.hidden=true;voiceStop.hidden=true;clearWordGlow();voiceStatus.textContent='Automatic voice playback was blocked. Tap Listen to start.';voiceToggle.hidden=false;voiceToggle.textContent='▶ Listen';};
   window.speechSynthesis.speak(utterance);
  };
  const runScan=async()=>{
@@ -1673,7 +1675,7 @@ function initAdminOrb(){
   }finally{if(token===requestToken){busy=false;activeScanController=null;if(rescan){rescan.disabled=false;rescan.textContent='↻ Run again';}}}
  };
  const open=()=>{panel.hidden=false;document.body.classList.add('wf-ai-briefing-open');runScan();};
- const close=()=>{panel.hidden=true;document.body.classList.remove('wf-ai-briefing-open');stopVoice();};
+ const close=()=>{requestToken++;if(activeScanController){activeScanController.abort();activeScanController=null;}busy=false;const rescan=$('wf-ai-rescan');if(rescan){rescan.disabled=false;rescan.textContent='↻ Run again';}panel.hidden=true;document.body.classList.remove('wf-ai-briefing-open');stopVoice();if(scanState){scanState.hidden=true;}if(errorBox){errorBox.hidden=true;errorBox.textContent='';}};
  orb.addEventListener('click',open);
  $('wf-ai-close')?.addEventListener('click',close);
  panel.querySelector('.wf-ai-backdrop')?.addEventListener('click',close);
