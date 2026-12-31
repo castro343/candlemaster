@@ -1540,25 +1540,21 @@ function initAdminLiveCreditPage(){
 }
 
 function renderAdminAnalystPage(){
- return '<div class="admin-dashboard admin-analyst-page"><div class="admin-console-head"><div><p class="eyebrow">WORLDFOREX254 · INTELLIGENCE</p><h2>AI Analyst</h2><span>Private business intelligence · Gemini Flash</span></div><div class="admin-console-actions"><button id="admin-analyst-refresh" type="button">Refresh data</button><button id="admin-analyst-back" type="button">Back to admin</button></div></div>'+
- '<div class="admin-security-note"><span class="admin-live-dot"></span> Admin-only · Read-only analytics · No account or payment changes</div>'+
- '<section class="admin-section admin-analyst-privacy"><strong>Data protection</strong><p>Gemini receives aggregate platform statistics only. Customer names, emails, phone numbers, account IDs and payment references are excluded. Do not enter personal customer information in questions. Google’s free-tier data handling rules may allow submitted content to be reviewed or used to improve services.</p></section>'+
+ return '<div class="admin-dashboard admin-analyst-page"><div class="admin-console-head"><div><p class="eyebrow">WORLD FOREX 254</p><h2>AI Analyst</h2><span>Business intelligence · Gemini</span></div><div class="admin-console-actions"><button id="admin-analyst-refresh" type="button">Refresh</button><button id="admin-analyst-back" type="button">Back</button></div></div>'+
  '<div class="admin-analyst-stat-grid">'+
- '<article class="admin-stat"><small>REGISTERED CUSTOMERS</small><strong id="ai-kpi-users">—</strong><span>Current accounts</span></article>'+
- '<article class="admin-stat"><small>NEW · LAST 30 DAYS</small><strong id="ai-kpi-new30">—</strong><span>New registrations</span></article>'+
- '<article class="admin-stat"><small>SUCCESSFUL DEPOSITS</small><strong id="ai-kpi-deposits">—</strong><span>Verified customer funding</span></article>'+
- '<article class="admin-stat"><small>PENDING DEPOSITS</small><strong id="ai-kpi-pending">—</strong><span>Awaiting confirmation</span></article>'+
- '<article class="admin-stat"><small>LIVE S.M ACTIVITY</small><strong id="ai-kpi-live">—</strong><span>Virtual trades recorded</span></article>'+
- '<article class="admin-stat"><small>REFERRAL SIGNUPS</small><strong id="ai-kpi-referrals">—</strong><span>Recorded referrals</span></article></div>'+
- '<div class="admin-analyst-data-line"><span id="ai-analyst-data-status" role="status">Loading platform metrics…</span><span id="ai-analyst-data-time"></span></div>'+
- '<section class="admin-section admin-analyst-chat"><div class="admin-section-head"><div><h3>Ask WORLD FOREX 254</h3><p>Ask about platform performance, customer growth, payments, support or virtual trading activity.</p></div><span class="admin-status succeeded">READ ONLY</span></div>'+
- '<div class="admin-analyst-prompts"><button type="button" data-analyst-question="Give me an executive overview of WORLD FOREX 254 and highlight the most important metrics.">Executive overview</button><button type="button" data-analyst-question="Analyze customer growth, recent registrations, active customers and referrals.">Customer growth</button><button type="button" data-analyst-question="Analyze successful, pending and unsuccessful deposits. What should the admin monitor?">Payment analysis</button><button type="button" data-analyst-question="Analyze LIVE S.M virtual activity separately from real KES deposits and wallets.">LIVE S.M analysis</button><button type="button" data-analyst-question="Suggest practical growth and customer-retention improvements based on the available metrics.">Growth strategy</button></div>'+
- '<label class="admin-analyst-question-label" for="ai-analyst-question">YOUR QUESTION</label><textarea id="ai-analyst-question" rows="3" maxlength="600" placeholder="Example: What should I focus on this week to improve customer growth?"></textarea>'+
- '<div class="admin-analyst-actions"><button id="ai-analyst-ask" type="button">Ask Gemini</button><button id="ai-analyst-speak" type="button" disabled>Play voice report</button><button id="ai-analyst-pause" type="button" disabled>Pause</button><button id="ai-analyst-stop" type="button" disabled>Stop</button></div>'+
- '<div id="ai-analyst-answer" class="admin-analyst-answer" role="status" aria-live="polite">Your AI business reports will appear here. Choose a suggested question or ask your own.</div><small id="ai-analyst-answer-meta" class="admin-analyst-meta"></small></section>'+
- '<section class="admin-section admin-analyst-disclaimer"><h3>Reporting boundaries</h3><p>Successful deposits are customer funding, not automatically company revenue or profit. LIVE S.M and DEMO activity is virtual simulation data, not real broker execution or cash-value trading results. Profit reporting stays unavailable until verified revenue and expense records exist.</p></section></div>';
+ '<article class="admin-stat analyst-gold"><small>CUSTOMERS</small><strong id="ai-kpi-users">—</strong><span>Registered accounts</span></article>'+
+ '<article class="admin-stat analyst-green"><small>NEW · 30 DAYS</small><strong id="ai-kpi-new30">—</strong><span>Recent registrations</span></article>'+
+ '<article class="admin-stat analyst-orange"><small>SUCCESSFUL DEPOSITS</small><strong id="ai-kpi-deposits">—</strong><span>Verified funding</span></article>'+
+ '<article class="admin-stat analyst-yellow"><small>PENDING DEPOSITS</small><strong id="ai-kpi-pending">—</strong><span>Awaiting confirmation</span></article></div>'+
+ '<div class="admin-analyst-data-line"><span id="ai-analyst-data-status" role="status">Loading metrics…</span><span id="ai-analyst-data-time"></span></div>'+
+ '<section class="admin-section admin-analyst-chat"><div class="admin-section-head"><div><h3>Ask the Analyst</h3><p>Get concise insights and practical next steps.</p></div><span class="admin-status succeeded">READ ONLY</span></div>'+
+ '<div class="admin-analyst-prompts"><button type="button" data-analyst-question="Give me a brief executive overview. What are the top three priorities?">Overview</button><button type="button" data-analyst-question="Briefly assess customer growth and give two practical improvements.">Growth</button><button type="button" data-analyst-question="Briefly assess deposit performance and key risks to monitor.">Payments</button><button type="button" data-analyst-question="Briefly assess LIVE S.M virtual activity. Keep it separate from real KES funds.">LIVE S.M</button></div>'+
+ '<label class="admin-analyst-question-label" for="ai-analyst-question">ASK A QUESTION</label><textarea id="ai-analyst-question" rows="2" maxlength="400" placeholder="What should I focus on this week?"></textarea>'+
+ '<div class="admin-analyst-actions"><button id="ai-analyst-ask" type="button">Ask Gemini</button><button id="ai-analyst-speak" type="button" disabled>Play report</button><button id="ai-analyst-pause" type="button" disabled>Pause</button><button id="ai-analyst-stop" type="button" disabled>Stop</button></div>'+
+ '<div id="ai-analyst-answer" class="admin-analyst-answer" role="status" aria-live="polite">Choose a topic or ask a question to generate a short business report.</div><small id="ai-analyst-answer-meta" class="admin-analyst-meta"></small></section>'+
+ '<p class="admin-analyst-footnote">Aggregate data only · LIVE S.M and DEMO are virtual · Deposits are not company profit.</p></div>';
 }
-async function initAdminAnalystPage(){
+function cleanAnalystSpeechText(value){return String(value||'').replace(/^\\s{0,3}#{1,6}\\s*/gm,'').replace(/\\*{1,2}([^*]+)\\*{1,2}/g,'$1').replace(/^\\s*[-*]\\s+/gm,'').replace(/\\n{3,}/g,'\\n\\n').trim();}\nasync function initAdminAnalystPage(){
  const root=$('subpage-content'),find=id=>root?.querySelector('#'+id);
  const fmt=value=>Number(value||0).toLocaleString('en-KE',{maximumFractionDigits:2});
  const status=find('ai-analyst-data-status'),answer=find('ai-analyst-answer'),askButton=find('ai-analyst-ask');
@@ -1589,7 +1585,7 @@ async function initAdminAnalystPage(){
   stopVoice();
   try{
    const result=await api('/api/admin/ai-analyst/ask',{method:'POST',body:JSON.stringify({question:clean})});
-   lastAnswer=String(result.answer||'');
+   lastAnswer=cleanAnalystSpeechText(String(result.answer||''));
    if(answer)answer.textContent=lastAnswer||'Gemini returned an empty report.';
    if(find('ai-analyst-answer-meta'))find('ai-analyst-answer-meta').textContent='Generated '+new Date(result.generatedAt||Date.now()).toLocaleString('en-KE')+' · '+(result.model||'Gemini');
    setVoiceControls(Boolean(lastAnswer));
