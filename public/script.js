@@ -1540,37 +1540,83 @@ function initAdminLiveCreditPage(){
 }
 
 function renderAdminAnalystPage(){
- return '<div class="admin-dashboard admin-analyst-page"><div class="admin-console-head"><div><p class="eyebrow">WORLD FOREX 254</p><h2>AI Analyst</h2><span>Business intelligence · Gemini</span></div><div class="admin-console-actions"><button id="admin-analyst-refresh" type="button">Refresh</button><button id="admin-analyst-back" type="button">Back</button></div></div>'+
- '<div class="admin-analyst-stat-grid">'+
- '<article class="admin-stat analyst-gold"><small>CUSTOMERS</small><strong id="ai-kpi-users">—</strong><span>Registered accounts</span></article>'+
- '<article class="admin-stat analyst-green"><small>NEW · 30 DAYS</small><strong id="ai-kpi-new30">—</strong><span>Recent registrations</span></article>'+
- '<article class="admin-stat analyst-orange"><small>SUCCESSFUL DEPOSITS</small><strong id="ai-kpi-deposits">—</strong><span>Verified funding</span></article>'+
- '<article class="admin-stat analyst-yellow"><small>PENDING DEPOSITS</small><strong id="ai-kpi-pending">—</strong><span>Awaiting confirmation</span></article></div>'+
- '<div class="admin-analyst-data-line"><span id="ai-analyst-data-status" role="status">Loading metrics…</span><span id="ai-analyst-data-time"></span></div>'+
- '<section class="admin-section admin-analyst-chat"><div class="admin-section-head"><div><h3>Ask the Analyst</h3><p>Get concise insights and practical next steps.</p></div><span class="admin-status succeeded">READ ONLY</span></div>'+
- '<div class="admin-analyst-prompts"><button type="button" data-analyst-question="Give me a brief executive overview. What are the top three priorities?">Overview</button><button type="button" data-analyst-question="Briefly assess customer growth and give two practical improvements.">Growth</button><button type="button" data-analyst-question="Briefly assess deposit performance and key risks to monitor.">Payments</button><button type="button" data-analyst-question="Briefly assess LIVE S.M virtual activity. Keep it separate from real KES funds.">LIVE S.M</button></div>'+
- '<label class="admin-analyst-question-label" for="ai-analyst-question">ASK A QUESTION</label><textarea id="ai-analyst-question" rows="2" maxlength="400" placeholder="What should I focus on this week?"></textarea>'+
- '<div class="admin-analyst-actions"><button id="ai-analyst-ask" type="button">Ask Gemini</button><button id="ai-analyst-speak" type="button" disabled>Play report</button><button id="ai-analyst-pause" type="button" disabled>Pause</button><button id="ai-analyst-stop" type="button" disabled>Stop</button></div>'+
- '<div id="ai-analyst-answer" class="admin-analyst-answer" role="status" aria-live="polite">Choose a topic or ask a question to generate a short business report.</div><small id="ai-analyst-answer-meta" class="admin-analyst-meta"></small></section>'+
- '<p class="admin-analyst-footnote">Aggregate data only · LIVE S.M and DEMO are virtual · Deposits are not company profit.</p></div>';
+ return '<div class="admin-dashboard admin-analyst-page">'+
+ '<header class="analyst-header"><div class="analyst-brand"><span class="analyst-brand-mark">WF</span><div><p>WORLD FOREX 254</p><h2>AI Analyst</h2></div></div><div class="analyst-header-tools"><span class="analyst-connection" id="ai-analyst-connection"><i></i><span>Connecting</span></span><button class="analyst-icon-btn" id="admin-analyst-refresh" type="button" aria-label="Refresh analytics" title="Refresh analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2"/></svg></button><button class="analyst-icon-btn" id="admin-analyst-back" type="button" aria-label="Back to admin dashboard" title="Back to admin dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11"/></svg></button></div></header>'+
+ '<section class="analyst-metrics" aria-label="Platform analytics">'+
+ '<article class="analyst-metric metric-gold"><span>REGISTERED CUSTOMERS</span><strong id="ai-kpi-users">—</strong><small>Current accounts</small></article>'+
+ '<article class="analyst-metric metric-teal"><span>NEW · LAST 30 DAYS</span><strong id="ai-kpi-new30">—</strong><small>Recent registrations</small></article>'+
+ '<article class="analyst-metric metric-cyan"><span>SUCCESSFUL DEPOSITS</span><strong id="ai-kpi-deposits">—</strong><small>Verified funding</small></article>'+
+ '<article class="analyst-metric metric-amber"><span>PENDING DEPOSITS</span><strong id="ai-kpi-pending">—</strong><small>Awaiting confirmation</small></article>'+
+ '<article class="analyst-metric metric-blue"><span>LIVE S.M ACTIVITY</span><strong id="ai-kpi-live">—</strong><small>Virtual trades recorded</small></article>'+
+ '<article class="analyst-metric metric-silver"><span>REFERRAL SIGNUPS</span><strong id="ai-kpi-referrals">—</strong><small>Recorded referrals</small></article></section>'+
+ '<div class="analyst-data-status"><span id="ai-analyst-data-status" role="status">Loading platform analytics…</span><span id="ai-analyst-data-time"></span></div>'+
+ '<section class="analyst-workspace"><div class="analyst-workspace-head"><div><span class="analyst-kicker">INTELLIGENCE WORKSPACE</span><h3>Ask World Forex Intelligence</h3><p>Explore platform performance and get concise, data-led recommendations.</p></div><span class="analyst-secure-label"><i></i> PRIVATE SESSION</span></div>'+
+ '<nav class="analyst-topic-tabs" aria-label="Analysis topics"><button type="button" class="active" aria-pressed="true" data-analyst-question="Give me a brief executive overview. What are the top three priorities?">Overview</button><button type="button" aria-pressed="false" data-analyst-question="Briefly assess customer growth and give two practical improvements.">Growth</button><button type="button" aria-pressed="false" data-analyst-question="Briefly assess deposit performance and key risks to monitor.">Payments</button><button type="button" aria-pressed="false" data-analyst-question="Briefly assess LIVE S.M virtual activity. Keep it separate from real KES funds.">System Activity</button></nav>'+
+ '<div class="analyst-composer"><label class="sr-only" for="ai-analyst-question">Ask World Forex Intelligence</label><textarea id="ai-analyst-question" rows="2" maxlength="400" placeholder="Ask about growth, deposits, customer activity or platform performance…"></textarea><button id="ai-analyst-ask" type="button" aria-label="Send question"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 17 8-17 8 3-8-3-8Zm3 8h14"/></svg><span>Send</span></button></div>'+
+ '<div class="analyst-response" id="ai-analyst-response" aria-live="polite"><div class="analyst-response-top"><span class="analyst-ai-mark">AI</span><div><strong>Intelligence report</strong><small id="ai-analyst-answer-meta">Ready when you are</small></div><div class="analyst-voice-controls"><button id="ai-analyst-speak" type="button" hidden aria-label="Listen to report" title="Listen to report">▶ Listen</button><button id="ai-analyst-pause" type="button" hidden aria-label="Pause voice report">Ⅱ Pause</button><button id="ai-analyst-stop" type="button" hidden aria-label="Stop voice report">■ Stop</button></div></div><div id="ai-analyst-answer" class="analyst-report-body" role="status">Select a topic or enter a question to generate a concise intelligence report.</div></div></section>'+
+ '<p class="analyst-footnote">Aggregate platform analytics only · LIVE S.M and DEMO are virtual · Customer deposits are not company profit.</p></div>';
 }
 function cleanAnalystSpeechText(value){
- return String(value||'')
-  .replace(/^\s{0,3}#{1,6}\s*/gm,'')
-  .replace(/\*{1,2}([^*]+)\*{1,2}/g,'$1')
-  .replace(/^\s*[-*]\s+/gm,'')
-  .replace(/\n{3,}/g,'\n\n')
-  .trim();
+ return String(value||'').replace(/^\s{0,3}#{1,6}\s*/gm,'').replace(/\*{1,2}([^*]+)\*{1,2}/g,'$1').replace(/^\s*[-*]\s+/gm,'').replace(/\n{3,}/g,'\n\n').trim();
+}
+function renderAnalystReport(target,value){
+ if(!target)return;
+ target.replaceChildren();
+ const raw=String(value||'').trim();
+ if(!raw){target.textContent='Gemini returned an empty report.';return;}
+ const lines=raw.split(/\n+/).map(line=>line.trim()).filter(Boolean);
+ const labels=['Executive Summary','Key Observations','Important Figures','Identified Issues','Recommended Actions'];
+ const groups={}; let active='Executive Summary'; let recognized=false;
+ const normalize=s=>s.toLowerCase().replace(/[^a-z ]/g,'').trim();
+ lines.forEach(line=>{
+  const heading=labels.find(label=>{const n=normalize(line);return n===normalize(label)||n.startsWith(normalize(label)+' ');});
+  if(heading){active=heading;recognized=true;(groups[active]??=[]);return;}
+  (groups[active]??=[]).push(line.replace(/^[-*•]\s*/, ''));
+ });
+ if(!recognized){
+  const summary=lines.shift()||raw;
+  groups['Executive Summary']=[summary];
+  groups['Key Observations']=lines;
+ }
+ const figures=raw.match(/(?:KSh\s?[\d,]+(?:\.\d{1,2})?|\b\d+(?:\.\d+)?%|\b\d[\d,]*(?:\.\d+)?\b)/g)||[];
+ if(!groups['Important Figures']?.length&&figures.length)groups['Important Figures']=[...new Set(figures)].slice(0,8);
+ const sectionText={
+  'Executive Summary':'The central assessment from this report.',
+  'Key Observations':'Signals identified in the available platform data.',
+  'Important Figures':'Figures explicitly mentioned in the analysis.',
+  'Identified Issues':'Risks or gaps explicitly raised in the report.',
+  'Recommended Actions':'Actions explicitly recommended by the analyst.'
+ };
+ labels.forEach((label,index)=>{
+  const items=groups[label]||[];
+  if(!items.length)return;
+  const section=document.createElement('section');section.className='analyst-report-section';
+  const heading=document.createElement('h4');heading.textContent=label;section.appendChild(heading);
+  const body=document.createElement('div');body.className='analyst-report-copy';
+  if(index===0){body.textContent=items.join(' ');}
+  else{const list=document.createElement('ul');items.forEach(item=>{const li=document.createElement('li');li.textContent=item;list.appendChild(li);});body.appendChild(list);}
+  section.appendChild(body);target.appendChild(section);
+ });
+ if(!target.children.length){const p=document.createElement('p');p.textContent=raw;target.appendChild(p);}
 }
 async function initAdminAnalystPage(){
  const root=$('subpage-content'),find=id=>root?.querySelector('#'+id);
  const fmt=value=>Number(value||0).toLocaleString('en-KE',{maximumFractionDigits:2});
- const status=find('ai-analyst-data-status'),answer=find('ai-analyst-answer'),askButton=find('ai-analyst-ask');
- let lastAnswer='';
- const setVoiceControls=enabled=>{['ai-analyst-speak','ai-analyst-pause','ai-analyst-stop'].forEach(id=>{const el=find(id);if(el)el.disabled=!enabled;});};
- const stopVoice=()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();setVoiceControls(Boolean(lastAnswer));};
+ const status=find('ai-analyst-data-status'),connection=find('ai-analyst-connection'),answer=find('ai-analyst-answer'),askButton=find('ai-analyst-ask');
+ let lastAnswer='',voiceActive=false;
+ const setConnection=(ok,label)=>{if(connection){connection.classList.toggle('is-online',Boolean(ok));connection.classList.toggle('is-offline',!ok);const text=connection.querySelector('span');if(text)text.textContent=label;}};
+ const setVoiceState=state=>{
+  voiceActive=state==='speaking'||state==='paused';
+  const play=find('ai-analyst-speak'),pause=find('ai-analyst-pause'),stop=find('ai-analyst-stop');
+  if(play)play.hidden=!lastAnswer||voiceActive;
+  if(pause)pause.hidden=state!=='speaking'&&state!=='paused';
+  if(stop)stop.hidden=!voiceActive;
+  if(pause)pause.textContent=state==='paused'?'▶ Resume':'Ⅱ Pause';
+ };
+ const stopVoice=()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();setVoiceState('ready');};
  const loadMetrics=async()=>{
   if(status)status.textContent='Refreshing anonymized platform metrics…';
+  setConnection(false,'Updating');
   try{
    const result=await api('/api/admin/ai-analyst/overview');
    const m=result.metrics||{},d=m.deposits||{},live=m.liveSm||{},growth=m.registrations||{},activity=m.customerActivity||{};
@@ -1582,46 +1628,56 @@ async function initAdminAnalystPage(){
    if(find('ai-kpi-referrals'))find('ai-kpi-referrals').textContent=fmt(activity.referralSignups);
    if(status)status.textContent=(m.dataQuality?.cappedTables?.length?'Some datasets reached the 5,000-row analysis limit.':'All available analytics loaded.')+' · Signed in last 7 days: '+fmt(activity.signedInLast7Days);
    if(find('ai-analyst-data-time'))find('ai-analyst-data-time').textContent='Updated '+new Date(m.generatedAt||Date.now()).toLocaleString('en-KE');
-  }catch(error){if(status)status.textContent=error.message||'Could not load analytics.';}
+   setConnection(true,'Connected');
+  }catch(error){if(status)status.textContent=error.message||'Could not load analytics.';setConnection(false,'Unavailable');}
  };
  const ask=async question=>{
   const clean=String(question||find('ai-analyst-question')?.value||'').trim();
   if(clean.length<3){if(answer)answer.textContent='Please enter a question first.';return;}
-  if(askButton){askButton.disabled=true;askButton.textContent='Analyzing…';}
+  if(askButton){askButton.disabled=true;askButton.innerHTML='<span>Analyzing…</span>';}
   if(answer)answer.textContent='Gemini is reviewing the latest WORLD FOREX 254 metrics…';
-  if(find('ai-analyst-answer-meta'))find('ai-analyst-answer-meta').textContent='';
+  if(find('ai-analyst-answer-meta'))find('ai-analyst-answer-meta').textContent='Analysis in progress';
+  setConnection(true,'Connected');
   stopVoice();
   try{
    const result=await api('/api/admin/ai-analyst/ask',{method:'POST',body:JSON.stringify({question:clean})});
    lastAnswer=cleanAnalystSpeechText(String(result.answer||''));
-   if(answer)answer.textContent=lastAnswer||'Gemini returned an empty report.';
+   renderAnalystReport(answer,lastAnswer);
    if(find('ai-analyst-answer-meta'))find('ai-analyst-answer-meta').textContent='Generated '+new Date(result.generatedAt||Date.now()).toLocaleString('en-KE')+' · '+(result.model||'Gemini');
-   setVoiceControls(Boolean(lastAnswer));
-  }catch(error){lastAnswer='';if(answer)answer.textContent=error.message||'AI Analyst could not complete the request.';setVoiceControls(false);}
-  finally{if(askButton){askButton.disabled=false;askButton.textContent='Ask Gemini';}}
+   setVoiceState('ready');
+  }catch(error){lastAnswer='';if(answer)answer.textContent=error.message||'AI Analyst could not complete the request.';if(find('ai-analyst-answer-meta'))find('ai-analyst-answer-meta').textContent='Analysis unavailable · Try again';setVoiceState('ready');}
+  finally{if(askButton){askButton.disabled=false;askButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 17 8-17 8 3-8-3-8Zm3 8h14"/></svg><span>Send</span>';}}
  };
  find('admin-analyst-back')?.addEventListener('click',()=>openPage('admin'));
  find('admin-analyst-refresh')?.addEventListener('click',loadMetrics);
  askButton?.addEventListener('click',()=>ask());
  find('ai-analyst-question')?.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key==='Enter')ask();});
- root?.querySelectorAll('[data-analyst-question]').forEach(button=>button.addEventListener('click',()=>{const question=button.getAttribute('data-analyst-question')||'';if(find('ai-analyst-question'))find('ai-analyst-question').value=question;ask(question);}));
+ root?.querySelectorAll('[data-analyst-question]').forEach(button=>button.addEventListener('click',()=>{
+  root.querySelectorAll('[data-analyst-question]').forEach(tab=>{const active=tab===button;tab.classList.toggle('active',active);tab.setAttribute('aria-pressed',String(active));});
+  const question=button.getAttribute('data-analyst-question')||'';
+  if(find('ai-analyst-question'))find('ai-analyst-question').value=question;
+  ask(question);
+ }));
  find('ai-analyst-speak')?.addEventListener('click',()=>{
   if(!lastAnswer||!('speechSynthesis' in window))return;
-  if(window.speechSynthesis.paused){window.speechSynthesis.resume();return;}
   window.speechSynthesis.cancel();
   const utterance=new SpeechSynthesisUtterance(lastAnswer);
   utterance.rate=1;utterance.pitch=1;
-  utterance.onend=()=>setVoiceControls(Boolean(lastAnswer));
-  utterance.onerror=()=>setVoiceControls(Boolean(lastAnswer));
+  utterance.onstart=()=>setVoiceState('speaking');
+  utterance.onend=()=>setVoiceState('ready');
+  utterance.onerror=()=>setVoiceState('ready');
   window.speechSynthesis.speak(utterance);
  });
- find('ai-analyst-pause')?.addEventListener('click',()=>{if(!('speechSynthesis' in window))return;if(window.speechSynthesis.speaking&&!window.speechSynthesis.paused)window.speechSynthesis.pause();else if(window.speechSynthesis.paused)window.speechSynthesis.resume();});
+ find('ai-analyst-pause')?.addEventListener('click',()=>{
+  if(!('speechSynthesis' in window))return;
+  if(window.speechSynthesis.paused){window.speechSynthesis.resume();setVoiceState('speaking');}
+  else if(window.speechSynthesis.speaking){window.speechSynthesis.pause();setVoiceState('paused');}
+ });
  find('ai-analyst-stop')?.addEventListener('click',stopVoice);
  if(!('speechSynthesis' in window))find('ai-analyst-speak')?.setAttribute('title','Voice reports are not supported in this browser.');
- setVoiceControls(false);
+ setVoiceState('ready');
  await loadMetrics();
 }
-
 function pageContent(id){
  if(id==='profile')return renderProfilePage();
  if(id==='change-name')return renderChangeNamePage();
