@@ -4321,3 +4321,33 @@ body.light.admin-mode .admin-console-head .admin-console-actions #admin-open-ana
  .admin-analyst-actions button{flex:1 1 auto}
 }
 @media(max-width:360px){.admin-analyst-stat-grid{grid-template-columns:1fr}}
+
+/* WORLD FOREX 254 — refined compact analyst palette */
+.admin-analyst-page{gap:10px}
+.admin-analyst-page .admin-console-head{margin-bottom:2px}
+.admin-analyst-page .admin-console-head h2{color:#E8C778}
+.admin-analyst-page .admin-analyst-stat-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.admin-analyst-page .admin-analyst-stat-grid .admin-stat{min-height:84px;padding:12px;background:#111A25;border:1px solid #35404D;border-radius:10px;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.admin-analyst-page .admin-stat small{font-size:9px;letter-spacing:.06em;color:#AEB9C6}
+.admin-analyst-page .admin-stat strong{font-size:clamp(16px,2vw,22px)}
+.admin-analyst-page .analyst-gold strong{color:#E8C778}
+.admin-analyst-page .analyst-green strong{color:#42C98A}
+.admin-analyst-page .analyst-orange strong{color:#F29A50}
+.admin-analyst-page .analyst-yellow strong{color:#E7D35C}
+.admin-analyst-page .admin-analyst-chat{gap:10px;padding:14px;background:#111A25;border:1px solid #34404D}
+.admin-analyst-page .admin-analyst-chat .admin-section-head p{font-size:11px}
+.admin-analyst-page .admin-analyst-prompts{gap:6px}
+.admin-analyst-page .admin-analyst-prompts button{background:#202B35;border:1px solid #53606B;color:#D9E1E8}
+.admin-analyst-page .admin-analyst-prompts button:nth-child(4n+1){border-color:#A88B45;color:#E8C778}
+.admin-analyst-page .admin-analyst-prompts button:nth-child(4n+2){border-color:#398B68;color:#70D5A1}
+.admin-analyst-page .admin-analyst-prompts button:nth-child(4n+3){border-color:#A96E3D;color:#F1AE72}
+.admin-analyst-page .admin-analyst-prompts button:nth-child(4n){border-color:#A59B4A;color:#E7D879}
+.admin-analyst-page .admin-analyst-actions #ai-analyst-ask{background:#267A54;border-color:#42A879;color:#fff;box-shadow:0 4px 12px rgba(38,122,84,.2)}
+.admin-analyst-page .admin-analyst-actions button{background:#27323C;border-color:#66717B;color:#E3E9EF}
+.admin-analyst-page .admin-analyst-answer{min-height:100px;padding:13px;background:#0D151E;border-color:#495661;font-size:12px;line-height:1.6}
+.admin-analyst-page .admin-analyst-footnote{margin:0;color:#9CAAB7;font-size:10px}
+.admin-analyst-page .admin-analyst-data-line{font-size:9px}
+body.light.admin-mode .admin-analyst-page .admin-analyst-stat-grid .admin-stat{background:#F5F3EC;border-color:#D7D0BF}
+body.light.admin-mode .admin-analyst-page .admin-analyst-chat{background:#F7F6F1;border-color:#D8D2C5}
+body.light.admin-mode .admin-analyst-page .admin-analyst-answer{background:#FFF;border-color:#C9C4B9;color:#26313B}
+@media(max-width:650px){.admin-analyst-page .admin-analyst-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-analyst-page .admin-analyst-stat-grid .admin-stat{min-height:78px}}
