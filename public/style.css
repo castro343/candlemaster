@@ -4892,3 +4892,39 @@ body.light.admin-mode .admin-quick-actions button svg{stroke:#3478B9}
  }
  body.admin-mode .admin-account-dropdown-email{overflow-wrap:anywhere;word-break:break-word}
 }
+
+
+/* Small, temporary glass hint for administrators discovering the AI orb. */
+.wf-ai-orb{overflow:visible!important}
+.wf-ai-tap-hint{
+ position:absolute;
+ right:calc(100% + 9px);
+ top:50%;
+ z-index:5;
+ display:block;
+ padding:5px 8px;
+ border:1px solid rgba(220,242,255,.32);
+ border-radius:8px;
+ background:linear-gradient(145deg,rgba(235,247,255,.2),rgba(21,42,66,.78));
+ color:#EAF8FF;
+ font-size:9px;
+ font-weight:750;
+ letter-spacing:.025em;
+ line-height:1;
+ white-space:nowrap;
+ opacity:0;
+ visibility:hidden;
+ pointer-events:none;
+ transform:translate(5px,-50%) scale(.94);
+ backdrop-filter:blur(12px);
+ -webkit-backdrop-filter:blur(12px);
+ box-shadow:0 5px 18px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.14);
+ transition:opacity .28s ease,transform .28s ease,visibility .28s ease;
+}
+.wf-ai-orb.wf-ai-hint-show .wf-ai-tap-hint{
+ opacity:1;
+ visibility:visible;
+ transform:translate(0,-50%) scale(1);
+}
+@media(max-width:600px){.wf-ai-tap-hint{right:calc(100% + 7px);padding:4px 7px;font-size:8px}}
+@media(prefers-reduced-motion:reduce){.wf-ai-tap-hint{transition:none}}
