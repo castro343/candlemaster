@@ -1608,11 +1608,16 @@ function initAdminOrb(){
  let orb=$('wf-ai-orb'),panel=$('wf-ai-briefing');
  if(!orb){
   document.body.insertAdjacentHTML('beforeend',
-   '<button id="wf-ai-orb" class="wf-ai-orb" type="button" aria-label="Run WORLD FOREX 254 system analysis" title="Ask World Forex Intelligence"><span class="wf-ai-orb-shell"><svg viewBox="0 0 330 330" aria-hidden="true"><g class="wf-ai-orb-face"><path class="wf-ai-orb-eye" d="M122 148 Q117 164 118.5 185"/><path class="wf-ai-orb-eye" d="M210 147 Q205 164 207 187"/></g></svg></span><span class="wf-ai-orb-pulse"></span></button>'+
+   '<button id="wf-ai-orb" class="wf-ai-orb" type="button" aria-label="Run WORLD FOREX 254 system analysis" title="Ask World Forex Intelligence"><span class="wf-ai-orb-shell"><svg viewBox="0 0 330 330" aria-hidden="true"><g class="wf-ai-orb-face"><path class="wf-ai-orb-eye" d="M122 148 Q117 164 118.5 185"/><path class="wf-ai-orb-eye" d="M210 147 Q205 164 207 187"/></g></svg></span><span class="wf-ai-orb-pulse"></span><span class="wf-ai-tap-hint" aria-hidden="true">Tap here</span></button>'+
    '<div id="wf-ai-briefing" class="wf-ai-briefing" hidden role="dialog" aria-modal="false" aria-labelledby="wf-ai-briefing-title"><section class="wf-ai-briefing-card"><header class="wf-ai-briefing-head"><div class="wf-ai-briefing-identity"><span class="wf-ai-mini-orb">AI</span><div><small>WORLD FOREX 254 · SYSTEM INTELLIGENCE</small><h2 id="wf-ai-briefing-title">System briefing</h2><p id="wf-ai-briefing-meta">Preparing a fresh platform scan…</p></div></div><button id="wf-ai-close" class="wf-ai-close" type="button" aria-label="Close briefing">×</button></header><div class="wf-ai-scan-state" id="wf-ai-scan-state"><span class="wf-ai-scan-ring"></span><div><strong>Analyzing your platform</strong><small>Reviewing growth, deposits, customer activity, virtual trading and support signals.</small></div></div><div id="wf-ai-briefing-report" class="wf-ai-briefing-report" aria-live="polite"></div><p id="wf-ai-briefing-error" class="wf-ai-briefing-error" role="alert" hidden></p><footer class="wf-ai-briefing-footer"><span id="wf-ai-voice-status">Voice briefing will start automatically when ready.</span><span id="wf-ai-speaking-word" class="wf-ai-speaking-word" aria-live="polite" hidden></span><div class="wf-ai-voice-actions"><button id="wf-ai-voice-toggle" type="button" hidden>Ⅱ Pause</button><button id="wf-ai-voice-stop" type="button" hidden>■ Stop</button><button id="wf-ai-rescan" type="button">↻ Run again</button></div></footer></section></div>');
   orb=$('wf-ai-orb');panel=$('wf-ai-briefing');
  }
  orb.classList.remove('hidden');
+ if(orb.dataset.hintShown!=='true'){
+  orb.dataset.hintShown='true';
+  orb.classList.add('wf-ai-hint-show');
+  setTimeout(()=>orb.classList.remove('wf-ai-hint-show'),4800);
+ }
  if(orb.dataset.initialized==='true')return;
  orb.dataset.initialized='true';
  let lastReport='',busy=false,voiceState='idle',requestToken=0,activeScanController=null;
